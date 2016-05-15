@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+    <!-- Base application theme.
+    AppThemeBase is defined in the version specific style files -->
+
+    <style name="AppTheme" parent="AppThemeBase">
         <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -12,6 +14,12 @@
         <item name="android:textColorSecondary">@android:color/secondary_text_dark</item>
         <item name="android:textColorTertiary">@android:color/secondary_text_dark</item>
         <item name="android:colorForeground">@android:color/white</item>
+    </style>
+
+    <style name="RadioButtonStyle" >
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@android:color/white</item>
     </style>
 
 </resources>
