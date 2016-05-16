@@ -111,37 +111,37 @@
 
                 <RadioButton
                     android:id="@+id/rb_level1"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="1"/>
 
                 <RadioButton
                     android:id="@+id/rb_level2"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="2"/>
 
                 <RadioButton
                     android:id="@+id/rb_level3"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="3"/>
 
                 <RadioButton
                     android:id="@+id/rb_level4"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="4"/>
 
                 <RadioButton
                     android:id="@+id/rb_level5"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="5"/>
 
                 <RadioButton
                     android:id="@+id/rb_level6"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="6"/>
 
                 <RadioButton
                     android:id="@+id/rb_level7"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="7"/>
 
             </RadioGroup>
@@ -161,28 +161,28 @@
 
                 <RadioButton
                     android:id="@+id/rb_nt"
-                    style="@style/RadioButtonStyle"
-                    android:text="NT"/>
+                    style="@style/VerticalRadioButtonStyle"
+                    android:drawableEnd="@drawable/ic_no_trumps"/>
 
                 <RadioButton
                     android:id="@+id/rb_spades"
-                    style="@style/RadioButtonStyle"
-                    android:text="Spa"/>
+                    style="@style/VerticalRadioButtonStyle"
+                    android:drawableEnd="@drawable/ic_spades_white"/>
 
                 <RadioButton
                     android:id="@+id/rb_hearts"
-                    style="@style/RadioButtonStyle"
-                    android:text="Hea"/>
+                    style="@style/VerticalRadioButtonStyle"
+                    android:drawableEnd="@drawable/ic_hearts"/>
 
                 <RadioButton
                     android:id="@+id/rb_diamonds"
-                    style="@style/RadioButtonStyle"
-                    android:text="Dia"/>
+                    style="@style/VerticalRadioButtonStyle"
+                    android:drawableEnd="@drawable/ic_diamonds"/>
 
                 <RadioButton
                     android:id="@+id/rb_clubs"
-                    style="@style/RadioButtonStyle"
-                    android:text="Clu"/>
+                    style="@style/VerticalRadioButtonStyle"
+                    android:drawableEnd="@drawable/ic_clubs_white"/>
 
             </RadioGroup>
 
@@ -201,18 +201,18 @@
 
                 <RadioButton
                     android:id="@+id/rb_not_doubled"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="!X"
                     android:checked="true"/>
 
                 <RadioButton
                     android:id="@+id/rb_doubled"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="X"/>
 
                 <RadioButton
                     android:id="@+id/rb_redoubled"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="XX"/>
 
             </RadioGroup>
@@ -232,22 +232,22 @@
 
                 <RadioButton
                     android:id="@+id/rb_north2"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="N"/>
 
                 <RadioButton
                     android:id="@+id/rb_east2"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="E"/>
 
                 <RadioButton
                     android:id="@+id/rb_south2"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="S"/>
 
                 <RadioButton
                     android:id="@+id/rb_west2"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="W"/>
 
             </RadioGroup>
@@ -267,12 +267,12 @@
 
                 <RadioButton
                     android:id="@+id/rb_made"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="Made"/>
 
                 <RadioButton
                     android:id="@+id/rb_down"
-                    style="@style/RadioButtonStyle"
+                    style="@style/VerticalRadioButtonStyle"
                     android:text="Down"/>
 
             </RadioGroup>

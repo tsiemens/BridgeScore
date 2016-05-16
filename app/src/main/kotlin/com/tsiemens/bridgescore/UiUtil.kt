@@ -10,12 +10,12 @@ class SeatSelectionHelper(val group: RadioGroup,
 
     fun getSelectedSeat(): Seat {
         when(group.checkedRadioButtonId) {
-            0 -> return Seat.invalid
+            -1 -> return Seat.invalid
             northId -> return Seat.north
             eastId -> return Seat.east
             southId -> return Seat.south
             westId -> return Seat.west
-            else -> throw IllegalStateException("Unrecognized Id")
+            else -> throw IllegalStateException("Unrecognized Id " + group.checkedRadioButtonId)
         }
     }
 }
