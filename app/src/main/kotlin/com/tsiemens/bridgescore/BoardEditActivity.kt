@@ -5,16 +5,14 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.ArrayAdapter
-import android.widget.RadioGroup
-import android.widget.Spinner
-import android.widget.Toast
+import android.widget.*
 import java.util.*
 
 class BoardEditActivity : AppCompatActivity() {
 
     companion object Consts {
-        val SHOW_VUL_KEY: String = "show_vulnerable"
+        val SHOW_VUL_KEY = "show_vulnerable"
+        val MY_SEAT_KEY = "my_seat"
     }
 
     private enum class MadeOrDown {
@@ -34,6 +32,25 @@ class BoardEditActivity : AppCompatActivity() {
 
         val showVul = intent.getBooleanExtra(SHOW_VUL_KEY, true)
         findViewById(R.id.tv_vul).visibility = if(showVul) View.VISIBLE else View.GONE
+
+        val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.invalid.name)
+        val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
+
+        if(initMySeat != Seat.invalid) {
+            mySeatRg.check(when (initMySeat) {
+                Seat.invalid -> throw AssertionError()
+                Seat.north -> R.id.rb_north
+                Seat.east -> R.id.rb_east
+                Seat.south -> R.id.rb_south
+                Seat.west -> R.id.rb_west
+            })
+        }
+        setMySeatControlsVisible(initMySeat == Seat.invalid)
+
+        findViewById(R.id.tv_my_seat).setOnClickListener { v -> setMySeatControlsVisible(true) }
+        (findViewById(R.id.rg_my_seat) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+            setMySeatControlsVisible(false)
+        }
 
         mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat) as RadioGroup,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
@@ -68,6 +85,25 @@ class BoardEditActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun setMySeatControlsVisible(vis: Boolean) {
+        val mySeatTv = findViewById(R.id.tv_my_seat) as TextView
+        val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
+
+        if(vis) {
+            mySeatTv.visibility = View.INVISIBLE
+            mySeatRg.visibility = View.VISIBLE
+        } else {
+            val selectedSeat = getMySeat()
+            mySeatTv.text = "My Seat: " + selectedSeat.name
+            mySeatTv.visibility = View.VISIBLE
+            mySeatRg.visibility = View.INVISIBLE
+        }
+    }
+
+    private fun onMySeatLabelsClicked() {
+        setMySeatControlsVisible(true)
     }
 
     private fun getMySeat() = mySeatHelper!!.getSelectedSeat()

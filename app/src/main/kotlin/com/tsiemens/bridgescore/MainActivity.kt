@@ -18,10 +18,13 @@ class MainActivity : AppCompatActivity() {
 
         val btn: Button = findViewById(R.id.button_test) as Button
         btn.setOnClickListener({ view -> startBoardEditor() })
+
+       testDb()
     }
 
     override fun onResume() {
         super.onResume()
+        Log.d("Foo", this.getDatabasePath("bridge_score.db").absolutePath)
         startBoardEditor()
     }
 
@@ -33,6 +36,13 @@ class MainActivity : AppCompatActivity() {
 
     fun testDb() {
         val board = BridgeBoard()
+        board.boardNo = 1
+        board.declarer = Seat.north
+        board.doubled = Doubled.undoubled
+        board.level = 1
+        board.mySeat = Seat.south
+        board.tricks = 4
+        board.suit = Suit.spades
         board.save()
 
         val board2: BridgeBoard? = SugarRecord.findById(BridgeBoard::class.java, board.id)

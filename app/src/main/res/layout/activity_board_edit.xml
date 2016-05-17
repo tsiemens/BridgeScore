@@ -48,26 +48,29 @@
         android:layout_marginBottom="10dp"
         android:background="@android:color/white"/>
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:gravity="center"
-        android:paddingBottom="10dp">
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="20dp">
 
         <TextView
             android:id="@+id/tv_my_seat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:text="My Seat: North"/>
+            android:clickable="true"
+            android:text="My Seat:"
+            android:layout_centerInParent="true"
+            android:textAppearance="?android:attr/textAppearanceMedium"/>
 
         <RadioGroup
             android:id="@+id/rg_my_seat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:visibility="gone">
+            android:layout_centerInParent="true"
+            android:visibility="visible">
 
             <RadioButton
                 android:id="@+id/rb_north"
@@ -91,7 +94,7 @@
 
         </RadioGroup>
 
-    </LinearLayout>
+    </RelativeLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
