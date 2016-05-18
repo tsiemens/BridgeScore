@@ -31,7 +31,7 @@ class BoardEditActivity : AppCompatActivity() {
         setContentView(R.layout.activity_board_edit)
 
         val showVul = intent.getBooleanExtra(SHOW_VUL_KEY, true)
-        findViewById(R.id.tv_vul).visibility = if(showVul) View.VISIBLE else View.GONE
+        findViewById(R.id.tv_vul)!! .visibility = if(showVul) View.VISIBLE else View.GONE
 
         val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.invalid.name)
         val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
@@ -47,7 +47,7 @@ class BoardEditActivity : AppCompatActivity() {
         }
         setMySeatControlsVisible(initMySeat == Seat.invalid)
 
-        findViewById(R.id.tv_my_seat).setOnClickListener { v -> setMySeatControlsVisible(true) }
+        findViewById(R.id.tv_my_seat)!!.setOnClickListener { v -> setMySeatControlsVisible(true) }
         (findViewById(R.id.rg_my_seat) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
             setMySeatControlsVisible(false)
         }

@@ -19,18 +19,26 @@ class MainActivity : AppCompatActivity() {
         val btn: Button = findViewById(R.id.button_test) as Button
         btn.setOnClickListener({ view -> startBoardEditor() })
 
-       testDb()
+        val btn2: Button = findViewById(R.id.button_list_test) as Button
+        btn2.setOnClickListener({ view -> startListActivity() })
+
+        // testDb()
+       // startBoardEditor()
     }
 
     override fun onResume() {
         super.onResume()
         Log.d("Foo", this.getDatabasePath("bridge_score.db").absolutePath)
-        startBoardEditor()
     }
 
     fun startBoardEditor() {
         val intent = Intent(this, BoardEditActivity::class.java)
         intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, false)
+        startActivity(intent)
+    }
+
+    fun startListActivity() {
+        val intent = Intent(this, BoardListActivity::class.java)
         startActivity(intent)
     }
 

@@ -20,5 +20,17 @@
         android:id="@id/button_test"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Test"/>
+        android:text="Editor"/>
+
+    <Button
+        android:id="@+id/button_list_test"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@id/button_test"
+        android:text="List"/>
+
+    <include layout="@layout/board_list_item"
+        android:layout_below="@id/button_test"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
 </RelativeLayout>
