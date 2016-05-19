@@ -23,7 +23,12 @@ enum class Seat {
     north,
     east,
     south,
-    west
+    west;
+
+    fun clockwiseDistFrom(seat: Seat): Int {
+        doAssert(seat != invalid)
+        return ( (seat.ordinal - north.ordinal) - (ordinal - north.ordinal) ) % 4
+    }
 }
 
 class BridgeBoard(var boardNo: Int = 0,
@@ -34,6 +39,10 @@ class BridgeBoard(var boardNo: Int = 0,
                   var declarer: Seat = Seat.invalid,
                   var mySeat: Seat = Seat.invalid,
                   var honors: Boolean = false) : SugarRecord() {
+
+    fun relativeTricks(): Int {
+        return tricks - (6 + level)
+    }
 
     fun validate(): Boolean {
         return boardNo > 0 && suit != Suit.invalid &&

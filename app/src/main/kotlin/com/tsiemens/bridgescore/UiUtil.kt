@@ -19,3 +19,14 @@ class SeatSelectionHelper(val group: RadioGroup,
         }
     }
 }
+
+fun suitImageResId(suit: Suit): Int {
+    when(suit) {
+        Suit.noTrumps -> return R.drawable.ic_no_trumps
+        Suit.spades -> return R.drawable.ic_spades_white
+        Suit.hearts -> return R.drawable.ic_hearts
+        Suit.diamonds -> return R.drawable.ic_diamonds
+        Suit.clubs -> return R.drawable.ic_clubs_white
+        else -> throw IllegalArgumentException("Invalid suit")
+    }
+}

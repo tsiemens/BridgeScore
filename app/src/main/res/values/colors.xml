@@ -5,6 +5,8 @@
     <color name="colorAccent">#40ffff</color>
     <color name="colorPrimaryDarker">#424242</color>
 
+    <color name="colorPrimaryDarkPressed">#636363</color>
+
     <color name="posGreen">#53ff53</color>
     <color name="negRed">#ff3c3c</color>
 </resources>

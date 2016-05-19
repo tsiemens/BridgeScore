@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/colorPrimaryDark">
+    android:background="@drawable/clickable_list_item_color"
+    android:clickable="true">
+
+    <View
+        android:id="@+id/top_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_alignParentTop="true"
+        android:background="@color/colorPrimaryDarker"/>
 
     <RelativeLayout
         android:id="@+id/rl_circle_container"
@@ -11,6 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="15dp"
         android:layout_alignParentLeft="true"
+        android:layout_below="@id/top_divider"
         android:layout_centerVertical="true">
 
         <ImageView
@@ -41,18 +55,30 @@
         android:gravity="center_vertical|left">
 
         <TextView
+            android:id="@+id/tv_level"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceLarge"
             android:text="2"
+            android:textColor="@android:color/white"
             android:textSize="22sp"
             android:layout_marginRight="5dp"/>
 
         <ImageView
+            android:id="@+id/iv_suit"
             android:layout_width="wrap_content"
             android:layout_height="22dp"
             android:src="@drawable/ic_spades_white"
             android:scaleType="fitCenter"/>
+
+        <TextView
+            android:id="@+id/tv_doubled"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:text="XX"
+            android:textColor="@android:color/white"
+            android:layout_marginRight="5dp"/>
     </LinearLayout>
 
     <TextView
@@ -62,7 +88,8 @@
         android:textAppearance="?android:attr/textAppearanceMedium"
         android:layout_toRightOf="@id/rl_circle_container"
         android:layout_below="@id/ll_contract"
-        android:text="Made: 3"/>
+        android:text="Made: 3"
+        android:textColor="@android:color/white"/>
 
     <TextView
         android:id="@+id/tv_my_position"
@@ -72,9 +99,11 @@
         android:layout_toRightOf="@id/tv_tricks"
         android:layout_below="@id/ll_contract"
         android:layout_marginLeft="40dp"
-        android:text="Declarer"/>
+        android:text="Declarer"
+        android:textColor="@android:color/white"/>
 
     <TextView
+        android:id="@+id/tv_score"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
@@ -86,3 +115,10 @@
         android:textColor="@color/posGreen"/>
 
 </RelativeLayout>
+
+    <View
+        android:id="@+id/bottom_buffer_view"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:visibility="gone"/>
+</LinearLayout>
