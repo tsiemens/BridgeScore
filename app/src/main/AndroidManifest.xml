@@ -22,7 +22,9 @@
             android:name="DOMAIN_PACKAGE_NAME"
             android:value="com.tsiemens.bridgescore"/>
 
-        <activity android:name=".MainActivity">
+        <activity
+            android:name=".MainActivity"
+            android:theme="@style/AppTheme.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
 

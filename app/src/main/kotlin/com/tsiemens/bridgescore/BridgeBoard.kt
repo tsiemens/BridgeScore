@@ -2,35 +2,6 @@ package com.tsiemens.bridgescore
 
 import com.orm.SugarRecord
 
-enum class Suit {
-    invalid,
-    clubs,
-    diamonds,
-    hearts,
-    spades,
-    noTrumps
-}
-
-enum class Doubled {
-    invalid,
-    undoubled,
-    doubled,
-    redoubled
-}
-
-enum class Seat {
-    invalid,
-    north,
-    east,
-    south,
-    west;
-
-    fun clockwiseDistFrom(seat: Seat): Int {
-        doAssert(seat != invalid)
-        return ( (seat.ordinal - north.ordinal) - (ordinal - north.ordinal) ) % 4
-    }
-}
-
 class BridgeBoard(var boardNo: Int = 0,
                   var suit: Suit = Suit.invalid,
                   var level: Int = 0,
@@ -38,7 +9,8 @@ class BridgeBoard(var boardNo: Int = 0,
                   var tricks: Int = 0,
                   var declarer: Seat = Seat.invalid,
                   var mySeat: Seat = Seat.invalid,
-                  var honors: Boolean = false) : SugarRecord() {
+                  var honors: Boolean = false,
+                  var session: BridgeSession? = null) : SugarRecord() {
 
     fun relativeTricks(): Int {
         return tricks - (6 + level)

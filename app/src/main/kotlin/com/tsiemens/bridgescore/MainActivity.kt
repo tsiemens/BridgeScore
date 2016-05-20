@@ -1,8 +1,14 @@
 package com.tsiemens.bridgescore
 
+import android.app.AlertDialog
+import android.app.Dialog
+import android.app.DialogFragment
+import android.content.DialogInterface
 import android.content.Intent
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
+import android.support.design.widget.FloatingActionButton
+import android.support.v7.widget.Toolbar
 import android.util.Log
 import android.widget.Button
 import com.orm.SugarContext
@@ -13,6 +19,16 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main);
+        val toolbar = findViewById(R.id.toolbar) as Toolbar
+        setSupportActionBar(toolbar)
+
+        val fab = findViewById(R.id.fab) as FloatingActionButton
+        fab.setOnClickListener { view ->
+            NewSessionDialogFragment().show(fragmentManager, "new_session")
+
+            //Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
+            //        .setAction("Action", null).show()
+        }
 
         SugarContext.init(this)
 
@@ -55,6 +71,16 @@ class MainActivity : AppCompatActivity() {
 
         val board2: BridgeBoard? = SugarRecord.findById(BridgeBoard::class.java, board.id)
         Log.d("Foo", "Blarg " + board2.toString() )
+    }
+
+    class NewSessionDialogFragment : DialogFragment() {
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
+            val builder = AlertDialog.Builder(activity);
+            builder.setMessage("foo")
+                    .setPositiveButton("OK", { dialog, id -> })
+                    .setNegativeButton("Nah", { dialog, id -> })
+            return builder.create();
+        }
     }
 
 }
