@@ -7,5 +7,5 @@
         android:width="@dimen/list_item_circle_diam"/>
     <stroke
         android:width="@dimen/list_item_circle_border_width"
-        android:color="@color/colorPrimaryDarker"/>
+        android:color="@color/colorPrimary"/>
 </shape>

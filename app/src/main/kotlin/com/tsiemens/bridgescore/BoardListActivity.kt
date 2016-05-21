@@ -12,10 +12,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import com.orm.SugarRecord
 import java.util.*
 
 class BoardListActivity : AppCompatActivity() {
 
+    companion object Consts {
+        val BRIDGE_SESSION_ID = "session_id"
+    }
+
+    var session: BridgeSession? = null
     val boardList = ArrayList<BridgeBoard>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,17 +42,15 @@ class BoardListActivity : AppCompatActivity() {
         val layoutMgr = LinearLayoutManager(this)
         recycler.layoutManager = layoutMgr
 
-        val board = BridgeBoard(suit = Suit.spades, level = 4, tricks = 11, doubled = Doubled.doubled,
-                mySeat = Seat.north, declarer = Seat.south, boardNo = 1)
+        val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
+        doAssert(sessionId != 0L)
+        session = SugarRecord.findById(BridgeSession::class.java, sessionId)
+        doAssert(session != null)
 
-        for(i in 1 .. 10) {
-            boardList.add(board)
-        }
+        boardList.addAll(session!!.boards())
 
         val adapter = MyAdapter(boardList)
         recycler.adapter = adapter
-
-
     }
 
     class MyViewHolder(itemView: View?) : RecyclerView.ViewHolder(itemView) {

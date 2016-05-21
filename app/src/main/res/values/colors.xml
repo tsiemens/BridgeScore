@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="colorPrimary">#607d8b</color>
-    <color name="colorPrimaryDark">#757575</color>
+    <color name="colorPrimaryDark">#616161</color>
     <color name="colorAccent">#40ffff</color>
     <color name="colorPrimaryDarker">#424242</color>
 
-    <color name="colorPrimaryDarkPressed">#636363</color>
+    <color name="colorPrimaryDarkPressed">#595959</color>
 
     <color name="posGreen">#53ff53</color>
     <color name="negRed">#ff3c3c</color>
