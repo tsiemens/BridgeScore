@@ -6,6 +6,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.*
+import com.orm.SugarRecord
 import java.util.*
 
 class BoardEditActivity : AppCompatActivity() {
@@ -13,11 +14,16 @@ class BoardEditActivity : AppCompatActivity() {
     companion object Consts {
         val SHOW_VUL_KEY = "show_vulnerable"
         val MY_SEAT_KEY = "my_seat"
+        val SESSION_ID = "session_id" // required
+        val BOARD_ID = "board_id"
     }
 
     private enum class MadeOrDown {
         invalid, made, down
     }
+
+    var sessionId: Long = -1
+    var boardId: Long? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
     var declarerSeatHelper: SeatSelectionHelper? = null
@@ -30,8 +36,14 @@ class BoardEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_board_edit)
 
+        sessionId = intent.getLongExtra(SESSION_ID, -1)
+        doAssert(sessionId != -1L)
+
+        boardId = intent.getLongExtra(BOARD_ID, -1)
+        boardId = if(boardId == -1L) null else boardId
+
         val showVul = intent.getBooleanExtra(SHOW_VUL_KEY, true)
-        findViewById(R.id.tv_vul)!! .visibility = if(showVul) View.VISIBLE else View.GONE
+        findViewById(R.id.tv_vul)!!.visibility = if(showVul) View.VISIBLE else View.GONE
 
         val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.invalid.name)
         val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
@@ -71,6 +83,8 @@ class BoardEditActivity : AppCompatActivity() {
         (findViewById(R.id.rg_made) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
             updateTricksSpinner()
         }
+
+        setValuePresets()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -102,8 +116,64 @@ class BoardEditActivity : AppCompatActivity() {
         }
     }
 
-    private fun onMySeatLabelsClicked() {
-        setMySeatControlsVisible(true)
+    private fun setValuePresets() {
+        if(boardId == null) {
+            return
+        }
+        val board = SugarRecord.findById(BridgeBoard::class.java, boardId)
+
+
+        val boardNoEt = findViewById(R.id.et_board) as EditText
+        boardNoEt.text.clear()
+        boardNoEt.text.append(board.boardNo.toString())
+
+        mySeatHelper!!.setSelectedSeat(board.mySeat)
+        declarerSeatHelper!!.setSelectedSeat(board.declarer)
+
+        var rg = findViewById(R.id.rg_level) as RadioGroup
+        rg.check(when(board.level) {
+            1 -> R.id.rb_level1
+            2 -> R.id.rb_level2
+            3 -> R.id.rb_level3
+            4 -> R.id.rb_level4
+            5 -> R.id.rb_level5
+            6 -> R.id.rb_level6
+            7 -> R.id.rb_level7
+            else -> throw IllegalStateException()
+        })
+
+        rg = findViewById(R.id.rg_suit) as RadioGroup
+        rg.check(when(board.suit) {
+            Suit.clubs -> R.id.rb_clubs
+            Suit.diamonds -> R.id.rb_diamonds
+            Suit.hearts -> R.id.rb_hearts
+            Suit.spades -> R.id.rb_spades
+            Suit.noTrumps -> R.id.rb_nt
+            Suit.invalid -> throw IllegalStateException()
+        })
+
+        rg = findViewById(R.id.rg_doubled) as RadioGroup
+        rg.check(when(board.doubled) {
+            Doubled.undoubled -> R.id.rb_not_doubled
+            Doubled.doubled -> R.id.rb_doubled
+            Doubled.redoubled -> R.id.rb_redoubled
+            Doubled.invalid -> throw IllegalStateException()
+        })
+
+        rg = findViewById(R.id.rg_made) as RadioGroup
+        val made = board.relativeTricks() >= 0
+        rg.check(if(made) R.id.rb_made else R.id.rb_down)
+
+        tricksSpinner!!.setSelection(if(made) tricksList.indexOf(board.tricks - 6)
+                                     else tricksList.indexOf(board.relativeTricks()))
+    }
+
+    private fun getBoardNumber(): Int? {
+        try {
+            return (findViewById(R.id.et_board) as EditText).text.toString().toInt()
+        } catch(e: NumberFormatException) {
+            return null
+        }
     }
 
     private fun getMySeat() = mySeatHelper!!.getSelectedSeat()
@@ -191,9 +261,23 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     fun saveAndQuit() {
+        val board = if(boardId != null) SugarRecord.findById(BridgeBoard::class.java, boardId)
+                    else BridgeBoard()
+
+        val boardNo = getBoardNumber()
+        if(boardNo == null) {
+            warningToast("Board number")
+            return
+        }
+
         val mySeat = getMySeat()
         if(mySeat == Seat.invalid) {
             warningToast("My seat")
+            return
+        }
+        val declarer = getDeclarerSeat()
+        if(declarer == Seat.invalid) {
+            warningToast("Declarer seat")
             return
         }
         val level = getContractLevel()
@@ -219,6 +303,17 @@ class BoardEditActivity : AppCompatActivity() {
             return
         }
 
+        board.boardNo = boardNo
+        board.mySeat = mySeat
+        board.declarer = declarer
+        board.level = level
+        board.suit = suit
+        board.doubled = x
+        board.tricks = tricks
+        board.sessionId = sessionId
+        // TODO honors
+
+        board.save()
         finish()
     }
 }

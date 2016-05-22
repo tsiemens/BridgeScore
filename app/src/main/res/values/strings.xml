@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Bridge Score</string>
-    <string name="title_activity_board_list">BoardListActivity</string>
+    <string name="title_activity_board_list">Session Boards</string>
+    <string name="title_activity_board_editor">Edit Board</string>
 </resources>

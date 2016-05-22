@@ -10,7 +10,7 @@ class BridgeBoard(var boardNo: Int = 0,
                   var declarer: Seat = Seat.invalid,
                   var mySeat: Seat = Seat.invalid,
                   var honors: Boolean = false,
-                  var session: BridgeSession? = null) : SugarRecord() {
+                  var sessionId: Long? = null) : SugarRecord() {
 
     fun relativeTricks(): Int {
         return tricks - (6 + level)
@@ -19,7 +19,8 @@ class BridgeBoard(var boardNo: Int = 0,
     fun validate(): Boolean {
         return boardNo > 0 && suit != Suit.invalid &&
                 level > 0 && level <= 7 && doubled != Doubled.invalid &&
-                tricks <= 13 && declarer != Seat.invalid && mySeat != Seat.invalid
+                tricks <= 13 && declarer != Seat.invalid && mySeat != Seat.invalid &&
+                sessionId != null
     }
 
     override fun save(): Long {

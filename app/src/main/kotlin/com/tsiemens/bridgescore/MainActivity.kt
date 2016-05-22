@@ -12,12 +12,9 @@ import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
-import android.util.Log
 import android.view.*
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
 import com.orm.SugarContext
 import com.orm.SugarRecord
 import java.util.*
@@ -43,17 +40,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         SugarContext.init(this)
-
-        val btn: Button = findViewById(R.id.button_test) as Button
-        btn.setOnClickListener({ view -> startBoardEditor() })
-
-        val btn2: Button = findViewById(R.id.button_list_test) as Button
-        btn2.setOnClickListener({ view ->
-
-            Snackbar.make(view, "This is disabled right now", Snackbar.LENGTH_LONG)
-                    .setAction("<This does nothing>", { view -> }).show()
-
-        })
 
         val recycler = findViewById(R.id.list) as RecyclerView
         recycler.setHasFixedSize(true)
@@ -82,7 +68,7 @@ class MainActivity : AppCompatActivity() {
 
     fun setCircleSelectorChecked(container: View, selected: Boolean) {
         val imgView = (container.findViewById(R.id.iv_select_circle) as ImageView)
-        val numView = (container.findViewById(R.id.tv_board_number))
+        val numView = (container.findViewById(R.id.tv_session_type))
         if (selected) {
             imgView.setImageResource(R.drawable.circle_selected)
             numView.visibility = View.INVISIBLE
@@ -104,7 +90,9 @@ class MainActivity : AppCompatActivity() {
 
         override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
             if(item!!.itemId == R.id.delete) {
-                Toast.makeText(activity, "Should delete now...", Toast.LENGTH_SHORT).show()
+                val fab = activity.findViewById(R.id.fab)!!
+                Snackbar.make(fab, "This does nothing currently", 5000)
+                        .setAction("UNDO", { v -> }).show()
                 return true
             }
             return false
@@ -128,12 +116,6 @@ class MainActivity : AppCompatActivity() {
             sessionList.add(s)
         }
         adapter.notifyDataSetChanged()
-    }
-
-    fun startBoardEditor() {
-        val intent = Intent(this, BoardEditActivity::class.java)
-        intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, false)
-        startActivity(intent)
     }
 
     fun startSessionActivity(sessionId: Long) {

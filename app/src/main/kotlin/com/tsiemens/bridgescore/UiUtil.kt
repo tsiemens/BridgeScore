@@ -1,5 +1,6 @@
 package com.tsiemens.bridgescore
 
+import android.widget.RadioButton
 import android.widget.RadioGroup
 
 class SeatSelectionHelper(val group: RadioGroup,
@@ -16,6 +17,22 @@ class SeatSelectionHelper(val group: RadioGroup,
             southId -> return Seat.south
             westId -> return Seat.west
             else -> throw IllegalStateException("Unrecognized Id " + group.checkedRadioButtonId)
+        }
+    }
+
+    fun setSelectedSeat(seat: Seat) {
+        val rbId = when(seat) {
+            Seat.invalid -> null
+            Seat.north -> northId
+            Seat.east -> eastId
+            Seat.south -> southId
+            Seat.west -> westId
+        }
+
+        if(rbId == null) {
+            group.clearCheck()
+        } else {
+            group.check(rbId)
         }
     }
 }

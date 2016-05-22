@@ -7,6 +7,6 @@
 
     <color name="colorPrimaryDarkPressed">#595959</color>
 
-    <color name="posGreen">#53ff53</color>
-    <color name="negRed">#ff3c3c</color>
+    <color name="posGreen">#7cff7c</color>
+    <color name="negRed">#ff5959</color>
 </resources>

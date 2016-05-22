@@ -31,7 +31,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name=".BoardEditActivity">
+        <activity
+            android:name=".BoardEditActivity"
+            android:label="@string/title_activity_board_editor">
         </activity>
         <activity
             android:name=".BoardListActivity"

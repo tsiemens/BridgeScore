@@ -1,5 +1,6 @@
 package com.tsiemens.bridgescore
 
+import android.content.Intent
 import android.os.Bundle
 import android.support.design.widget.FloatingActionButton
 import android.support.design.widget.Snackbar
@@ -23,6 +24,7 @@ class BoardListActivity : AppCompatActivity() {
 
     var session: BridgeSession? = null
     val boardList = ArrayList<BridgeBoard>()
+    val adapter = BoardListAdapter(boardList)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,8 +34,7 @@ class BoardListActivity : AppCompatActivity() {
 
         val fab = findViewById(R.id.fab) as FloatingActionButton
         fab.setOnClickListener { view ->
-            Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                    .setAction("Action", null).show()
+            startBoardEditor()
         }
 
         val recycler = findViewById(R.id.list) as RecyclerView
@@ -47,27 +48,44 @@ class BoardListActivity : AppCompatActivity() {
         session = SugarRecord.findById(BridgeSession::class.java, sessionId)
         doAssert(session != null)
 
-        boardList.addAll(session!!.boards())
-
-        val adapter = MyAdapter(boardList)
+        adapter.onItemClick = { v, i -> startBoardEditor(boardList[i].id) }
         recycler.adapter = adapter
+
+        updateBoardList()
     }
 
-    class MyViewHolder(itemView: View?) : RecyclerView.ViewHolder(itemView) {
+    fun updateBoardList() {
+        boardList.clear()
+        boardList.addAll(session!!.boards())
+        adapter.notifyDataSetChanged()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateBoardList()
+    }
+
+    class BoardItemHolder(val adapter: BoardListAdapter, itemView: View?) :
+            RecyclerView.ViewHolder(itemView), View.OnClickListener {
+        override fun onClick(v: View?) {
+            adapter.onItemClick!!(v, adapterPosition)
+        }
 
     }
 
-    class MyAdapter(val list: List<BridgeBoard>) : RecyclerView.Adapter<MyViewHolder>() {
+    class BoardListAdapter(val list: List<BridgeBoard>) : RecyclerView.Adapter<BoardItemHolder>() {
+        var onItemClick: ((v: View?, index: Int) -> Unit)? = null
+
         override fun getItemCount(): Int {
             return list.size
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): MyViewHolder? {
+        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): BoardItemHolder? {
             val view = LayoutInflater.from(parent!!.context).inflate(R.layout.board_list_item, null)
-            return MyViewHolder(view)
+            return BoardItemHolder(this, view)
         }
 
-        override fun onBindViewHolder(holder: MyViewHolder?, position: Int) {
+        override fun onBindViewHolder(holder: BoardItemHolder?, position: Int) {
             // populate the view
             val board = list[position]
             val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
@@ -103,12 +121,23 @@ class BoardListActivity : AppCompatActivity() {
                 Doubled.doubled -> "X"
                 Doubled.redoubled -> "XX"
             }
+
+            holder.itemView.findViewById(R.id.rl_clickable_item_bg).setOnClickListener(holder)
         }
 
-        fun getTextView(holder: MyViewHolder?, viewId: Int): TextView {
+        fun getTextView(holder: BoardItemHolder?, viewId: Int): TextView {
             return (holder!!.itemView.findViewById(viewId) as TextView)
         }
 
     }
 
+    fun startBoardEditor(boardId: Long? = null) {
+        val intent = Intent(this, BoardEditActivity::class.java)
+        intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
+        if(boardId != null) {
+            intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
+        }
+        intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, false)
+        startActivity(intent)
+    }
 }

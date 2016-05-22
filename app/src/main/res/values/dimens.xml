@@ -6,6 +6,6 @@
     <dimen name="list_item_circle_diam">40dp</dimen>
     <dimen name="list_item_circle_border_width">2dp</dimen>
 
-    <dimen name="board_list_item_board_number_text_size">28sp</dimen>
+    <dimen name="select_circle_content_text_size">28sp</dimen>
     <dimen name="fab_margin">16dp</dimen>
 </resources>
