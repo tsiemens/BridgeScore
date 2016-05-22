@@ -13,8 +13,6 @@ import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.view.*
-import android.widget.ImageView
-import android.widget.TextView
 import com.orm.SugarContext
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.BridgeSession
@@ -24,9 +22,10 @@ import java.util.*
 class MainActivity : AppCompatActivity() {
 
     val selectedSessions = HashSet<Long>()
+    var sessionsToDelete = HashSet<BridgeSession>()
 
     val sessionList = ArrayList<BridgeSession>()
-    val adapter = SessionListAdapter(this, sessionList, selectedSessions)
+    val adapter = SessionListAdapter(sessionList, selectedSessions)
 
     var actionMode: ActionMode? = null
 
@@ -49,16 +48,15 @@ class MainActivity : AppCompatActivity() {
         val layoutMgr = LinearLayoutManager(this)
         recycler.layoutManager = layoutMgr
 
+        adapter.circleDataViewId = R.id.tv_session_type
         adapter.onItemClick = { v, i -> startSessionActivity( sessionList[i].id ) }
         adapter.onItemSelectorClick = { v, i ->
             if(selectedSessions.contains(sessionList[i].id)) {
-                setCircleSelectorChecked(v!!, false)
                 selectedSessions.remove(sessionList[i].id)
                 if(selectedSessions.isEmpty()) {
                     actionMode!!.finish()
                 }
             } else {
-                setCircleSelectorChecked(v!!, true)
                 selectedSessions.add(sessionList[i].id)
                 if(actionMode == null) {
                     actionMode = startSupportActionMode(SessionsActionModeCb(this))
@@ -68,19 +66,7 @@ class MainActivity : AppCompatActivity() {
         recycler.adapter = adapter
     }
 
-    fun setCircleSelectorChecked(container: View, selected: Boolean) {
-        val imgView = (container.findViewById(R.id.iv_select_circle) as ImageView)
-        val numView = (container.findViewById(R.id.tv_session_type))
-        if (selected) {
-            imgView.setImageResource(R.drawable.circle_selected)
-            numView.visibility = View.INVISIBLE
-        } else {
-            imgView.setImageResource(R.drawable.circle_unselected)
-            numView.visibility = View.VISIBLE
-        }
-    }
-
-    class SessionsActionModeCb(val activity: MainActivity) : ActionMode.Callback {
+    inner class SessionsActionModeCb(val activity: MainActivity) : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
             MenuInflater(activity).inflate(R.menu.delete_action_menu, menu)
             return true
@@ -92,9 +78,29 @@ class MainActivity : AppCompatActivity() {
 
         override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
             if(item!!.itemId == R.id.delete) {
+                // Clear previous delete queue
+                processPendingDeletes(true)
+
+                for(session in sessionList) {
+                    if(selectedSessions.contains(session.id)) {
+                        sessionsToDelete.add(session)
+                    }
+                }
+
+                sessionList.removeAll(sessionsToDelete)
+                adapter.notifyDataSetChanged()
+
                 val fab = activity.findViewById(R.id.fab)!!
-                Snackbar.make(fab, "This does nothing currently", 5000)
+
+                Snackbar.make(fab, "Deleted " + sessionsToDelete.size + " sessions", 5000)
+                        .setCallback(object: Snackbar.Callback() {
+                            override fun onDismissed(snackbar: Snackbar?, event: Int) {
+                                processPendingDeletes(event !=
+                                        Snackbar.Callback.DISMISS_EVENT_ACTION)
+                            }
+                        })
                         .setAction("UNDO", { v -> }).show()
+                activity.actionMode!!.finish()
                 return true
             }
             return false
@@ -107,9 +113,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun processPendingDeletes(delete: Boolean) {
+        if(sessionsToDelete.isEmpty()) return
+        if(!delete) {
+            sessionList.addAll(sessionsToDelete)
+        } else {
+            for(session in sessionsToDelete) {
+                session.delete()
+            }
+        }
+        sessionsToDelete.clear()
+        sortSessionList()
+        adapter.notifyDataSetChanged()
+    }
+
     override fun onResume() {
         super.onResume()
         updateSessionList()
+    }
+
+    override fun onPause() {
+        processPendingDeletes(true)
+        super.onPause()
     }
 
     fun updateSessionList() {
@@ -117,7 +142,12 @@ class MainActivity : AppCompatActivity() {
         for( s in SugarRecord.findAll(BridgeSession::class.java) ) {
             sessionList.add(s)
         }
+        sortSessionList()
         adapter.notifyDataSetChanged()
+    }
+
+    fun sortSessionList() {
+        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s1.id, s2.id) })
     }
 
     fun startSessionActivity(sessionId: Long) {
@@ -149,35 +179,12 @@ class MainActivity : AppCompatActivity() {
         startSessionActivity(session.id)
     }
 
-    class SessionViewHolder(val adapter: SessionListAdapter, itemView: View?) : RecyclerView.ViewHolder(itemView),
-            View.OnClickListener {
+    class SessionListAdapter(list: List<BridgeSession>, selections: Set<Long>) :
+            CircleCheckListAdapter<BridgeSession>(list, selections, R.layout.session_list_item) {
 
-        override fun onClick(v: View?) {
-            if(v!!.id == R.id.rl_circle_container) {
-                adapter.onItemSelectorClick!!(itemView, adapterPosition)
-            } else {
-                adapter.onItemClick!!(itemView, adapterPosition)
-            }
-        }
-    }
-
-    class SessionListAdapter(val activity: MainActivity, val list: List<BridgeSession>,
-                             val selections: Set<Long>) : RecyclerView.Adapter<SessionViewHolder>() {
-        var onItemClick: ((v: View?, index: Int) -> Unit)? = null
-        var onItemSelectorClick: ((v: View?, index: Int) -> Unit)? = null
-
-        override fun getItemCount(): Int {
-            return list.size
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): SessionViewHolder? {
-            val view = LayoutInflater.from(parent!!.context).inflate(R.layout.session_list_item, null)
-            return SessionViewHolder(this, view)
-        }
-
-        override fun onBindViewHolder(holder: SessionViewHolder?, position: Int) {
-            // populate the view
+        override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeSession>?, position: Int) {
             val session = list[position]
+
             val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
@@ -185,15 +192,7 @@ class MainActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_board_count).text =
                     String.format("%d BOARD%s", count, if(count == 1L) "" else "S")
 
-            activity.setCircleSelectorChecked(holder.itemView, selections.contains(session.id))
-
-            holder.itemView.findViewById(R.id.rl_clickable_item_bg).setOnClickListener(holder)
-            holder.itemView.findViewById(R.id.rl_circle_container).setOnClickListener(holder)
+            onBindViewHolderCommon(holder, session)
         }
-
-        fun getTextView(holder: SessionViewHolder?, viewId: Int): TextView {
-            return (holder!!.itemView.findViewById(viewId) as TextView)
-        }
-
     }
 }

@@ -1,6 +1,7 @@
 package com.tsiemens.bridgescore
 
 import com.orm.SugarRecord
+import com.orm.SugarTransactionHelper
 
 class BridgeSession(var groupName: String = "",
                     var mySeatDefault: Seat = Seat.invalid,
@@ -15,5 +16,16 @@ class BridgeSession(var groupName: String = "",
     fun boardCount(): Long {
         val args = Array<String>( 1, { i -> id.toString() } )
         return SugarRecord.count<BridgeBoard>(BridgeBoard::class.java, "session_id = ?", args)
+    }
+
+    override fun delete(): Boolean {
+        var retVal = false
+        SugarTransactionHelper.doInTransaction { ->
+            for(board in boards()) {
+                board.delete()
+            }
+            retVal = super.delete()
+        }
+        return retVal
     }
 }

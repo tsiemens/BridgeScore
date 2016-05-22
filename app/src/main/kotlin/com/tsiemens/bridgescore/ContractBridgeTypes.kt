@@ -31,7 +31,7 @@ enum class Seat {
 
     fun clockwiseDistFrom(seat: Seat): Int {
         doAssert(seat != invalid)
-        return ( (seat.ordinal - north.ordinal) - (ordinal - north.ordinal) ) % 4
+        return ( (seat.ordinal - north.ordinal) + 4 - (ordinal - north.ordinal) ) % 4
     }
 }
 
