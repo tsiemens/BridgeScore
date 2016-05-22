@@ -23,7 +23,7 @@
             android:value="com.tsiemens.bridgescore"/>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.MainActivity"
             android:theme="@style/AppTheme.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -32,11 +32,11 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".BoardEditActivity"
+            android:name=".ui.BoardEditActivity"
             android:label="@string/title_activity_board_editor">
         </activity>
         <activity
-            android:name=".BoardListActivity"
+            android:name=".ui.BoardListActivity"
             android:label="@string/title_activity_board_list"
             android:theme="@style/AppTheme.NoActionBar">
         </activity>

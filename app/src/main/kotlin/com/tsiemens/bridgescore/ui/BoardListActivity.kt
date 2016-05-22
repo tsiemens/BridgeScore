@@ -1,4 +1,4 @@
-package com.tsiemens.bridgescore
+package com.tsiemens.bridgescore.ui
 
 import android.content.Intent
 import android.os.Bundle
@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import com.orm.SugarRecord
+import com.tsiemens.bridgescore.*
 import java.util.*
 
 class BoardListActivity : AppCompatActivity() {

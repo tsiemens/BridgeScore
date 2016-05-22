@@ -1,4 +1,4 @@
-package com.tsiemens.bridgescore
+package com.tsiemens.bridgescore.ui
 
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
@@ -7,6 +7,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.*
 import com.orm.SugarRecord
+import com.tsiemens.bridgescore.*
 import java.util.*
 
 class BoardEditActivity : AppCompatActivity() {
@@ -71,7 +72,7 @@ class BoardEditActivity : AppCompatActivity() {
 
         tricksSpinner = findViewById(R.id.spinner_tricks) as Spinner
         tricksSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
-                                            tricksList)
+                tricksList)
         tricksSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
 
         tricksSpinner!!.adapter = tricksSpinnerAdapter
@@ -245,7 +246,7 @@ class BoardEditActivity : AppCompatActivity() {
 
         tricksList.clear()
 
-        if( level != null && madeOrDown != MadeOrDown.invalid ) {
+        if( level != null && madeOrDown != MadeOrDown.invalid) {
             if(madeOrDown == MadeOrDown.down) {
                 for(i in -1 downTo -6 - level) tricksList.add(i)
             } else {

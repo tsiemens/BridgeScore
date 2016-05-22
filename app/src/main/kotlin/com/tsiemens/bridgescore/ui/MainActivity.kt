@@ -1,4 +1,4 @@
-package com.tsiemens.bridgescore
+package com.tsiemens.bridgescore.ui
 
 import android.app.AlertDialog
 import android.app.Dialog
@@ -17,6 +17,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.orm.SugarContext
 import com.orm.SugarRecord
+import com.tsiemens.bridgescore.BridgeSession
+import com.tsiemens.bridgescore.R
 import java.util.*
 
 class MainActivity : AppCompatActivity() {
@@ -147,7 +149,7 @@ class MainActivity : AppCompatActivity() {
         startSessionActivity(session.id)
     }
 
-    class SessionViewHolder(val adapter:SessionListAdapter, itemView: View?) : RecyclerView.ViewHolder(itemView),
+    class SessionViewHolder(val adapter: SessionListAdapter, itemView: View?) : RecyclerView.ViewHolder(itemView),
             View.OnClickListener {
 
         override fun onClick(v: View?) {
@@ -159,7 +161,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    class SessionListAdapter(val activity: MainActivity,  val list: List<BridgeSession>,
+    class SessionListAdapter(val activity: MainActivity, val list: List<BridgeSession>,
                              val selections: Set<Long>) : RecyclerView.Adapter<SessionViewHolder>() {
         var onItemClick: ((v: View?, index: Int) -> Unit)? = null
         var onItemSelectorClick: ((v: View?, index: Int) -> Unit)? = null

@@ -1,7 +1,10 @@
-package com.tsiemens.bridgescore
+package com.tsiemens.bridgescore.ui
 
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.Suit
 
 class SeatSelectionHelper(val group: RadioGroup,
                           val northId: Int,
