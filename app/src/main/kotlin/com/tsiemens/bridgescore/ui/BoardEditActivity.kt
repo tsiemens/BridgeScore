@@ -2,6 +2,8 @@ package com.tsiemens.bridgescore.ui
 
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -33,6 +35,8 @@ class BoardEditActivity : AppCompatActivity() {
     var tricksSpinnerAdapter: ArrayAdapter<Int>? = null
     var tricksSpinner: Spinner? = null
 
+    var vulnerableTv: TextView? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_board_edit)
@@ -44,7 +48,19 @@ class BoardEditActivity : AppCompatActivity() {
         boardId = if(boardId == -1L) null else boardId
 
         val showVul = intent.getBooleanExtra(SHOW_VUL_KEY, true)
-        findViewById(R.id.tv_vul)!!.visibility = if(showVul) View.VISIBLE else View.GONE
+        vulnerableTv = findViewById(R.id.tv_vul) as TextView
+        vulnerableTv!!.visibility = if(showVul) View.VISIBLE else View.GONE
+
+        val boardNoEt = findViewById(R.id.et_board) as EditText
+        boardNoEt.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                updateVulnerableView()
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
+        })
 
         val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.invalid.name)
         val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
@@ -100,6 +116,20 @@ class BoardEditActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun updateVulnerableView() {
+        val boardNo = getBoardNumber()
+        var text = "Vul: "
+        if(boardNo != null && boardNo > 0) {
+            text += when(duplicateBoardVulnerability(boardNo)) {
+                Vulnerability.both -> "Both"
+                Vulnerability.ns -> "N/S"
+                Vulnerability.ew -> "E/W"
+                Vulnerability.none -> "None"
+            }
+        }
+        vulnerableTv!!.text = text
     }
 
     private fun setMySeatControlsVisible(vis: Boolean) {
@@ -167,6 +197,8 @@ class BoardEditActivity : AppCompatActivity() {
 
         tricksSpinner!!.setSelection(if(made) tricksList.indexOf(board.tricks - 6)
                                      else tricksList.indexOf(board.relativeTricks()))
+
+        updateVulnerableView()
     }
 
     private fun getBoardNumber(): Int? {
@@ -266,7 +298,7 @@ class BoardEditActivity : AppCompatActivity() {
                     else BridgeBoard()
 
         val boardNo = getBoardNumber()
-        if(boardNo == null) {
+        if(boardNo == null || boardNo <= 0) {
             warningToast("Board number")
             return
         }

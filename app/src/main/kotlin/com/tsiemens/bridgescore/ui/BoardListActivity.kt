@@ -154,14 +154,7 @@ class BoardListActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    class BoardItemHolder(val adapter: BoardListAdapter1, itemView: View?) :
-            RecyclerView.ViewHolder(itemView), View.OnClickListener {
-        override fun onClick(v: View?) {
-            adapter.onItemClick!!(v, adapterPosition)
-        }
-    }
-
-    class BoardListAdapter(list: List<BridgeBoard>, selections: Set<Long>) :
+    inner class BoardListAdapter(list: List<BridgeBoard>, selections: Set<Long>) :
             CircleCheckListAdapter<BridgeBoard>(list, selections, R.layout.board_list_item) {
 
         override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeBoard>?, position: Int) {
@@ -190,7 +183,7 @@ class BoardListActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_tricks).text = when {
                 relTricks > 0 -> "+" + relTricks.toString()
                 relTricks < 0 -> relTricks.toString()
-                else -> "made"
+                else -> "Made"
             }
 
             getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
@@ -199,67 +192,17 @@ class BoardListActivity : AppCompatActivity() {
                 Doubled.doubled -> "X"
                 Doubled.redoubled -> "XX"
             }
+
+            val score = duplicateBoardScore(board)
+            val scoreTv = getTextView(holder, R.id.tv_score)
+            scoreTv.text = String.format("%s%d", if(score >= 0) "+" else "", score)
+            val color = this@BoardListActivity.resources!!
+                    .getColor(if(score >= 0) R.color.posGreen else R.color.negRed,
+                              this@BoardListActivity.theme)
+            scoreTv.setTextColor(color)
 
             onBindViewHolderCommon(holder, board)
         }
-    }
-
-    class BoardListAdapter1(val list: List<BridgeBoard>) : RecyclerView.Adapter<BoardItemHolder>() {
-        var onItemClick: ((v: View?, index: Int) -> Unit)? = null
-
-        override fun getItemCount(): Int {
-            return list.size
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): BoardItemHolder? {
-            val view = LayoutInflater.from(parent!!.context).inflate(R.layout.board_list_item, null)
-            return BoardItemHolder(this, view)
-        }
-
-        override fun onBindViewHolder(holder: BoardItemHolder?, position: Int) {
-            // populate the view
-            val board = list[position]
-            val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
-            bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
-
-            getTextView(holder, R.id.tv_my_position).text = board.mySeat.name
-            // TODO account for many boards
-            getTextView(holder, R.id.tv_board_number).text = board.boardNo.toString()
-            getTextView(holder, R.id.tv_my_position).text =
-                    when(board.mySeat.clockwiseDistFrom(board.declarer)) {
-                        0 -> "Declarer"
-                        1, 3 -> "Defence"
-                        2 -> "Dummy"
-                        else -> throw IllegalStateException(
-                                "Unexpected dist from declarer. My Seat: " + board.mySeat +
-                                        "Decl: " + board.declarer + "dist: " +
-                                        board.mySeat.clockwiseDistFrom(board.declarer))
-            }
-            (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
-                    suitImageResId(board.suit))
-            getTextView(holder, R.id.tv_level).text = board.level.toString()
-
-            val relTricks = board.relativeTricks()
-            getTextView(holder, R.id.tv_tricks).text = when {
-                relTricks > 0 -> "+" + relTricks.toString()
-                relTricks < 0 -> relTricks.toString()
-                else -> "made"
-            }
-
-            getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
-                Doubled.invalid -> throw IllegalStateException("Invalid doubled")
-                Doubled.undoubled -> ""
-                Doubled.doubled -> "X"
-                Doubled.redoubled -> "XX"
-            }
-
-            holder.itemView.findViewById(R.id.rl_clickable_item_bg).setOnClickListener(holder)
-        }
-
-        fun getTextView(holder: BoardItemHolder?, viewId: Int): TextView {
-            return (holder!!.itemView.findViewById(viewId) as TextView)
-        }
-
     }
 
     fun startBoardEditor(boardId: Long? = null) {
@@ -268,7 +211,7 @@ class BoardListActivity : AppCompatActivity() {
         if(boardId != null) {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
         }
-        intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, false)
+        intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, true)
         startActivity(intent)
     }
 }
