@@ -10,6 +10,17 @@ fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
     }
 }
 
+fun duplicateContractVulnerability(board: BridgeBoard): Boolean {
+    val vulTeams = duplicateBoardVulnerability(board.boardNo)
+    return vulTeams == Vulnerability.both || when(board.declarer) {
+        Seat.invalid -> throw IllegalStateException()
+        Seat.north -> vulTeams == Vulnerability.ns
+        Seat.east -> vulTeams == Vulnerability.ew
+        Seat.south -> vulTeams == Vulnerability.ns
+        Seat.west -> vulTeams == Vulnerability.ew
+    }
+}
+
 fun bridgeContractPoints(board: BridgeBoard): Int {
     val contractTricks = if(board.relativeTricks() >= 0) board.level else 0
 
@@ -96,15 +107,7 @@ fun bridgeOtherRegularScore(board: BridgeBoard, vulnerable: Boolean): Int {
 }
 
 fun duplicateBoardScore(board: BridgeBoard): Int {
-    val vulTeams = duplicateBoardVulnerability(board.boardNo)
-    val vul = vulTeams == Vulnerability.both || when(board.declarer) {
-        Seat.invalid -> throw IllegalStateException()
-        Seat.north -> vulTeams == Vulnerability.ns
-        Seat.east -> vulTeams == Vulnerability.ew
-        Seat.south -> vulTeams == Vulnerability.ns
-        Seat.west -> vulTeams == Vulnerability.ew
-    }
-
+    val vul = duplicateContractVulnerability(board)
     val basicPoints = bridgeContractPoints(board) + bridgeOtherRegularScore(board, vul)
 
     var gameBonus = 0

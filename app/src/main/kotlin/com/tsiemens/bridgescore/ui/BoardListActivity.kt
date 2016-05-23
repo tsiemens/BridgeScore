@@ -137,6 +137,7 @@ class BoardListActivity : AppCompatActivity() {
     fun updateBoardList() {
         boardList.clear()
         boardList.addAll(session!!.boards())
+        sortBoardList()
         adapter.notifyDataSetChanged()
     }
 
@@ -185,6 +186,9 @@ class BoardListActivity : AppCompatActivity() {
                 relTricks < 0 -> relTricks.toString()
                 else -> "Made"
             }
+
+            getTextView(holder, R.id.tv_vul).visibility =
+                    if(duplicateContractVulnerability(board)) View.VISIBLE else View.GONE
 
             getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
                 Doubled.invalid -> throw IllegalStateException("Invalid doubled")

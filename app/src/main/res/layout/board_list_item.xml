@@ -5,27 +5,30 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
+    <View
+        android:id="@+id/top_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/colorPrimaryDarker"/>
+
     <RelativeLayout
         android:id="@+id/rl_clickable_item_bg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/clickable_list_item_color"
+        android:padding="10dp"
         android:clickable="true">
-
-        <View
-            android:id="@+id/top_divider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_alignParentTop="true"
-            android:background="@color/colorPrimaryDarker"/>
 
         <RelativeLayout
             android:id="@+id/rl_circle_container"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="15dp"
+            android:layout_marginLeft="5dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginRight="15dp"
+            android:layout_marginBottom="5dp"
             android:layout_alignParentLeft="true"
-            android:layout_below="@id/top_divider"
+            android:layout_alignParentTop="true"
             android:layout_centerVertical="true">
 
             <ImageView
@@ -53,7 +56,6 @@
             android:orientation="horizontal"
             android:layout_toRightOf="@id/rl_circle_container"
             android:layout_alignParentTop="true"
-            android:paddingTop="10dp"
             android:gravity="center_vertical|left">
 
             <TextView
@@ -74,6 +76,15 @@
                 android:scaleType="fitCenter"/>
 
             <TextView
+                android:id="@+id/tv_vul"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="@android:color/white"
+                android:text="v."/>
+
+            <TextView
                 android:id="@+id/tv_doubled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -83,26 +94,33 @@
                 android:layout_marginRight="5dp"/>
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tv_tricks"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
             android:layout_toRightOf="@id/rl_circle_container"
             android:layout_below="@id/ll_contract"
-            android:text="Made: 3"
-            android:textColor="@android:color/white"/>
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal"
+            android:weightSum="1">
 
-        <TextView
-            android:id="@+id/tv_my_position"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceMedium"
-            android:layout_toRightOf="@id/ll_contract"
-            android:layout_below="@id/ll_contract"
-            android:layout_marginLeft="20dp"
-            android:text="Declarer"
-            android:textColor="@android:color/white"/>
+            <TextView
+                android:id="@+id/tv_tricks"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:layout_weight="0.3"
+                android:text="Made: 3"
+                android:textColor="@android:color/white"/>
+
+            <TextView
+                android:id="@+id/tv_my_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:layout_weight="0.5"
+                android:text="Declarer"
+                android:textColor="@android:color/white"/>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_score"
@@ -110,7 +128,7 @@
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"
             android:layout_centerVertical="true"
-            android:layout_margin="15dp"
+            android:layout_margin="5dp"
             android:textAppearance="?android:attr/textAppearanceLarge"
             android:textSize="30sp"
             android:text="+1400"
