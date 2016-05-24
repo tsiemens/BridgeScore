@@ -74,7 +74,6 @@ class BoardEditActivity : AppCompatActivity() {
                 Seat.west -> R.id.rb_west
             })
         }
-        setMySeatControlsVisible(initMySeat == Seat.invalid)
 
         findViewById(R.id.tv_my_seat)!!.setOnClickListener { v -> setMySeatControlsVisible(true) }
         (findViewById(R.id.rg_my_seat) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
@@ -83,6 +82,8 @@ class BoardEditActivity : AppCompatActivity() {
 
         mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat) as RadioGroup,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
+        setMySeatControlsVisible(initMySeat == Seat.invalid)
+
         declarerSeatHelper = SeatSelectionHelper(findViewById(R.id.rg_declarer) as RadioGroup,
                 R.id.rb_north2, R.id.rb_east2, R.id.rb_south2, R.id.rb_west2)
 

@@ -16,6 +16,7 @@ import android.view.*
 import com.orm.SugarContext
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.BridgeSession
+import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import java.text.SimpleDateFormat
 import java.util.*
@@ -191,6 +192,13 @@ class MainActivity : AppCompatActivity() {
 
             val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
+
+
+            getTextView(holder, R.id.tv_session_type).text = when(session.type) {
+                ContractBridgeType.invalid -> throw IllegalStateException()
+                ContractBridgeType.duplicate -> "D"
+                ContractBridgeType.rubber -> "R"
+            }
 
             val count = session.boardCount()
             getTextView(holder, R.id.tv_board_count).text =

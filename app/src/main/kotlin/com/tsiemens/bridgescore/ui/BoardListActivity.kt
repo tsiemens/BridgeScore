@@ -216,6 +216,7 @@ class BoardListActivity : AppCompatActivity() {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
         }
         intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, true)
+        intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
         startActivity(intent)
     }
 }
