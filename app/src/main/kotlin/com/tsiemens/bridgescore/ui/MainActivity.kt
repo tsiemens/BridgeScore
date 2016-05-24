@@ -1,6 +1,5 @@
 package com.tsiemens.bridgescore.ui
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.app.DialogFragment
 import android.content.Intent
@@ -8,6 +7,7 @@ import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.support.design.widget.FloatingActionButton
 import android.support.design.widget.Snackbar
+import android.support.v7.app.AlertDialog
 import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
@@ -30,6 +30,8 @@ class MainActivity : AppCompatActivity() {
 
     var actionMode: ActionMode? = null
 
+    var sessionDialog: EditSessionDialogFragment? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main);
@@ -38,7 +40,9 @@ class MainActivity : AppCompatActivity() {
 
         val fab = findViewById(R.id.fab) as FloatingActionButton
         fab.setOnClickListener { view ->
-            NewSessionDialogFragment().show(fragmentManager, "new_session")
+            sessionDialog = EditSessionDialogFragment()
+            sessionDialog!!.onSaveButtonAction = { f -> createNewBridgeSession(f) }
+            sessionDialog!!.show(fragmentManager, "new_session")
         }
 
         SugarContext.init(this)
@@ -138,6 +142,20 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        val inflater = menuInflater;
+        inflater.inflate(R.menu.main_activity_menu, menu);
+        return true;
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+        when(item!!.itemId) {
+            R.id.about -> showAboutDialog()
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
+    }
+
     fun updateSessionList() {
         sessionList.clear()
         for( s in SugarRecord.findAll(BridgeSession::class.java) ) {
@@ -157,27 +175,12 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    class NewSessionDialogFragment() : DialogFragment() {
-        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
-            val builder = AlertDialog.Builder(activity);
-            builder.setMessage("New Bridge Session")
-                    .setPositiveButton("OK", { dialog, id -> onPositiveButton() })
-                    .setNegativeButton("Cancel", null)
-                    .setView(activity.layoutInflater.inflate(R.layout.session_dialog, null))
-
-            return builder.create();
-        }
-
-        fun onPositiveButton() {
-            (activity as MainActivity).createNewBridgeSession()
-        }
-    }
-
-    fun createNewBridgeSession() {
+    fun createNewBridgeSession(sessFrag: EditSessionDialogFragment) {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
-        session.save()
-
-        startSessionActivity(session.id)
+        if(sessFrag.writeToSession(session)) {
+            session.save()
+            startSessionActivity(session.id)
+        }
     }
 
     class SessionListAdapter(list: List<BridgeSession>, selections: Set<Long>) :
@@ -215,6 +218,25 @@ class MainActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_group).text = session.groupName
 
             onBindViewHolderCommon(holder, session)
+        }
+    }
+
+    fun showAboutDialog() {
+        AboutDialogFragment().show(fragmentManager, "about")
+    }
+
+    class AboutDialogFragment() : DialogFragment() {
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
+            val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+
+            val builder = AlertDialog.Builder(activity);
+            builder.setTitle("About " + resources.getString(R.string.app_name))
+                    .setMessage(String.format("v%s (build %d)\n\n%s", packageInfo.versionName,
+                            packageInfo.versionCode, resources.getString(R.string.copyright)))
+                    .setPositiveButton("OK", null)
+
+            return builder.create();
         }
     }
 }

@@ -18,6 +18,16 @@ class BridgeSession(var groupName: String = "",
         return SugarRecord.count<BridgeBoard>(BridgeBoard::class.java, "session_id = ?", args)
     }
 
+    fun validate(): Boolean {
+        return mySeatDefault != Seat.invalid && boardsPerRound > 0 &&
+                type != ContractBridgeType.invalid
+    }
+
+    override fun save(): Long {
+        doAssert(validate())
+        return super.save()
+    }
+
     override fun delete(): Boolean {
         var retVal = false
         SugarTransactionHelper.doInTransaction { ->
