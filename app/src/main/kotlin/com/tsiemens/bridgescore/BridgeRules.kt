@@ -38,7 +38,7 @@ fun bridgeContractPoints(board: BridgeBoard): Int {
     return contractTrickPoints
 }
 
-fun bridgeOtherRegularScore(board: BridgeBoard, vulnerable: Boolean): Int {
+fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
     doAssert(board.doubled != Doubled.invalid)
 
     val relTricks = board.relativeTricks()
@@ -108,11 +108,13 @@ fun bridgeOtherRegularScore(board: BridgeBoard, vulnerable: Boolean): Int {
 
 fun duplicateBoardScore(board: BridgeBoard): Int {
     val vul = duplicateContractVulnerability(board)
-    val basicPoints = bridgeContractPoints(board) + bridgeOtherRegularScore(board, vul)
+    val contractPoints = bridgeContractPoints(board)
 
     var gameBonus = 0
-    if(basicPoints >= 100) {
+    if(contractPoints >= 100) {
         gameBonus = if(vul) 500 else 300
+    } else if(board.relativeTricks() >= 0) {
+        gameBonus = 50
     }
 
     var slamBonus = 0
@@ -124,6 +126,6 @@ fun duplicateBoardScore(board: BridgeBoard): Int {
         slamBonus = if(vul) 750 else 500
     }
 
-    val total = basicPoints + gameBonus + slamBonus
+    val total = contractPoints + bridgeOtherAboveLineScore(board, vul) + gameBonus + slamBonus
     return if(board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0) total else -1 * total
 }

@@ -42,6 +42,22 @@ class BridgeScoringTest {
                 Pair( board(1, 5, C, XX, 2, N, N), 1200 ), // game redoubled with overtricks
                 Pair( board(4, 5, C, XX, 2, N, N), 1800 ), // game redoubled v with overtricks
 
+                Pair( board(1, 1, D, U, 0, N, N), 70 ), // part score minor
+                Pair( board(1, 1, H, U, 0, N, E), -80 ), // part score major
+                Pair( board(1, 1, NT, U, 0, N, N), 90 ), // part score no trumps
+                Pair( board(1, 1, D, U, -2, N, N), -100 ), // part score minor down
+                Pair( board(1, 1, D, X, 0, N, N), 140 ), // part score minor doubled
+                Pair( board(1, 3, D, X, 0, N, N), 470 ), // part score minor doubled into game
+                Pair( board(1, 2, D, XX, 0, N, N), 560 ), // part score minor redoubled into game
+                Pair( board(4, 1, D, XX, 3, N, N), 1430 ), // part score minor redoubled v
+
+                Pair( board(1, 2, H, U, 2, N, S), 170 ), // part score major overtricks
+                Pair( board(4, 2, H, U, 2, N, S), 170 ), // part score major overtricks v
+                Pair( board(1, 2, H, X, 2, N, S), 670 ), // part score major overtricks x
+                Pair( board(4, 2, H, X, 2, N, S), 1070 ), // part score major overtricks v x
+                Pair( board(1, 2, H, XX, 2, N, E), -1040 ), // part score major overtricks xx
+                Pair( board(4, 2, H, XX, 2, N, S), 1640 ), // part score major overtricks v xx
+
                 Pair( board(1, 4, H, U, -1, E, N), 50 ), // -1
                 Pair( board(1, 4, H, U, -4, E, W), -200 ), // -4
                 Pair( board(4, 2, H, U, -1, E, W), -100 ), // -1 v

@@ -41,6 +41,8 @@ class BoardEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_board_edit)
 
+        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+
         sessionId = intent.getLongExtra(SESSION_ID, -1)
         doAssert(sessionId != -1L)
 
@@ -113,6 +115,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
+            android.R.id.home -> finish()
             R.id.save -> saveAndQuit()
             else -> return super.onOptionsItemSelected(item)
         }
@@ -279,11 +282,11 @@ class BoardEditActivity : AppCompatActivity() {
 
         tricksList.clear()
 
-        if( level != null && madeOrDown != MadeOrDown.invalid) {
+        if(level != null && madeOrDown != MadeOrDown.invalid) {
             if(madeOrDown == MadeOrDown.down) {
                 for(i in -1 downTo -6 - level) tricksList.add(i)
             } else {
-                for(i in 1 .. 7) tricksList.add(i)
+                for(i in level .. 7) tricksList.add(i)
             }
         }
 

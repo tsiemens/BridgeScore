@@ -2,9 +2,12 @@ package com.tsiemens.bridgescore.ui
 
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import com.tsiemens.bridgescore.BridgeSession
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.Suit
+import java.text.SimpleDateFormat
+import java.util.*
 
 class SeatSelectionHelper(val group: RadioGroup,
                           val northId: Int,
@@ -49,4 +52,25 @@ fun suitImageResId(suit: Suit): Int {
         Suit.clubs -> return R.drawable.ic_clubs_white
         else -> throw IllegalArgumentException("Invalid suit")
     }
+}
+
+fun sessionDateString(session: BridgeSession): String {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = session.timestamp
+    val tz = cal.timeZone
+
+    val dateFmt = SimpleDateFormat.getDateInstance()
+    dateFmt.timeZone = tz
+
+    var timeOfDay: String? = null
+    val hour = cal.get(Calendar.HOUR_OF_DAY)
+    if(hour == 24 || hour <= 11) {
+        timeOfDay = "Morning"
+    } else if(hour <= 5) {
+        timeOfDay = "Afternoon"
+    } else {
+        timeOfDay = "Evening"
+    }
+
+    return timeOfDay + " " + dateFmt.format(cal.time)
 }

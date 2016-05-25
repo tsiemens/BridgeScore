@@ -11,7 +11,6 @@ import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.view.*
 import android.widget.ImageView
-import android.widget.TextView
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
 import java.util.*
@@ -36,6 +35,7 @@ class BoardListActivity : AppCompatActivity() {
         setContentView(R.layout.activity_board_list)
         val toolbar = findViewById(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
+        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
         val fab = findViewById(R.id.fab) as FloatingActionButton
         fab.setOnClickListener { view ->
@@ -52,6 +52,8 @@ class BoardListActivity : AppCompatActivity() {
         doAssert(sessionId != 0L)
         session = SugarRecord.findById(BridgeSession::class.java, sessionId)
         doAssert(session != null)
+
+        toolbar.subtitle = sessionDateString(session!!)
 
         adapter.circleDataViewId = R.id.tv_board_number
         adapter.onItemClick = { v, i -> startBoardEditor(boardList[i].id) }
@@ -71,6 +73,14 @@ class BoardListActivity : AppCompatActivity() {
         recycler.adapter = adapter
 
         updateBoardList()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+        when(item!!.itemId) {
+            android.R.id.home -> finish()
+            else -> return super.onOptionsItemSelected(item)
+        }
+        return true
     }
 
     inner class BoardsActionModeCb(val activity: BoardListActivity) : ActionMode.Callback {

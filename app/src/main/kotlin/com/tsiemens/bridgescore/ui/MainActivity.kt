@@ -18,7 +18,6 @@ import com.orm.SugarRecord
 import com.tsiemens.bridgescore.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
-import java.text.SimpleDateFormat
 import java.util.*
 
 class MainActivity : AppCompatActivity() {
@@ -204,25 +203,7 @@ class MainActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_board_count).text =
                     String.format("%d BOARD%s", count, if(count == 1L) "" else "S")
 
-            val cal = Calendar.getInstance()
-            cal.timeInMillis = session.timestamp
-            val tz = cal.timeZone
-
-            val dateFmt = SimpleDateFormat.getDateInstance()
-            dateFmt.timeZone = tz
-
-            var timeOfDay: String? = null
-            val hour = cal.get(Calendar.HOUR_OF_DAY)
-            if(hour == 24 || hour <= 11) {
-                timeOfDay = "Morning"
-            } else if(hour <= 5) {
-                timeOfDay = "Afternoon"
-            } else {
-                timeOfDay = "Evening"
-            }
-
-            getTextView(holder, R.id.tv_date).text = timeOfDay + " " + dateFmt.format(cal.time)
-
+            getTextView(holder, R.id.tv_date).text = sessionDateString(session)
             getTextView(holder, R.id.tv_group).text = session.groupName
 
             onBindViewHolderCommon(holder, session)
