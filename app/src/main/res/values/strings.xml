@@ -3,4 +3,7 @@
     <string name="copyright">\u00A9 2016 Trevor Siemens</string>
     <string name="title_activity_board_list">Session Boards</string>
     <string name="title_activity_board_editor">Edit Board</string>
+
+    <!-- Board Editor -->
+    <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
 </resources>

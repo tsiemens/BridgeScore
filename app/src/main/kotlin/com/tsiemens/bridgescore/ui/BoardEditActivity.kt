@@ -306,6 +306,11 @@ class BoardEditActivity : AppCompatActivity() {
             warningToast("Board number")
             return
         }
+        val boardWithNo = BridgeSession.boardByNumber(sessionId, boardNo)
+        if(boardWithNo != null && boardWithNo.id != board.id) {
+            warningToast(String.format(getString(R.string.board_editor_board_no_used_fmt), boardNo))
+            return
+        }
 
         val mySeat = getMySeat()
         if(mySeat == Seat.invalid) {

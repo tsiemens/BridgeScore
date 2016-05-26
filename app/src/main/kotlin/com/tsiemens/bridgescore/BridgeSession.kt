@@ -9,6 +9,15 @@ class BridgeSession(var groupName: String = "",
                     var timestamp: Long = 0,
                     var type: ContractBridgeType = ContractBridgeType.invalid) : SugarRecord() {
 
+    companion object Helpers {
+        fun boardByNumber(sessionId: Long, boardNo: Int): BridgeBoard? {
+            val boardList = SugarRecord.find<BridgeBoard>(BridgeBoard::class.java,
+                    "session_id = ? AND board_no = ?", sessionId.toString(), boardNo.toString())
+
+            return if(boardList.size > 0) boardList[0] else null
+        }
+    }
+
     fun boards(): List<BridgeBoard> {
         return SugarRecord.find(BridgeBoard::class.java, "session_id = ?", this.id.toString())
     }
@@ -16,6 +25,10 @@ class BridgeSession(var groupName: String = "",
     fun boardCount(): Long {
         val args = Array<String>( 1, { i -> id.toString() } )
         return SugarRecord.count<BridgeBoard>(BridgeBoard::class.java, "session_id = ?", args)
+    }
+
+    fun boardByNumber(boardNo: Int): BridgeBoard? {
+        return boardByNumber(id, boardNo)
     }
 
     fun validate(): Boolean {
