@@ -62,11 +62,11 @@ fun sessionDateString(session: BridgeSession): String {
     val dateFmt = SimpleDateFormat.getDateInstance()
     dateFmt.timeZone = tz
 
-    var timeOfDay: String? = null
+    val timeOfDay: String?
     val hour = cal.get(Calendar.HOUR_OF_DAY)
-    if(hour == 24 || hour <= 11) {
+    if(hour <= 11) {
         timeOfDay = "Morning"
-    } else if(hour <= 5) {
+    } else if(hour <= 17) {
         timeOfDay = "Afternoon"
     } else {
         timeOfDay = "Evening"
