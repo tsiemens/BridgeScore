@@ -2,17 +2,20 @@ package com.tsiemens.bridgescore
 
 import android.app.Activity
 import android.content.Intent
-import android.support.test.espresso.Espresso
-import android.support.test.espresso.matcher.ViewMatchers
+import android.support.test.espresso.Espresso.onView
+import android.support.test.espresso.NoMatchingViewException
+import android.support.test.espresso.action.ViewActions.click
+import android.support.test.espresso.matcher.ViewMatchers.*
 import android.support.test.rule.ActivityTestRule
 import android.support.test.runner.AndroidJUnit4
 import android.test.suitebuilder.annotation.LargeTest
+import android.view.View
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.ui.BoardListActivity
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertNotNull
+import org.junit.After
+import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -23,6 +26,7 @@ import org.junit.runner.RunWith
 class BoardListActivityTest {
 
     val sessionId = 1L
+    var currentRound = "Round 4"
 
     inner class MyActivityTestRule<T: Activity>(activityClass: Class<T>?) :
             ActivityTestRule<T>(activityClass) {
@@ -57,30 +61,139 @@ class BoardListActivityTest {
         assertTrue(sess.isValid())
         OrmMockDb.sessTable.entries.put(sess.id!!, sess)
 
-        for(i in 1 .. 7) {
+        for(i in 2 .. 7) {
             val board = BridgeBoard()
             board.boardNo = i
             board.declarer = Seat.north
             board.mySeat = Seat.south
             board.doubled = Doubled.undoubled
-            board.level = 7
+            board.level = 1
             board.suit = Suit.spades
-            board.tricks = 13 - i
+            board.tricks = 1
             board.sessionId = sessionId
             Orm.save(board)
         }
 
+        currentRound = "Round 4"
     }
 
-    @Before
-    fun setUp() {
-    }
-
-    @Test
-    fun basicTest() {
-        Espresso.onView(ViewMatchers.withText("-1")).check { view, nvfe ->
-            assertNotNull(view)
+    private fun checkBoardItemsVisible(boardNums: IntRange, visible: Boolean = true) {
+        for(i in boardNums) {
+            onView(withText(i.toString())).check { view, noMatchingViewException ->
+                if(visible) {
+                    assertNotNull(view)
+                } else {
+                    assertNull(view)
+                }
+            }
         }
     }
 
+    val viewVisible = { v: View?, e: NoMatchingViewException? -> assertNotNull(v) }
+    val viewNotVisible = { v: View?, e: NoMatchingViewException? -> assertNull(v) }
+
+    @Before
+    fun sanityChecks() {
+        checkBoardItemsVisible(7 .. 7)
+        checkBoardItemsVisible(2 .. 6, visible = false)
+        onView(withSpinnerText(currentRound)).check(viewVisible)
+    }
+
+    @After
+    fun resetData() {
+        dataSetUp()
+    }
+
+    private fun changeRoundSelected(round: Int) {
+        val nextRound = if(round == 0) "All Rounds" else "Round " + round
+        onView(withSpinnerText(currentRound)).perform(click())
+        onView(withText(nextRound)).perform(click())
+        onView(withSpinnerText(nextRound)).check(viewVisible)
+        onView(withSpinnerText(currentRound)).check(viewNotVisible)
+        currentRound = nextRound
+    }
+
+    @Test
+    fun testCreateActivity() {
+        checkBoardItemsVisible(7 .. 7)
+        checkBoardItemsVisible(2 .. 6, visible = false)
+        changeRoundSelected(0)
+        checkBoardItemsVisible(2 .. 7)
+    }
+
+
+    @Test
+    fun testDeleteLast() {
+        onView(withText("7")).perform(click())
+        onView(withId(R.id.delete)).perform(click())
+
+        onView(withSpinnerText("Round 3")).check(viewVisible)
+        checkBoardItemsVisible(7 .. 7, visible = false)
+        checkBoardItemsVisible(2 .. 4, visible = false)
+        checkBoardItemsVisible(5 .. 6)
+
+        onView(withText("UNDO")).check(viewVisible)
+        Thread.sleep(6000)
+        onView(withText("UNDO")).check(viewNotVisible)
+
+        currentRound = "Round 3"
+        onView(withSpinnerText(currentRound)).check(viewVisible)
+        checkBoardItemsVisible(7 .. 7, visible = false)
+        checkBoardItemsVisible(2 .. 4, visible = false)
+        checkBoardItemsVisible(5 .. 6)
+
+        onView(withSpinnerText(currentRound)).perform(click())
+        onView(withText("Round 4")).check(viewNotVisible)
+    }
+
+    @Test
+    fun testDeleteLastUndo() {
+        onView(withText("7")).perform(click())
+        onView(withId(R.id.delete)).perform(click())
+
+        onView(withSpinnerText("Round 3")).check(viewVisible)
+        checkBoardItemsVisible(7 .. 7, visible = false)
+        checkBoardItemsVisible(2 .. 4, visible = false)
+        checkBoardItemsVisible(5 .. 6)
+
+        onView(withText("UNDO")).perform(click())
+
+        currentRound = "Round 3"
+        onView(withSpinnerText(currentRound)).check(viewVisible)
+        checkBoardItemsVisible(7 .. 7, visible = false)
+        checkBoardItemsVisible(2 .. 4, visible = false)
+        checkBoardItemsVisible(5 .. 6)
+
+        changeRoundSelected(4)
+        checkBoardItemsVisible(7 .. 7)
+    }
+
+    @Test
+    fun testDeleteMiddle() {
+        changeRoundSelected(2)
+        onView(withText("3")).perform(click())
+        onView(withText("4")).perform(click())
+        onView(withId(R.id.delete)).perform(click())
+
+        onView(withSpinnerText("Round 4")).check(viewVisible)
+        checkBoardItemsVisible(7 .. 7)
+        checkBoardItemsVisible(2 .. 6, visible = false)
+    }
+
+    @Test
+    fun testDeleteFromAllView() {
+        changeRoundSelected(0)
+        onView(withText("3")).perform(click())
+        onView(withText("4")).perform(click())
+        onView(withText("7")).perform(click())
+        onView(withId(R.id.delete)).perform(click())
+
+        onView(withSpinnerText("All Rounds")).check(viewVisible).perform(click())
+        onView(withText("Round 4")).check(viewNotVisible)
+        onView(withText("All Rounds")).perform(click()) // Dismiss the spinner
+        checkBoardItemsVisible(2 .. 2)
+        checkBoardItemsVisible(3 .. 4, visible = false)
+        checkBoardItemsVisible(5 .. 5)
+        checkBoardItemsVisible(7 .. 7, visible = false)
+    }
 }

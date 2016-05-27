@@ -10,7 +10,10 @@ import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.view.*
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.ImageView
+import android.widget.Spinner
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeSession
@@ -19,18 +22,26 @@ import java.util.*
 
 class BoardListActivity : AppCompatActivity() {
 
-    companion object Consts {
+    companion object {
         val BRIDGE_SESSION_ID = "session_id"
     }
 
     val selectedBoards = HashSet<Long>()
-    var boardsToDelete = HashSet<BridgeBoard>()
+    var boardsToDelete = HashSet<Long>()
 
     var session: BridgeSession? = null
+    var boards = HashMap<Long, BridgeBoard>()
     val boardList = ArrayList<BridgeBoard>()
     val adapter = BoardListAdapter(boardList, selectedBoards)
 
     var actionMode: ActionMode? = null
+
+    var roundsList: ArrayList<String> = ArrayList(3)
+    var roundsSpinnerAdapter: ArrayAdapter<String>? = null
+    var roundsSpinner: Spinner? = null
+
+    var updatingRoundsSpinner = false
+    var updateSelectedRoundOnResume = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,6 +68,21 @@ class BoardListActivity : AppCompatActivity() {
 
         toolbar.subtitle = sessionDateString(session!!)
 
+        roundsSpinner = findViewById(R.id.spinner_round) as Spinner
+        roundsSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, roundsList)
+        roundsSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
+        roundsSpinner!!.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if(!updatingRoundsSpinner) {
+                    updateBoardList()
+                }
+            }
+        }
+
+        roundsSpinner!!.adapter = roundsSpinnerAdapter
+
         adapter.circleDataViewId = R.id.tv_board_number
         adapter.onItemClick = { v, i -> startBoardEditor(boardList[i].id) }
         adapter.onItemSelectorClick = { v, i ->
@@ -73,8 +99,18 @@ class BoardListActivity : AppCompatActivity() {
             }
         }
         recycler.adapter = adapter
+    }
 
-        updateBoardList()
+    override fun onResume() {
+        super.onResume()
+        queryBoards()
+        updateRoundsSpinnerAndBoardList(updateSelectedRoundOnResume)
+        updateSelectedRoundOnResume = false
+    }
+
+    override fun onPause() {
+        processPendingDeletes(true)
+        super.onPause()
     }
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
@@ -83,6 +119,35 @@ class BoardListActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+    private fun updateRoundsSpinner() {
+        updatingRoundsSpinner = true
+        val boardCnt = lastBoardNumber()
+        val roundCnt: Int
+        if(boardCnt == null) {
+            roundCnt = 1
+        } else {
+            roundCnt = Math.ceil( boardCnt * 1.0 / session!!.boardsPerRound ).toInt()
+        }
+
+        roundsList.clear()
+        roundsList.add("All Rounds")
+        for(i in 1 .. roundCnt) {
+            roundsList.add("Round " + i)
+        }
+        roundsSpinnerAdapter!!.notifyDataSetChanged()
+        updatingRoundsSpinner = false
+    }
+
+    private fun updateRoundsSpinnerAndBoardList(selectLast: Boolean) {
+        updateRoundsSpinner()
+        if(selectLast) {
+            updatingRoundsSpinner = true
+            roundsSpinner!!.setSelection(roundsList.size - 1)
+            updatingRoundsSpinner = false
+        }
+        updateBoardList()
     }
 
     inner class BoardsActionModeCb(val activity: BoardListActivity) : ActionMode.Callback {
@@ -102,12 +167,18 @@ class BoardListActivity : AppCompatActivity() {
 
                 for(board in boardList) {
                     if(selectedBoards.contains(board.id)) {
-                        boardsToDelete.add(board)
+                        boardsToDelete.add(board.id!!)
                     }
                 }
 
-                boardList.removeAll(boardsToDelete)
-                adapter.notifyDataSetChanged()
+                boardList.removeAll { board -> boardsToDelete.contains(board.id) }
+                if(roundsSpinner!!.selectedItemPosition == 0) {
+                   updateRoundsSpinner()
+                } else if(boardList.isEmpty()) {
+                    updateRoundsSpinnerAndBoardList(true)
+                } else {
+                    adapter.notifyDataSetChanged()
+                }
 
                 val fab = activity.findViewById(R.id.fab)!!
 
@@ -135,36 +206,54 @@ class BoardListActivity : AppCompatActivity() {
     fun processPendingDeletes(delete: Boolean) {
         if(boardsToDelete.isEmpty()) return
         if(!delete) {
-            boardList.addAll(boardsToDelete)
+            boardsToDelete.clear()
+            updateRoundsSpinnerAndBoardList(false)
         } else {
-            for(board in boardsToDelete) {
-                Orm.delete(board)
+            for(id in boardsToDelete) {
+                Orm.delete(boards[id]!!)
+                boards.remove(id)
             }
+            boardsToDelete.clear()
         }
-        boardsToDelete.clear()
-        sortBoardList()
-        adapter.notifyDataSetChanged()
+    }
+
+    fun nonDeletedBoards(): List<BridgeBoard> {
+        return boards.values.filter { board -> !boardsToDelete.contains(board.id) }
+    }
+
+    private fun lastBoardNumber(): Int? {
+        var max = 0
+        for(board in nonDeletedBoards()) {
+            max = if(board.boardNo > max) board.boardNo else max
+        }
+        return if(max == 0) null else max
+    }
+
+    fun queryBoards() {
+        boards.clear()
+        boards.putAll( session!!.boards().map { board -> Pair( board.id!!, board ) } )
     }
 
     fun updateBoardList() {
+        val roundToShow = roundsSpinner!!.selectedItemPosition
+
         boardList.clear()
-        boardList.addAll(session!!.boards())
+        if(roundToShow == 0) {
+            boardList.addAll(nonDeletedBoards())
+        } else {
+            for(board in nonDeletedBoards()) {
+                if(board.boardNo > ( roundToShow - 1 ) * session!!.boardsPerRound &&
+                        board.boardNo <= roundToShow * session!!.boardsPerRound) {
+                    boardList.add(board)
+                }
+            }
+        }
         sortBoardList()
         adapter.notifyDataSetChanged()
     }
 
     fun sortBoardList() {
         Collections.sort(boardList, { s1, s2 -> Integer.compare(s1.boardNo, s2.boardNo) })
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateBoardList()
-    }
-
-    override fun onPause() {
-        processPendingDeletes(true)
-        super.onPause()
     }
 
     inner class BoardListAdapter(list: List<BridgeBoard>, selections: Set<Long>) :
@@ -226,6 +315,9 @@ class BoardListActivity : AppCompatActivity() {
         intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
         if(boardId != null) {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
+        } else {
+            // Go to latest round when adding a new board
+            updateSelectedRoundOnResume = true
         }
         intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, true)
         intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
