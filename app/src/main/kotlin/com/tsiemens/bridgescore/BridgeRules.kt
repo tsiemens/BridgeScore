@@ -1,5 +1,7 @@
 package com.tsiemens.bridgescore
 
+import com.tsiemens.bridgescore.orm.BridgeBoard
+
 fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
     return when((boardNo - 1) % 16) {
         0, 7, 10, 13 -> Vulnerability.none

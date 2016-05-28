@@ -1,5 +1,6 @@
 package com.tsiemens.bridgescore
 
+import com.tsiemens.bridgescore.orm.BridgeBoard
 import org.junit.Test
 import org.junit.Assert.*
 
@@ -22,7 +23,7 @@ class BridgeScoringTest {
     val XX = Doubled.redoubled
 
     fun board(boardNo: Int, level: Int, suit: Suit, doubled: Doubled, plusOrMinus: Int,
-                        declarer: Seat, mySeat: Seat) :BridgeBoard {
+                        declarer: Seat, mySeat: Seat) : BridgeBoard {
         return BridgeBoard(boardNo = boardNo,
                 level = level,
                 suit = suit,

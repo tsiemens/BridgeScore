@@ -11,8 +11,10 @@ import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.view.*
 import android.widget.ImageView
-import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeSession
+import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
 class BoardListActivity : AppCompatActivity() {
@@ -50,7 +52,7 @@ class BoardListActivity : AppCompatActivity() {
 
         val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
         doAssert(sessionId != 0L)
-        session = SugarRecord.findById(BridgeSession::class.java, sessionId)
+        session = Orm.findById(BridgeSession::class.java, sessionId)
         doAssert(session != null)
 
         toolbar.subtitle = sessionDateString(session!!)
@@ -64,7 +66,7 @@ class BoardListActivity : AppCompatActivity() {
                     actionMode!!.finish()
                 }
             } else {
-                selectedBoards.add(boardList[i].id)
+                selectedBoards.add(boardList[i].id!!)
                 if(actionMode == null) {
                     actionMode = startSupportActionMode(BoardsActionModeCb(this))
                 }
@@ -136,7 +138,7 @@ class BoardListActivity : AppCompatActivity() {
             boardList.addAll(boardsToDelete)
         } else {
             for(board in boardsToDelete) {
-                board.delete()
+                Orm.delete(board)
             }
         }
         boardsToDelete.clear()

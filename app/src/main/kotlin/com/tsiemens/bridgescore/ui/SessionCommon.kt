@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.Toast
-import com.tsiemens.bridgescore.BridgeSession
+import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat

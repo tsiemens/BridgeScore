@@ -10,6 +10,9 @@ import android.view.View
 import android.widget.*
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeSession
+import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
 class BoardEditActivity : AppCompatActivity() {
@@ -355,7 +358,7 @@ class BoardEditActivity : AppCompatActivity() {
         board.sessionId = sessionId
         // TODO honors
 
-        board.save()
+        Orm.save(board)
         finish()
     }
 }

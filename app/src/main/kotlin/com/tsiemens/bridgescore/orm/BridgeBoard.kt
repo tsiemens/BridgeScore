@@ -1,8 +1,12 @@
-package com.tsiemens.bridgescore
+package com.tsiemens.bridgescore.orm
 
-import com.orm.SugarRecord
+import com.orm.dsl.Table
+import com.tsiemens.bridgescore.Doubled
+import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.Suit
 
-class BridgeBoard(var boardNo: Int = 0,
+@Table
+open class BridgeBoard(var boardNo: Int = 0,
                   var suit: Suit = Suit.invalid,
                   var level: Int = 0,
                   var doubled: Doubled = Doubled.invalid,
@@ -10,22 +14,17 @@ class BridgeBoard(var boardNo: Int = 0,
                   var declarer: Seat = Seat.invalid,
                   var mySeat: Seat = Seat.invalid,
                   var honors: Boolean = false,
-                  var sessionId: Long? = null) : SugarRecord() {
+                  var sessionId: Long? = null) : OrmRecord() {
 
     fun relativeTricks(): Int {
         return tricks - (6 + level)
     }
 
-    fun validate(): Boolean {
+    override fun isValid(): Boolean {
         return boardNo > 0 && suit != Suit.invalid &&
                 level > 0 && level <= 7 && doubled != Doubled.invalid &&
                 tricks <= 13 && declarer != Seat.invalid && mySeat != Seat.invalid &&
                 sessionId != null
-    }
-
-    override fun save(): Long {
-        doAssert( validate() )
-        return super.save()
     }
 
     override fun toString(): String {

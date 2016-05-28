@@ -15,9 +15,10 @@ import android.support.v7.widget.Toolbar
 import android.view.*
 import com.orm.SugarContext
 import com.orm.SugarRecord
-import com.tsiemens.bridgescore.BridgeSession
+import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
 class MainActivity : AppCompatActivity() {
@@ -54,7 +55,7 @@ class MainActivity : AppCompatActivity() {
         recycler.layoutManager = layoutMgr
 
         adapter.circleDataViewId = R.id.tv_session_type
-        adapter.onItemClick = { v, i -> startSessionActivity( sessionList[i].id ) }
+        adapter.onItemClick = { v, i -> startSessionActivity( sessionList[i].id!! ) }
         adapter.onItemSelectorClick = { v, i ->
             if(selectedSessions.contains(sessionList[i].id)) {
                 selectedSessions.remove(sessionList[i].id)
@@ -62,7 +63,7 @@ class MainActivity : AppCompatActivity() {
                     actionMode!!.finish()
                 }
             } else {
-                selectedSessions.add(sessionList[i].id)
+                selectedSessions.add(sessionList[i].id!!)
                 if(actionMode == null) {
                     actionMode = startSupportActionMode(SessionsActionModeCb(this))
                 }
@@ -124,7 +125,7 @@ class MainActivity : AppCompatActivity() {
             sessionList.addAll(sessionsToDelete)
         } else {
             for(session in sessionsToDelete) {
-                session.delete()
+                Orm.deleteSessionAndBoards(session)
             }
         }
         sessionsToDelete.clear()
@@ -166,7 +167,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun sortSessionList() {
-        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s1.id, s2.id) })
+        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s1.id!!, s2.id!!) })
     }
 
     fun startSessionActivity(sessionId: Long) {
@@ -178,8 +179,8 @@ class MainActivity : AppCompatActivity() {
     fun createNewBridgeSession(sessFrag: EditSessionDialogFragment) {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
         if(sessFrag.writeToSession(session)) {
-            session.save()
-            startSessionActivity(session.id)
+            Orm.save(session)
+            startSessionActivity(session.id!!)
         }
     }
 

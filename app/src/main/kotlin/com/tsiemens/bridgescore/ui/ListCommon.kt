@@ -6,11 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import com.orm.SugarRecord
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.orm.OrmRecord
 
 
-class CircleCheckViewHolder<T : SugarRecord>(val adapter: CircleCheckListAdapter<T>,
+class CircleCheckViewHolder<T : OrmRecord>(val adapter: CircleCheckListAdapter<T>,
                                              itemView: View?) :
         RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
@@ -24,7 +24,7 @@ class CircleCheckViewHolder<T : SugarRecord>(val adapter: CircleCheckListAdapter
     }
 }
 
-abstract class CircleCheckListAdapter<T : SugarRecord>(
+abstract class CircleCheckListAdapter<T : OrmRecord>(
         val list: List<T>, val selections: Set<Long>,
         val itemLayoutResId: Int) :
         RecyclerView.Adapter<CircleCheckViewHolder<T>>() {

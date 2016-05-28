@@ -2,7 +2,7 @@ package com.tsiemens.bridgescore.ui
 
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import com.tsiemens.bridgescore.BridgeSession
+import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.Suit
