@@ -1,6 +1,6 @@
 package com.tsiemens.bridgescore.ui
 
-import android.widget.RadioButton
+import android.content.Context
 import android.widget.RadioGroup
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.R
@@ -54,7 +54,11 @@ fun suitImageResId(suit: Suit): Int {
     }
 }
 
-fun sessionDateString(session: BridgeSession): String {
+fun format(context: Context, strResId: Int, vararg args: Any?): String {
+    return context.getString(strResId).format(*args)
+}
+
+fun sessionDateString(ctx: Context, session: BridgeSession): String {
     val cal = Calendar.getInstance()
     cal.timeInMillis = session.timestamp
     val tz = cal.timeZone
@@ -62,15 +66,15 @@ fun sessionDateString(session: BridgeSession): String {
     val dateFmt = SimpleDateFormat.getDateInstance()
     dateFmt.timeZone = tz
 
-    val timeOfDay: String?
+    val timeOfDayRes: Int?
     val hour = cal.get(Calendar.HOUR_OF_DAY)
     if(hour <= 11) {
-        timeOfDay = "Morning"
+        timeOfDayRes = R.string.time_morning
     } else if(hour <= 17) {
-        timeOfDay = "Afternoon"
+        timeOfDayRes = R.string.time_afternoon
     } else {
-        timeOfDay = "Evening"
+        timeOfDayRes = R.string.time_evening
     }
 
-    return timeOfDay + " " + dateFmt.format(cal.time)
+    return ctx.getString(timeOfDayRes) + " " + dateFmt.format(cal.time)
 }

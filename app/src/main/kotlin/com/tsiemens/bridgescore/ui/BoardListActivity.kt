@@ -66,7 +66,7 @@ class BoardListActivity : AppCompatActivity() {
         session = Orm.findById(BridgeSession::class.java, sessionId)
         doAssert(session != null)
 
-        toolbar.subtitle = sessionDateString(session!!)
+        toolbar.subtitle = sessionDateString(this, session!!)
 
         roundsSpinner = findViewById(R.id.spinner_round) as Spinner
         roundsSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, roundsList)
@@ -132,9 +132,9 @@ class BoardListActivity : AppCompatActivity() {
         }
 
         roundsList.clear()
-        roundsList.add("All Rounds")
+        roundsList.add(getString(R.string.board_list_all_rounds))
         for(i in 1 .. roundCnt) {
-            roundsList.add("Round " + i)
+            roundsList.add(format(this, R.string.board_list_round_fmt, i ))
         }
         roundsSpinnerAdapter!!.notifyDataSetChanged()
         updatingRoundsSpinner = false
@@ -182,14 +182,15 @@ class BoardListActivity : AppCompatActivity() {
 
                 val fab = activity.findViewById(R.id.fab)!!
 
-                Snackbar.make(fab, "Deleted " + boardsToDelete.size + " boards", 5000)
+                Snackbar.make(fab, format(activity, R.string.board_list_deleted_boards_fmt,
+                        boardsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {
                                 processPendingDeletes(event !=
                                         Snackbar.Callback.DISMISS_EVENT_ACTION)
                             }
                         })
-                        .setAction("UNDO", { v -> }).show()
+                        .setAction(R.string.undo, { v -> }).show()
                 activity.actionMode!!.finish()
                 return true
             }
@@ -268,15 +269,15 @@ class BoardListActivity : AppCompatActivity() {
             // TODO account for many boards
             getTextView(holder, R.id.tv_board_number).text = board.boardNo.toString()
             getTextView(holder, R.id.tv_my_position).text =
-                    when(board.mySeat.clockwiseDistFrom(board.declarer)) {
-                        0 -> "Declarer"
-                        1, 3 -> "Defence"
-                        2 -> "Dummy"
+                    getString(when(board.mySeat.clockwiseDistFrom(board.declarer)) {
+                        0 -> R.string.declarer
+                        1, 3 -> R.string.defence
+                        2 -> R.string.dummy
                         else -> throw IllegalStateException(
                                 "Unexpected dist from declarer. My Seat: " + board.mySeat +
                                         "Decl: " + board.declarer + "dist: " +
                                         board.mySeat.clockwiseDistFrom(board.declarer))
-                    }
+                    })
             (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
                     suitImageResId(board.suit))
             getTextView(holder, R.id.tv_level).text = board.level.toString()
@@ -285,7 +286,7 @@ class BoardListActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_tricks).text = when {
                 relTricks > 0 -> "+" + relTricks.toString()
                 relTricks < 0 -> relTricks.toString()
-                else -> "Made"
+                else -> getString(R.string.made)
             }
 
             getTextView(holder, R.id.tv_vul).visibility =

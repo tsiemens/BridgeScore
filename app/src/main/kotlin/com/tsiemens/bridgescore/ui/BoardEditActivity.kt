@@ -127,16 +127,18 @@ class BoardEditActivity : AppCompatActivity() {
 
     private fun updateVulnerableView() {
         val boardNo = getBoardNumber()
-        var text = "Vul: "
-        if(boardNo != null && boardNo > 0) {
-            text += when(duplicateBoardVulnerability(boardNo)) {
-                Vulnerability.both -> "Both"
-                Vulnerability.ns -> "N/S"
-                Vulnerability.ew -> "E/W"
-                Vulnerability.none -> "None"
-            }
-        }
-        vulnerableTv!!.text = text
+        val vul = if(boardNo != null && boardNo > 0)
+            duplicateBoardVulnerability(boardNo) else null
+
+        vulnerableTv!!.text = format(this, R.string.board_editor_vul_fmt,
+                getString(when(vul) {
+                    Vulnerability.both -> R.string.vul_both
+                    Vulnerability.ns -> R.string.vul_ns
+                    Vulnerability.ew -> R.string.vul_ew
+                    Vulnerability.none -> R.string.vul_none
+                    else -> R.string.empty_string
+                })
+        )
     }
 
     private fun setMySeatControlsVisible(vis: Boolean) {
@@ -300,51 +302,51 @@ class BoardEditActivity : AppCompatActivity() {
         Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
     }
 
+    fun warningToast(resId: Int) {
+        Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()
+    }
+
     fun saveAndQuit() {
         val board = if(boardId != null) SugarRecord.findById(BridgeBoard::class.java, boardId)
                     else BridgeBoard()
 
         val boardNo = getBoardNumber()
         if(boardNo == null || boardNo <= 0) {
-            warningToast("Board number")
+            warningToast(R.string.board_editor_no_board_num)
             return
         }
         val boardWithNo = BridgeSession.boardByNumber(sessionId, boardNo)
         if(boardWithNo != null && boardWithNo.id != board.id) {
-            warningToast(String.format(getString(R.string.board_editor_board_no_used_fmt), boardNo))
+            warningToast(format(this, R.string.board_editor_board_no_used_fmt, boardNo))
             return
         }
 
         val mySeat = getMySeat()
         if(mySeat == Seat.invalid) {
-            warningToast("My seat")
+            warningToast(R.string.board_editor_no_my_seat)
             return
         }
         val declarer = getDeclarerSeat()
         if(declarer == Seat.invalid) {
-            warningToast("Declarer seat")
+            warningToast(R.string.board_editor_no_decl_seat)
             return
         }
         val level = getContractLevel()
         if(level == null) {
-            warningToast("Level")
+            warningToast(R.string.board_editor_no_level)
             return
         }
         val suit = getSuit()
         if(suit == Suit.invalid) {
-            warningToast("Suit")
+            warningToast(R.string.board_editor_no_suit)
             return
         }
         val x = getDoubled()
         doAssert(x != Doubled.invalid)
-        val decl = getDeclarerSeat()
-        if(decl == Seat.invalid) {
-            warningToast("Declarer seat")
-            return
-        }
+
         val tricks = getTricks()
         if(tricks == null) {
-            warningToast("Tricks")
+            warningToast(R.string.board_editor_no_tricks)
             return
         }
 

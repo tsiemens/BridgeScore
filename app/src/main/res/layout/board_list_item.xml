@@ -82,7 +82,7 @@
                 android:layout_marginRight="5dp"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textColor="@android:color/white"
-                android:text="v."/>
+                android:text="@string/vuln_flag"/>
 
             <TextView
                 android:id="@+id/tv_doubled"
@@ -109,7 +109,7 @@
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:layout_weight="0.3"
-                android:text="Made: 3"
+                android:text="@string/made"
                 android:textColor="@android:color/white"/>
 
             <TextView
@@ -118,7 +118,7 @@
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:layout_weight="0.5"
-                android:text="Declarer"
+                android:text="@string/declarer"
                 android:textColor="@android:color/white"/>
         </LinearLayout>
 

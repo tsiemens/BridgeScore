@@ -98,14 +98,15 @@ class MainActivity : AppCompatActivity() {
 
                 val fab = activity.findViewById(R.id.fab)!!
 
-                Snackbar.make(fab, "Deleted " + sessionsToDelete.size + " sessions", 5000)
+                Snackbar.make(fab, format(this@MainActivity,
+                        R.string.session_list_deleted_sessions_fmt, sessionsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {
                                 processPendingDeletes(event !=
                                         Snackbar.Callback.DISMISS_EVENT_ACTION)
                             }
                         })
-                        .setAction("UNDO", { v -> }).show()
+                        .setAction(R.string.undo, { v -> }).show()
                 activity.actionMode!!.finish()
                 return true
             }
@@ -189,22 +190,25 @@ class MainActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeSession>?, position: Int) {
             val session = list[position]
+            val ctx = holder!!.itemView.context
 
-            val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
+            val bufferView = holder.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
 
-            getTextView(holder, R.id.tv_session_type).text = when(session.type) {
+            getTextView(holder, R.id.tv_session_type).text =  ctx.getString(when(session.type) {
                 ContractBridgeType.invalid -> throw IllegalStateException()
-                ContractBridgeType.duplicate -> "D"
-                ContractBridgeType.rubber -> "R"
-            }
+                ContractBridgeType.duplicate -> R.string.session_type_char_duplicate
+                ContractBridgeType.rubber -> R.string.session_type_char_rubber
+            })
 
             val count = session.boardCount()
             getTextView(holder, R.id.tv_board_count).text =
-                    String.format("%d BOARD%s", count, if(count == 1L) "" else "S")
+                    format(ctx, if(count == 1L) R.string.session_board_count_fmt
+                    else R.string.session_board_count_plural_fmt, count)
 
-            getTextView(holder, R.id.tv_date).text = sessionDateString(session)
+            getTextView(holder, R.id.tv_date).text =
+                    sessionDateString(ctx, session)
             getTextView(holder, R.id.tv_group).text = session.groupName
 
             onBindViewHolderCommon(holder, session)
@@ -221,10 +225,12 @@ class MainActivity : AppCompatActivity() {
             val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
 
             val builder = AlertDialog.Builder(activity);
-            builder.setTitle("About " + resources.getString(R.string.app_name))
-                    .setMessage(String.format("v%s (build %d)\n\n%s", packageInfo.versionName,
-                            packageInfo.versionCode, resources.getString(R.string.copyright)))
-                    .setPositiveButton("OK", null)
+            builder.setTitle(format(activity, R.string.about_title_fmt,
+                    resources.getString(R.string.app_name)))
+                    .setMessage(format(activity, R.string.about_version_copy_fmt,
+                            packageInfo.versionName, packageInfo.versionCode,
+                            resources.getString(R.string.copyright)))
+                    .setPositiveButton(android.R.string.ok, null)
 
             return builder.create();
         }
