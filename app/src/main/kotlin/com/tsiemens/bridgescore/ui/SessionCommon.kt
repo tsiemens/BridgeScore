@@ -17,9 +17,8 @@ import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
 
-class EditSessionDialogFragment() : DialogFragment() {
+class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
     var onSaveButtonAction: ((EditSessionDialogFragment)-> Boolean)? = null
-    var session: BridgeSession? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
     var contentView: View? = null
@@ -52,21 +51,24 @@ class EditSessionDialogFragment() : DialogFragment() {
 
     fun populateFields(view: View) {
         val bprEt = view.findViewById(R.id.et_boards_per_round) as EditText
+        bprEt.text.clear()
         val groupEt = view.findViewById(R.id.et_group_name) as EditText
+        groupEt.text.clear()
+        val typeRg = view.findViewById(R.id.rg_session_type) as RadioGroup
         if(session == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-            groupEt.text.clear()
             groupEt.text.append(prefs.getString(PREF_DEFAULT_GROUP_NAME, ""))
 
             val defaultBpr = prefs.getInt(PREF_DEFAULT_BOARDS_PER_ROUND,
                             activity.resources.getInteger(R.integer.default_boards_per_round))
-            bprEt.text.clear()
             bprEt.text.append(defaultBpr.toString())
         } else {
-            bprEt.text.clear()
-            bprEt.text.append(session!!.boardsPerRound.toString())
+            // Disallow changing session type
+            typeRg.visibility = View.GONE
+            groupEt.text.append(session.groupName)
+            bprEt.text.append(session.boardsPerRound.toString())
 
-            TODO()
+            mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
         }
     }
 
@@ -81,7 +83,6 @@ class EditSessionDialogFragment() : DialogFragment() {
     }
 
     fun writeToSession(session: BridgeSession): Boolean {
-
         var boardsPerRound = 0
         try {
             boardsPerRound = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)

@@ -31,8 +31,6 @@ class MainActivity : AppCompatActivity() {
 
     var actionMode: ActionMode? = null
 
-    var sessionDialog: EditSessionDialogFragment? = null
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main);
@@ -41,9 +39,9 @@ class MainActivity : AppCompatActivity() {
 
         val fab = findViewById(R.id.fab) as FloatingActionButton
         fab.setOnClickListener { view ->
-            sessionDialog = EditSessionDialogFragment()
-            sessionDialog!!.onSaveButtonAction = { f -> createNewBridgeSession(f) }
-            sessionDialog!!.show(fragmentManager, "new_session")
+            val sessionDialog = EditSessionDialogFragment()
+            sessionDialog.onSaveButtonAction = { f -> createNewBridgeSession(f) }
+            sessionDialog.show(fragmentManager, "new_session")
         }
 
         SugarContext.init(this)

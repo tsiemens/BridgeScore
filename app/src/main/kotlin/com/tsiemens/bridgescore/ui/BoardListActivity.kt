@@ -113,12 +113,36 @@ class BoardListActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        val inflater = menuInflater;
+        inflater.inflate(R.menu.board_list_menu, menu);
+        return true;
+    }
+
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
+            R.id.edit -> showSessionEditor()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
+    }
+
+
+    private fun showSessionEditor() {
+        val sessionDialog = EditSessionDialogFragment(session)
+        sessionDialog.onSaveButtonAction = { f -> updateSessionDetails(f) }
+        sessionDialog.show(fragmentManager, "edit_session")
+    }
+
+    private fun updateSessionDetails(sessFrag: EditSessionDialogFragment): Boolean {
+        if(sessFrag.writeToSession(session!!)) {
+            Orm.save(session!!)
+            updateRoundsSpinnerAndBoardList(false)
+            return true
+        } else {
+            return false
+        }
     }
 
     private fun updateRoundsSpinner() {
