@@ -152,6 +152,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
+            R.id.settings -> startSettingsActivity()
             R.id.about -> showAboutDialog()
             else -> return super.onOptionsItemSelected(item)
         }
@@ -177,11 +178,14 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    fun createNewBridgeSession(sessFrag: EditSessionDialogFragment) {
+    fun createNewBridgeSession(sessFrag: EditSessionDialogFragment): Boolean {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
         if(sessFrag.writeToSession(session)) {
             Orm.save(session)
             startSessionActivity(session.id!!)
+            return true
+        } else {
+            return false
         }
     }
 
@@ -213,6 +217,11 @@ class MainActivity : AppCompatActivity() {
 
             onBindViewHolderCommon(holder, session)
         }
+    }
+
+    fun startSettingsActivity() {
+        val intent = Intent(this, SettingsActivity::class.java)
+        startActivity(intent)
     }
 
     fun showAboutDialog() {

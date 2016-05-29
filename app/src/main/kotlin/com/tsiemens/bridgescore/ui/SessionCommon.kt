@@ -2,7 +2,9 @@ package com.tsiemens.bridgescore.ui
 
 import android.app.Dialog
 import android.app.DialogFragment
+import android.content.DialogInterface
 import android.os.Bundle
+import android.preference.PreferenceManager
 import android.support.v7.app.AlertDialog
 import android.view.View
 import android.widget.EditText
@@ -12,9 +14,11 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
 
 class EditSessionDialogFragment() : DialogFragment() {
-    var onSaveButtonAction: ((EditSessionDialogFragment)-> Unit)? = null
+    var onSaveButtonAction: ((EditSessionDialogFragment)-> Boolean)? = null
     var session: BridgeSession? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
@@ -30,27 +34,49 @@ class EditSessionDialogFragment() : DialogFragment() {
 
         populateFields(contentView!!)
 
-        builder.setMessage((if(session != null) "Edit" else "New" ) + " Bridge Session")
-                .setPositiveButton("OK", { dialog, id -> onPositiveButton() })
-                .setNegativeButton("Cancel", null)
+        builder.setMessage(format(activity, R.string.session_edit_title_fmt,
+                if(session != null) getString(R.string.edit) else getString(R.string.neww)))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
                 .setView(contentView)
 
-        return builder.create();
+        return builder.create()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Override the default button behaviour so we can prevent it from always dismissing
+        val button = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
+        button.setOnClickListener { v -> onPositiveButton() }
     }
 
     fun populateFields(view: View) {
-        if(session == null) return
-
         val bprEt = view.findViewById(R.id.et_boards_per_round) as EditText
-        bprEt.text.clear()
-        bprEt.text.append(session!!.boardsPerRound.toString())
+        val groupEt = view.findViewById(R.id.et_group_name) as EditText
+        if(session == null) {
+            val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+            groupEt.text.clear()
+            groupEt.text.append(prefs.getString(PREF_DEFAULT_GROUP_NAME, ""))
 
-        TODO()
+            val defaultBpr = prefs.getInt(PREF_DEFAULT_BOARDS_PER_ROUND,
+                            activity.resources.getInteger(R.integer.default_boards_per_round))
+            bprEt.text.clear()
+            bprEt.text.append(defaultBpr.toString())
+        } else {
+            bprEt.text.clear()
+            bprEt.text.append(session!!.boardsPerRound.toString())
+
+            TODO()
+        }
     }
 
     fun onPositiveButton() {
         if(onSaveButtonAction != null) {
-            onSaveButtonAction!!(this)
+            if(onSaveButtonAction!!(this)) {
+                dialog.dismiss()
+            }
+        } else {
+            dialog.dismiss()
         }
     }
 
@@ -58,22 +84,23 @@ class EditSessionDialogFragment() : DialogFragment() {
 
         var boardsPerRound = 0
         try {
-            boardsPerRound =
-                    (contentView!!.findViewById(R.id.et_boards_per_round) as EditText).text.toString().toInt()
+            boardsPerRound = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
+                    .text.toString().toInt()
         } catch(e: NumberFormatException) {}
 
         if(boardsPerRound == 0) {
-            Toast.makeText(activity, "Boards per round", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.session_editor_no_bpr, Toast.LENGTH_SHORT).show()
             return false
         }
 
         val mySeat = mySeatHelper!!.getSelectedSeat()
         if(mySeat == Seat.invalid) {
-            Toast.makeText(activity, "My Seat", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.editor_no_my_seat, Toast.LENGTH_SHORT).show()
             return false
         }
 
-        val type = when((contentView!!.findViewById(R.id.rg_session_type) as RadioGroup).checkedRadioButtonId) {
+        val type = when((contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
+                        .checkedRadioButtonId) {
             R.id.rb_duplicate -> ContractBridgeType.duplicate
             R.id.rb_rubber -> ContractBridgeType.rubber
             else -> throw IllegalStateException()
@@ -81,7 +108,8 @@ class EditSessionDialogFragment() : DialogFragment() {
 
         session.boardsPerRound = boardsPerRound
         session.mySeatDefault = mySeat
-        session.groupName = (contentView!!.findViewById(R.id.et_group_name) as EditText).text.toString()
+        session.groupName = (contentView!!.findViewById(R.id.et_group_name) as EditText)
+                .text.toString()
         session.type = type
         return true
     }

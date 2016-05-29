@@ -15,10 +15,13 @@
         <item name="android:textColorTertiary">@android:color/secondary_text_dark</item>
         <item name="android:colorForeground">@android:color/white</item>
         <item name="alertDialogTheme">@style/AlertDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
         <item name="windowActionModeOverlay">true</item>
     </style>
 
     <style name="AlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowMinWidthMajor">@android:dimen/dialog_min_width_major</item>
+        <item name="android:windowMinWidthMinor">@android:dimen/dialog_min_width_minor</item>
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 

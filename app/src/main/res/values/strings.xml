@@ -12,9 +12,17 @@
     <string name="vul_ew">E/W</string>
     <string name="vul_none">None</string>
 
+    <string name="north_abv">N</string>
+    <string name="east_abv">E</string>
+    <string name="south_abv">S</string>
+    <string name="west_abv">W</string>
+
     <string name="time_morning">Morning</string>
     <string name="time_afternoon">Afternoon</string>
     <string name="time_evening">Evening</string>
+
+    <string name="edit">Edit</string>
+    <string name="neww">New</string>
 
     <!-- Main -->
     <string name="about_title_fmt">About %s</string>
@@ -24,6 +32,19 @@
     <string name="session_type_char_duplicate">D</string>
     <string name="session_type_char_rubber">R</string>
     <string name="session_list_deleted_sessions_fmt">Deleted %d sessions</string>
+
+    <string name="settings">Settings</string>
+    <string name="about">About</string>
+
+    <string name="session_edit_title_fmt">%s Bridge Session</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="rubber">Rubber</string>
+    <string name="group_name">Group Name</string>
+    <string name="boards_per_round">Boards Per Round</string>
+    <string name="my_seat">My Seat</string>
+
+    <string name="session_editor_no_bpr">Enter boards per round</string>
+    <string name="editor_no_my_seat">Select your seat</string>
 
     <!-- Board List -->
     <string name="board_list_all_rounds">All Rounds</string>
@@ -41,9 +62,17 @@
     <string name="board_editor_vul_fmt">Vul: %s</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
     <string name="board_editor_no_board_num">Enter the board number</string>
-    <string name="board_editor_no_my_seat">Select your seat</string>
     <string name="board_editor_no_decl_seat">Select the declarer\'s seat</string>
     <string name="board_editor_no_level">Select the contract level</string>
     <string name="board_editor_no_suit">Select the contract suit</string>
     <string name="board_editor_no_tricks">Enter the tricks made</string>
+
+    <!-- Preferences -->
+    <string name="pref_default_group_name">Default Group Name</string>
+    <string name="pref_default_boards_per_session">Default Boards Per Session</string>
+    <string name="title_activity_settings">Settings</string>
+
+    <string name="default_boards_value_warning">Default boards per session must be greater than 0</string>
+    <string name="int_pref_value_warning">Value must be a number</string>
+
 </resources>

@@ -323,7 +323,7 @@ class BoardEditActivity : AppCompatActivity() {
 
         val mySeat = getMySeat()
         if(mySeat == Seat.invalid) {
-            warningToast(R.string.board_editor_no_my_seat)
+            warningToast(R.string.editor_no_my_seat)
             return
         }
         val declarer = getDeclarerSeat()
