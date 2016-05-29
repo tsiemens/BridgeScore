@@ -45,6 +45,7 @@
     <string name="my_seat">My Seat</string>
 
     <string name="session_editor_no_bpr">Enter boards per round</string>
+    <string name="session_editor_bpr_error">Boards per round is invalid</string>
     <string name="editor_no_my_seat">Select your seat</string>
 
     <!-- Board List -->
@@ -63,6 +64,7 @@
     <string name="board_editor_vul_fmt">Vul: %s</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
     <string name="board_editor_no_board_num">Enter the board number</string>
+    <string name="board_editor_invalid_board_num">Board number is invalid</string>
     <string name="board_editor_no_decl_seat">Select the declarer\'s seat</string>
     <string name="board_editor_no_level">Select the contract level</string>
     <string name="board_editor_no_suit">Select the contract suit</string>

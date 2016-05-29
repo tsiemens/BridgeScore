@@ -57,7 +57,7 @@
             android:textAlignment="gravity"
             android:textAppearance="?android:attr/textAppearanceLarge"
             android:gravity="center_vertical|left"
-            android:textColor="#fd0"
+            android:textColor="@color/boardCount"
             android:text="4 BOARDS"
             android:clickable="true"/>
 

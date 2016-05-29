@@ -66,7 +66,7 @@ fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
         overTrickPoints *= 2
     }
 
-    var underTrickPoints = 0
+    var underTrickPoints: Int
     if(board.doubled == Doubled.undoubled) {
         // 50 for each undertrick
         underTrickPoints = -50 * underTricks

@@ -26,6 +26,8 @@ class BoardEditActivity : AppCompatActivity() {
         val SESSION_ID = "session_id" // required
         val BOARD_ID = "board_id"
         val DEFAULT_BOARD_NUMBER = "default_board_number"
+
+        private val MAX_BOARD_NUM = 99
     }
 
     private enum class MadeOrDown {
@@ -234,11 +236,15 @@ class BoardEditActivity : AppCompatActivity() {
         updateVulnerableView()
     }
 
+    // Returns null if the entry is empty, -1 if the number is invalid
     private fun getBoardNumber(): Int? {
+        val text = (findViewById(R.id.et_board) as EditText).text.toString()
+        if(text.isEmpty()) return null
         try {
-            return (findViewById(R.id.et_board) as EditText).text.toString().toInt()
+            val num = text.toString().toInt()
+            return if(num > MAX_BOARD_NUM) -1 else num
         } catch(e: NumberFormatException) {
-            return null
+            return -1
         }
     }
 
@@ -335,10 +341,14 @@ class BoardEditActivity : AppCompatActivity() {
                     else BridgeBoard()
 
         val boardNo = getBoardNumber()
-        if(boardNo == null || boardNo <= 0) {
+        if(boardNo == null) {
             warningToast(R.string.board_editor_no_board_num)
             return
+        } else if(boardNo <= 0) {
+            warningToast(R.string.board_editor_invalid_board_num)
+            return
         }
+
         val boardWithNo = BridgeSession.boardByNumber(sessionId, boardNo)
         if(boardWithNo != null && boardWithNo.id != board.id) {
             warningToast(format(this, R.string.board_editor_board_no_used_fmt, boardNo))

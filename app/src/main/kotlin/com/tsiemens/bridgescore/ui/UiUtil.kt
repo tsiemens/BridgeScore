@@ -76,5 +76,5 @@ fun sessionDateString(ctx: Context, session: BridgeSession): String {
         timeOfDayRes = R.string.time_evening
     }
 
-    return ctx.getString(timeOfDayRes) + " " + dateFmt.format(cal.time)
+    return ctx.getString(timeOfDayRes) + ", " + dateFmt.format(cal.time)
 }

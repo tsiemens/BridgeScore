@@ -83,14 +83,21 @@ class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFrag
     }
 
     fun writeToSession(session: BridgeSession): Boolean {
-        var boardsPerRound = 0
+        val boardsPerRound: Int
         try {
-            boardsPerRound = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
-                    .text.toString().toInt()
-        } catch(e: NumberFormatException) {}
+            val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
+                    .text.toString()
+            if(bprText.isEmpty()) {
+                Toast.makeText(activity, R.string.session_editor_no_bpr, Toast.LENGTH_SHORT).show()
+                return false
+            }
+            boardsPerRound = bprText.toInt()
+        } catch(e: NumberFormatException) {
+            boardsPerRound = 0
+        }
 
         if(boardsPerRound == 0) {
-            Toast.makeText(activity, R.string.session_editor_no_bpr, Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, R.string.session_editor_bpr_error, Toast.LENGTH_SHORT).show()
             return false
         }
 

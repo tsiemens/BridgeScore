@@ -295,7 +295,6 @@ class BoardListActivity : AppCompatActivity() {
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
             getTextView(holder, R.id.tv_my_position).text = board.mySeat.name
-            // TODO account for many boards
             getTextView(holder, R.id.tv_board_number).text = board.boardNo.toString()
             getTextView(holder, R.id.tv_my_position).text =
                     getString(when(board.mySeat.clockwiseDistFrom(board.declarer)) {
