@@ -13,12 +13,12 @@ class OrmMockTable<T: OrmRecord> {
     fun get(id: Long): T? = entries.get(id)
 
     fun save(entry: T): Long {
-        if(entry.id == null) {
-            entry.id = nextId
+        if(entry.getid() == null) {
+            entry.setid(nextId)
             nextId++
         }
-        entries.put(entry.id!!, entry)
-        return entry.id!!
+        entries.put(entry.getid()!!, entry)
+        return entry.getid()!!
     }
 
     fun remove(id: Long): T? {
@@ -75,10 +75,10 @@ class OrmMocksWrapper : OrmIntf {
             BridgeSession::class.java -> OrmMockDb.sessTable
             else -> throw IllegalArgumentException()
         }
-        if(table.get(obj.id!!) == null) {
+        if(table.get(obj.getid()!!) == null) {
             return false
         }
-        table.remove(obj.id!!)
+        table.remove(obj.getid()!!)
         return true
     }
 

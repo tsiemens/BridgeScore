@@ -11,7 +11,7 @@ import com.tsiemens.bridgescore.orm.OrmRecord
 
 
 class CircleCheckViewHolder<T : OrmRecord>(val adapter: CircleCheckListAdapter<T>,
-                                             itemView: View?) :
+                                           itemView: View?) :
         RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
     override fun onClick(v: View?) {
@@ -48,14 +48,14 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
     }
 
     fun onBindViewHolderCommon(holder: CircleCheckViewHolder<T>, item: T) {
-        setCircleSelectorChecked(holder.itemView, selections.contains(item.id))
+        setCircleSelectorChecked(holder.itemView, selections.contains(item.getid()))
 
         holder.itemView.findViewById(R.id.rl_clickable_item_bg).setOnClickListener(holder)
         holder.itemView.findViewById(R.id.rl_circle_container).setOnClickListener(holder)
     }
 
     fun toggleCircleSelectorChecked(container: View, itemIdx: Int) {
-        setCircleSelectorChecked(container, !selections.contains(list[itemIdx].id))
+        setCircleSelectorChecked(container, !selections.contains(list[itemIdx].getid()))
     }
 
     fun setCircleSelectorChecked(container: View, selected: Boolean) {

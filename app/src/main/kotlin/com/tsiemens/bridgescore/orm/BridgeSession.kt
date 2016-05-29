@@ -10,6 +10,9 @@ open class BridgeSession(var groupName: String = "",
                     var boardsPerRound: Int = 1,
                     var timestamp: Long = 0,
                     var type: ContractBridgeType = ContractBridgeType.invalid) : OrmRecord() {
+    var id: Long? = null
+    override fun getid(): Long? = id
+    override fun setid(v: Long?){ id = v }
 
     companion object {
         fun boardByNumber(sessionId: Long, boardNo: Int): BridgeBoard? {

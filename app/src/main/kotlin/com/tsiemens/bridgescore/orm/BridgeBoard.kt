@@ -15,6 +15,9 @@ open class BridgeBoard(var boardNo: Int = 0,
                   var mySeat: Seat = Seat.invalid,
                   var honors: Boolean = false,
                   var sessionId: Long? = null) : OrmRecord() {
+    var id: Long? = null
+    override fun getid(): Long? = id
+    override fun setid(v: Long?){ id = v }
 
     fun relativeTricks(): Int {
         return tricks - (6 + level)

@@ -1,7 +1,11 @@
 package com.tsiemens.bridgescore.orm
 
 abstract class OrmRecord {
-    var id: Long? = null
+    // Awkward naming to avoid conflicts, because the id has to be declared in the child class
+    // else SugarOrm gets confused
+    // This is really only used when we are trying to abstract using OrmRecord
+    abstract fun getid(): Long?
+    abstract fun setid(v: Long?)
 
     abstract fun isValid(): Boolean
 }
