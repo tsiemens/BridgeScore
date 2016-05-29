@@ -1,12 +1,15 @@
 package com.tsiemens.bridgescore.ui
 
+import android.content.Context
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Handler
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
@@ -22,6 +25,7 @@ class BoardEditActivity : AppCompatActivity() {
         val MY_SEAT_KEY = "my_seat"
         val SESSION_ID = "session_id" // required
         val BOARD_ID = "board_id"
+        val DEFAULT_BOARD_NUMBER = "default_board_number"
     }
 
     private enum class MadeOrDown {
@@ -125,6 +129,23 @@ class BoardEditActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        // The board number has been populated, so don't open the keyboard by default
+        if(!(findViewById(R.id.et_board) as EditText).text.isEmpty()) {
+            // Hide the keyboard (hacky, yes, but it works)
+            val handler = Handler()
+            handler.postDelayed({ ->
+                val focus = this.currentFocus;
+                if (focus != null) {
+                    val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.hideSoftInputFromWindow(focus.windowToken, 0);
+                }
+            }, 50)
+        }
+    }
+
     private fun updateVulnerableView() {
         val boardNo = getBoardNumber()
         val vul = if(boardNo != null && boardNo > 0)
@@ -157,14 +178,17 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun setValuePresets() {
-        if(boardId == null) {
-            return
-        }
-        val board = SugarRecord.findById(BridgeBoard::class.java, boardId)
-
-
         val boardNoEt = findViewById(R.id.et_board) as EditText
         boardNoEt.text.clear()
+        if(boardId == null) {
+            val defBoardNo = getIntent().getIntExtra(DEFAULT_BOARD_NUMBER, -1)
+            if(defBoardNo != -1) {
+                boardNoEt.text.append(defBoardNo.toString())
+            }
+            return
+        }
+
+        val board = SugarRecord.findById(BridgeBoard::class.java, boardId)
         boardNoEt.text.append(board.boardNo.toString())
 
         mySeatHelper!!.setSelectedSeat(board.mySeat)

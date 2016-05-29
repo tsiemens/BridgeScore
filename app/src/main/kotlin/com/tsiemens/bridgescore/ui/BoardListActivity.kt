@@ -123,13 +123,7 @@ class BoardListActivity : AppCompatActivity() {
 
     private fun updateRoundsSpinner() {
         updatingRoundsSpinner = true
-        val boardCnt = lastBoardNumber()
-        val roundCnt: Int
-        if(boardCnt == null) {
-            roundCnt = 1
-        } else {
-            roundCnt = Math.ceil( boardCnt * 1.0 / session!!.boardsPerRound ).toInt()
-        }
+        val roundCnt = numberOfRounds()
 
         roundsList.clear()
         roundsList.add(getString(R.string.board_list_all_rounds))
@@ -230,6 +224,17 @@ class BoardListActivity : AppCompatActivity() {
         return if(max == 0) null else max
     }
 
+    private fun numberOfRounds(): Int {
+        val boardCnt = lastBoardNumber()
+        val roundCnt: Int
+        if(boardCnt == null) {
+            roundCnt = 1
+        } else {
+            roundCnt = Math.ceil( boardCnt * 1.0 / session!!.boardsPerRound ).toInt()
+        }
+        return roundCnt
+    }
+
     fun queryBoards() {
         boards.clear()
         boards.putAll( session!!.boards().map { board -> Pair( board.id!!, board ) } )
@@ -317,11 +322,45 @@ class BoardListActivity : AppCompatActivity() {
         if(boardId != null) {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
         } else {
+            val boardNo: Int? = predictNextBoardNo()
+            if(boardNo != null) {
+                intent.putExtra(BoardEditActivity.DEFAULT_BOARD_NUMBER, boardNo)
+            }
+
             // Go to latest round when adding a new board
             updateSelectedRoundOnResume = true
         }
         intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, true)
         intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
         startActivity(intent)
+    }
+
+    /**
+     * Get the expected next board number to be created.
+     * This will only guess a board in the last round, which is the only one missing.
+     * Otherwise, null is returned.
+     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
+     */
+    fun predictNextBoardNo(): Int? {
+        val lastRound = numberOfRounds()
+        val boardsInRound = HashSet<Int>()
+        val firstInRound = ((lastRound - 1) * session!!.boardsPerRound) + 1
+        val lastInRound = lastRound * session!!.boardsPerRound
+
+        for((id, board) in boards) {
+            if(board.boardNo >= firstInRound && board.boardNo <= lastInRound) {
+                boardsInRound.add(board.boardNo)
+            }
+        }
+        if(boardsInRound.size == session!!.boardsPerRound - 1) {
+            for(i in firstInRound .. lastInRound) {
+                if(!boardsInRound.contains(i)) {
+                    return i
+                }
+            }
+            throw IllegalStateException()
+        } else {
+            return null
+        }
     }
 }
