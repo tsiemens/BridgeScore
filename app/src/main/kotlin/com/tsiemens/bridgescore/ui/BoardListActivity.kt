@@ -24,7 +24,11 @@ class BoardListActivity : AppCompatActivity() {
 
     companion object {
         val BRIDGE_SESSION_ID = "session_id"
+
+        private val SAVED_SPINNER_SELECTION = "round_spinner_idx"
     }
+
+    var lastSavedInstanceState: Bundle? = null
 
     val selectedBoards = HashSet<Long>()
     var boardsToDelete = HashSet<Long>()
@@ -45,6 +49,8 @@ class BoardListActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lastSavedInstanceState = savedInstanceState
+
         setContentView(R.layout.activity_board_list)
         val toolbar = findViewById(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
@@ -101,11 +107,26 @@ class BoardListActivity : AppCompatActivity() {
         recycler.adapter = adapter
     }
 
+    override fun onSaveInstanceState(outState: Bundle?) {
+        super.onSaveInstanceState(outState)
+        // Ignore the Kotlin lint warning here for now
+        outState!!.putInt(SAVED_SPINNER_SELECTION, roundsSpinner!!.selectedItemPosition)
+    }
+
     override fun onResume() {
         super.onResume()
         queryBoards()
         updateRoundsSpinnerAndBoardList(updateSelectedRoundOnResume)
         updateSelectedRoundOnResume = false
+
+        // Restore state cleared by orientation changes, etc.
+        if(lastSavedInstanceState != null) {
+            val spinnerSelection = lastSavedInstanceState!!.getInt(SAVED_SPINNER_SELECTION, -1)
+            if(spinnerSelection != -1) {
+                roundsSpinner!!.setSelection(spinnerSelection)
+            }
+            lastSavedInstanceState = null
+        }
     }
 
     override fun onPause() {
