@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun sortSessionList() {
-        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s1.id!!, s2.id!!) })
+        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s2.id!!, s1.id!!) })
     }
 
     fun startSessionActivity(sessionId: Long) {
