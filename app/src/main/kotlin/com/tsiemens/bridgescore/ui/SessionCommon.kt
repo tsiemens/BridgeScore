@@ -14,6 +14,7 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
@@ -21,6 +22,7 @@ import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
 
 class EditSessionDialogFragment(val session: BridgeSession? = null,
                                 val myBoardSet: BridgeBoardSet? = null) : DialogFragment() {
+
     var onSaveButtonAction: ((EditSessionDialogFragment)-> Boolean)? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
@@ -34,6 +36,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
 
+        doAssert((session != null) == (myBoardSet != null))
         populateFields(contentView!!)
 
         builder.setMessage(format(activity, R.string.session_edit_title_fmt,

@@ -6,4 +6,8 @@
           android:icon="@drawable/ic_edit_white_24dp"
           android:title="@string/edit"
           app:showAsAction="always"/>
+    <item android:id="@+id/compare"
+          android:icon="@drawable/ic_compare_white_24dp"
+          android:title="@string/compare"
+          app:showAsAction="ifRoom"/>
 </menu>

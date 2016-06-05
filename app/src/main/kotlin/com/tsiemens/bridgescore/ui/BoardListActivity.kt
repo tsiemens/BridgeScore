@@ -57,6 +57,7 @@ class BoardListActivity : AppCompatActivity() {
         val toolbar = findViewById(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+        supportActionBar!!.setDisplayShowTitleEnabled(false)
 
         val fab = findViewById(R.id.fab) as FloatingActionButton
         fab.setOnClickListener { view ->
@@ -77,10 +78,8 @@ class BoardListActivity : AppCompatActivity() {
         boardSet = session!!.myBoardSet()
         doAssert(boardSet != null)
 
-        toolbar.subtitle = sessionDateString(this, session!!)
-
         roundsSpinner = findViewById(R.id.spinner_round) as Spinner
-        roundsSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, roundsList)
+        roundsSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, roundsList)
         roundsSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
         roundsSpinner!!.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
@@ -149,6 +148,7 @@ class BoardListActivity : AppCompatActivity() {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.edit -> showSessionEditor()
+            R.id.compare -> startActivity(Intent(this, DuplicateComparisonActivity::class.java))
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -156,7 +156,7 @@ class BoardListActivity : AppCompatActivity() {
 
 
     private fun showSessionEditor() {
-        val sessionDialog = EditSessionDialogFragment(session)
+        val sessionDialog = EditSessionDialogFragment(session, boardSet)
         sessionDialog.onSaveButtonAction = { f -> updateSessionDetails(f) }
         sessionDialog.show(fragmentManager, "edit_session")
     }

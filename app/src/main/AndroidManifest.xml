@@ -44,6 +44,11 @@
             android:name=".ui.SettingsActivity"
             android:label="@string/title_activity_settings">
         </activity>
+        <activity
+            android:name=".ui.DuplicateComparisonActivity"
+            android:label="@string/title_activity_duplicate_comparison"
+            android:theme="@style/AppTheme.NoActionBar">
+        </activity>
     </application>
 
 </manifest>

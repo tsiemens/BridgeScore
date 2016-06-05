@@ -1,0 +1,36 @@
+package com.tsiemens.bridgescore.ui
+
+import android.content.Context
+import android.support.design.widget.CoordinatorLayout
+import android.support.design.widget.FloatingActionButton
+import android.support.v4.view.ViewCompat
+import android.util.AttributeSet
+import android.view.View
+
+// These unused contructor params are necessary for the "interface" used by the android fwk
+class ScrollAwareFABBehavior(ctx: Context? = null, attrSet: AttributeSet? = null) :
+        FloatingActionButton.Behavior() {
+    override fun onStartNestedScroll(coordinatorLayout: CoordinatorLayout?,
+                                     child: FloatingActionButton?,
+                                     directTargetChild: View?,
+                                     target: View?,
+                                     nestedScrollAxes: Int): Boolean {
+        return nestedScrollAxes == ViewCompat.SCROLL_AXIS_VERTICAL ||
+                super.onStartNestedScroll(coordinatorLayout, child, directTargetChild,
+                        target, nestedScrollAxes)
+    }
+
+    override fun onNestedScroll(coordinatorLayout: CoordinatorLayout?,
+                                fab: FloatingActionButton?,
+                                target: View?,
+                                dxConsumed: Int, dyConsumed: Int,
+                                dxUnconsumed: Int, dyUnconsumed: Int) {
+        super.onNestedScroll(coordinatorLayout, fab, target, dxConsumed, dyConsumed,
+                dxUnconsumed, dyUnconsumed)
+        if(dyConsumed > 5 && fab!!.visibility == View.VISIBLE) {
+            fab.hide()
+        } else if(dyConsumed < -5 && fab!!.visibility != View.VISIBLE) {
+            fab.show()
+        }
+    }
+}

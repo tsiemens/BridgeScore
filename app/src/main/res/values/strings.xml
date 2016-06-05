@@ -3,6 +3,7 @@
     <string name="copyright">\u00A9 2016 Trevor Siemens</string>
     <string name="title_activity_board_list">Session Boards</string>
     <string name="title_activity_board_editor">Edit Board</string>
+    <string name="title_activity_duplicate_comparison">Compare Duplicate Scores</string>
 
     <string name="empty_string"/>
     <string name="undo">UNDO</string>
@@ -24,6 +25,7 @@
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="neww">New</string>
+    <string name="compare">Compare Scores</string>
 
     <!-- Main -->
     <string name="about_title_fmt">About %s</string>
