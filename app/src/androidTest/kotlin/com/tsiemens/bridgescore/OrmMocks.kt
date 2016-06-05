@@ -1,9 +1,6 @@
 package com.tsiemens.bridgescore
 
-import com.tsiemens.bridgescore.orm.BridgeBoard
-import com.tsiemens.bridgescore.orm.BridgeSession
-import com.tsiemens.bridgescore.orm.OrmRecord
-import com.tsiemens.bridgescore.orm.OrmIntf
+import com.tsiemens.bridgescore.orm.*
 import java.util.*
 
 class OrmMockTable<T: OrmRecord> {
@@ -29,17 +26,19 @@ class OrmMockTable<T: OrmRecord> {
 class OrmMockDb {
     companion object {
         val boardTable = OrmMockTable<BridgeBoard>()
+        val boardSetTable = OrmMockTable<BridgeBoardSet>()
         val sessTable = OrmMockTable<BridgeSession>()
 
         fun <T: OrmRecord> getTable(clazz: Class<T>): OrmMockTable<T> = when(clazz) {
             BridgeBoard::class.java -> OrmMockDb.boardTable as OrmMockTable<T>
+            BridgeBoardSet::class.java -> OrmMockDb.boardSetTable as OrmMockTable<T>
             BridgeSession::class.java -> OrmMockDb.sessTable as OrmMockTable<T>
             else -> throw IllegalArgumentException()
         }
     }
 }
 
-class OrmMocksWrapper : OrmIntf {
+class OrmMocksWrapper : OrmWrapper() {
     override fun <T: OrmRecord> findById(clazz: Class<T>, id: Long): T? {
         return OrmMockDb.getTable(clazz).get(id)
     }
@@ -48,10 +47,17 @@ class OrmMocksWrapper : OrmIntf {
         return when (clazz) {
             BridgeBoard::class.java ->
                 when (query) {
-                    "session_id = ?" -> OrmMockDb.boardTable.entries.filter { v ->
-                        v.value.sessionId == args.component1().toLong() }.values.toList() as List<T>
+                    "board_set_id = ?" -> OrmMockDb.boardTable.entries.filter { v ->
+                        v.value.boardSetId == args.component1().toLong() }.values.toList() as List<T>
                     else -> throw UnsupportedOperationException()
                 }
+            BridgeBoardSet::class.java ->
+                    when (query) {
+                        "session_id = ? AND is_mine <> 0" -> OrmMockDb.boardSetTable.entries.filter {
+                            v -> v.value.sessionId == args.component1().toLong() &&
+                                v.value.isMine }.values.toList() as List<T>
+                        else -> throw UnsupportedOperationException()
+                    }
             else -> throw UnsupportedOperationException()
         }
     }
@@ -64,6 +70,7 @@ class OrmMocksWrapper : OrmIntf {
         doAssert(obj.isValid())
         return when(obj.javaClass) {
             BridgeBoard::class.java -> OrmMockDb.boardTable.save(obj as BridgeBoard)
+            BridgeBoardSet::class.java -> OrmMockDb.boardSetTable.save(obj as BridgeBoardSet)
             BridgeSession::class.java -> OrmMockDb.sessTable.save(obj as BridgeSession)
             else -> throw IllegalArgumentException()
         }
@@ -72,6 +79,7 @@ class OrmMocksWrapper : OrmIntf {
     override fun delete(obj: OrmRecord): Boolean {
         val table =  when(obj.javaClass) {
             BridgeBoard::class.java -> OrmMockDb.boardTable
+            BridgeBoardSet::class.java -> OrmMockDb.boardSetTable
             BridgeSession::class.java -> OrmMockDb.sessTable
             else -> throw IllegalArgumentException()
         }
@@ -82,9 +90,7 @@ class OrmMocksWrapper : OrmIntf {
         return true
     }
 
-    override fun deleteSessionAndBoards(session: BridgeSession): Boolean {
-        TODO()
+    override fun doInTransaction(callback: () -> Unit) {
+        callback()
     }
-
-
 }

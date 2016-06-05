@@ -14,10 +14,13 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
 
-class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
+class EditSessionDialogFragment(val session: BridgeSession? = null,
+                                val myBoardSet: BridgeBoardSet? = null) : DialogFragment() {
     var onSaveButtonAction: ((EditSessionDialogFragment)-> Boolean)? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
@@ -54,10 +57,14 @@ class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFrag
         bprEt.text.clear()
         val groupEt = view.findViewById(R.id.et_group_name) as EditText
         groupEt.text.clear()
+        val teamEt = view.findViewById(R.id.et_team_name) as EditText
+        teamEt.text.clear()
         val typeRg = view.findViewById(R.id.rg_session_type) as RadioGroup
         if(session == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
             groupEt.text.append(prefs.getString(PREF_DEFAULT_GROUP_NAME, ""))
+
+            teamEt.text.append(prefs.getString(PREF_DEFAULT_TEAM_NAME, ""))
 
             val defaultBpr = prefs.getInt(PREF_DEFAULT_BOARDS_PER_ROUND,
                             activity.resources.getInteger(R.integer.default_boards_per_round))
@@ -66,6 +73,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFrag
             // Disallow changing session type
             typeRg.visibility = View.GONE
             groupEt.text.append(session.groupName)
+            teamEt.text.append(myBoardSet!!.teamName)
             bprEt.text.append(session.boardsPerRound.toString())
 
             mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
@@ -82,7 +90,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFrag
         }
     }
 
-    fun writeToSession(session: BridgeSession): Boolean {
+    fun writeToSession(session: BridgeSession, myBoardSet: BridgeBoardSet): Boolean {
         val boardsPerRound: Int
         try {
             val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
@@ -119,6 +127,9 @@ class EditSessionDialogFragment(val session: BridgeSession? = null) : DialogFrag
         session.groupName = (contentView!!.findViewById(R.id.et_group_name) as EditText)
                 .text.toString()
         session.type = type
+
+        myBoardSet.teamName = (contentView!!.findViewById(R.id.et_team_name) as EditText)
+                .text.toString()
         return true
     }
 }

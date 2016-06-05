@@ -13,7 +13,7 @@ fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
 }
 
 fun duplicateContractVulnerability(board: BridgeBoard): Boolean {
-    val vulTeams = duplicateBoardVulnerability(board.boardNo)
+    val vulTeams = duplicateBoardVulnerability(board.boardNumber)
     return vulTeams == Vulnerability.both || when(board.declarer) {
         Seat.invalid -> throw IllegalStateException()
         Seat.north -> vulTeams == Vulnerability.ns

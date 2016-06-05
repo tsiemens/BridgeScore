@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.Spinner
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
@@ -34,6 +35,7 @@ class BoardListActivity : AppCompatActivity() {
     var boardsToDelete = HashSet<Long>()
 
     var session: BridgeSession? = null
+    var boardSet: BridgeBoardSet? = null
     var boards = HashMap<Long, BridgeBoard>()
     val boardList = ArrayList<BridgeBoard>()
     val adapter = BoardListAdapter(boardList, selectedBoards)
@@ -69,8 +71,11 @@ class BoardListActivity : AppCompatActivity() {
 
         val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
         doAssert(sessionId != 0L)
+
         session = Orm.findById(BridgeSession::class.java, sessionId)
         doAssert(session != null)
+        boardSet = session!!.myBoardSet()
+        doAssert(boardSet != null)
 
         toolbar.subtitle = sessionDateString(this, session!!)
 
@@ -157,8 +162,11 @@ class BoardListActivity : AppCompatActivity() {
     }
 
     private fun updateSessionDetails(sessFrag: EditSessionDialogFragment): Boolean {
-        if(sessFrag.writeToSession(session!!)) {
-            Orm.save(session!!)
+        if(sessFrag.writeToSession(session!!, boardSet!!)) {
+            Orm.doInTransaction { ->
+                Orm.save(boardSet!!)
+                Orm.save(session!!)
+            }
             updateRoundsSpinnerAndBoardList(false)
             return true
         } else {
@@ -264,7 +272,7 @@ class BoardListActivity : AppCompatActivity() {
     private fun lastBoardNumber(): Int? {
         var max = 0
         for(board in nonDeletedBoards()) {
-            max = if(board.boardNo > max) board.boardNo else max
+            max = if(board.boardNumber > max) board.boardNumber else max
         }
         return if(max == 0) null else max
     }
@@ -282,7 +290,7 @@ class BoardListActivity : AppCompatActivity() {
 
     fun queryBoards() {
         boards.clear()
-        boards.putAll( session!!.boards().map { board -> Pair( board.id!!, board ) } )
+        boards.putAll( boardSet!!.boards().map { board -> Pair( board.id!!, board ) } )
     }
 
     fun updateBoardList() {
@@ -293,8 +301,8 @@ class BoardListActivity : AppCompatActivity() {
             boardList.addAll(nonDeletedBoards())
         } else {
             for(board in nonDeletedBoards()) {
-                if(board.boardNo > ( roundToShow - 1 ) * session!!.boardsPerRound &&
-                        board.boardNo <= roundToShow * session!!.boardsPerRound) {
+                if(board.boardNumber > ( roundToShow - 1 ) * session!!.boardsPerRound &&
+                        board.boardNumber <= roundToShow * session!!.boardsPerRound) {
                     boardList.add(board)
                 }
             }
@@ -304,7 +312,7 @@ class BoardListActivity : AppCompatActivity() {
     }
 
     fun sortBoardList() {
-        Collections.sort(boardList, { s1, s2 -> Integer.compare(s1.boardNo, s2.boardNo) })
+        Collections.sort(boardList, { s1, s2 -> Integer.compare(s1.boardNumber, s2.boardNumber) })
     }
 
     inner class BoardListAdapter(list: List<BridgeBoard>, selections: Set<Long>) :
@@ -316,7 +324,7 @@ class BoardListActivity : AppCompatActivity() {
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
             getTextView(holder, R.id.tv_my_position).text = board.mySeat.name
-            getTextView(holder, R.id.tv_board_number).text = board.boardNo.toString()
+            getTextView(holder, R.id.tv_board_number).text = board.boardNumber.toString()
             getTextView(holder, R.id.tv_my_position).text =
                     getString(when(board.mySeat.clockwiseDistFrom(board.declarer)) {
                         0 -> R.string.declarer
@@ -362,7 +370,7 @@ class BoardListActivity : AppCompatActivity() {
 
     fun startBoardEditor(boardId: Long? = null) {
         val intent = Intent(this, BoardEditActivity::class.java)
-        intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
+        intent.putExtra(BoardEditActivity.BOARD_SET_ID, boardSet!!.id)
         if(boardId != null) {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
         } else {
@@ -392,8 +400,8 @@ class BoardListActivity : AppCompatActivity() {
         val lastInRound = lastRound * session!!.boardsPerRound
 
         for((id, board) in boards) {
-            if(board.boardNo >= firstInRound && board.boardNo <= lastInRound) {
-                boardsInRound.add(board.boardNo)
+            if(board.boardNumber >= firstInRound && board.boardNumber <= lastInRound) {
+                boardsInRound.add(board.boardNumber)
             }
         }
         if(boardsInRound.size == session!!.boardsPerRound - 1) {

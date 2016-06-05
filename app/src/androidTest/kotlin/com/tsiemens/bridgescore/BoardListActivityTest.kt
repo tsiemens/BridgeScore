@@ -11,6 +11,7 @@ import android.support.test.runner.AndroidJUnit4
 import android.test.suitebuilder.annotation.LargeTest
 import android.view.View
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.ui.BoardListActivity
@@ -26,6 +27,7 @@ import org.junit.runner.RunWith
 class BoardListActivityTest {
 
     val sessionId = 1L
+    val myBoardSetId = 2L
     var currentRound = "Round 4"
 
     inner class MyActivityTestRule<T: Activity>(activityClass: Class<T>?) :
@@ -47,8 +49,9 @@ class BoardListActivityTest {
     val activityRule = MyActivityTestRule(BoardListActivity::class.java)
 
     fun dataSetUp() {
-        Orm.ormIntf = OrmMocksWrapper()
+        Orm.ormWrapper = OrmMocksWrapper()
         OrmMockDb.boardTable.entries.clear()
+        OrmMockDb.boardSetTable.entries.clear()
         OrmMockDb.sessTable.entries.clear()
 
         val sess = BridgeSession()
@@ -58,19 +61,23 @@ class BoardListActivityTest {
         sess.mySeatDefault = Seat.north
         sess.type = ContractBridgeType.duplicate
         sess.timestamp = 100
-        assertTrue(sess.isValid())
-        OrmMockDb.sessTable.entries.put(sess.id!!, sess)
+        Orm.save(sess)
+
+        val boardSet = BridgeBoardSet(isMine = true, sessionId = sessionId,
+                teamName = "Me & Myself")
+        boardSet.id = myBoardSetId
+        Orm.save(boardSet)
 
         for(i in 2 .. 7) {
             val board = BridgeBoard()
-            board.boardNo = i
+            board.boardNumber = i
             board.declarer = Seat.north
             board.mySeat = Seat.south
             board.doubled = Doubled.undoubled
             board.level = 1
             board.suit = Suit.spades
             board.tricks = 1
-            board.sessionId = sessionId
+            board.boardSetId = myBoardSetId
             Orm.save(board)
         }
 

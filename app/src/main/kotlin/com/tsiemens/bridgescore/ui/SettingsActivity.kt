@@ -13,6 +13,8 @@ import android.widget.Toast
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.preference.IntEditTextPreference
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
 
 /**
  * A [PreferenceActivity] that presents a set of application settings. On
@@ -67,8 +69,9 @@ class SettingsActivity : AppCompatPreferenceActivity() {
             // to their values. When their values change, their summaries are
             // updated to reflect the new value, per the Android Design
             // guidelines.
-            bindPreferenceSummaryToValue(findPreference("default_group_name"))
-            bindPreferenceSummaryToValue(findPreference("default_boards_per_round"))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_GROUP_NAME))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_TEAM_NAME))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_BOARDS_PER_ROUND))
         }
 
         override fun onOptionsItemSelected(item: MenuItem): Boolean {

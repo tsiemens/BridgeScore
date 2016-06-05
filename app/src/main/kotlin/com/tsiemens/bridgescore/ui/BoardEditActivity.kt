@@ -14,7 +14,7 @@ import android.widget.*
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
-import com.tsiemens.bridgescore.orm.BridgeSession
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
@@ -23,7 +23,7 @@ class BoardEditActivity : AppCompatActivity() {
     companion object Consts {
         val SHOW_VUL_KEY = "show_vulnerable"
         val MY_SEAT_KEY = "my_seat"
-        val SESSION_ID = "session_id" // required
+        val BOARD_SET_ID = "board_set_id" // required
         val BOARD_ID = "board_id"
         val DEFAULT_BOARD_NUMBER = "default_board_number"
 
@@ -34,7 +34,7 @@ class BoardEditActivity : AppCompatActivity() {
         invalid, made, down
     }
 
-    var sessionId: Long = -1
+    var boardSetId: Long = -1
     var boardId: Long? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
@@ -52,8 +52,8 @@ class BoardEditActivity : AppCompatActivity() {
 
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
-        sessionId = intent.getLongExtra(SESSION_ID, -1)
-        doAssert(sessionId != -1L)
+        boardSetId = intent.getLongExtra(BOARD_SET_ID, -1)
+        doAssert(boardSetId != -1L)
 
         boardId = intent.getLongExtra(BOARD_ID, -1)
         boardId = if(boardId == -1L) null else boardId
@@ -191,7 +191,7 @@ class BoardEditActivity : AppCompatActivity() {
         }
 
         val board = SugarRecord.findById(BridgeBoard::class.java, boardId)
-        boardNoEt.text.append(board.boardNo.toString())
+        boardNoEt.text.append(board.boardNumber.toString())
 
         mySeatHelper!!.setSelectedSeat(board.mySeat)
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
@@ -349,7 +349,7 @@ class BoardEditActivity : AppCompatActivity() {
             return
         }
 
-        val boardWithNo = BridgeSession.boardByNumber(sessionId, boardNo)
+        val boardWithNo = BridgeBoardSet.boardByNumber(boardSetId, boardNo)
         if(boardWithNo != null && boardWithNo.id != board.id) {
             warningToast(format(this, R.string.board_editor_board_no_used_fmt, boardNo))
             return
@@ -384,14 +384,14 @@ class BoardEditActivity : AppCompatActivity() {
             return
         }
 
-        board.boardNo = boardNo
+        board.boardNumber = boardNo
         board.mySeat = mySeat
         board.declarer = declarer
         board.level = level
         board.suit = suit
         board.doubled = x
         board.tricks = tricks
-        board.sessionId = sessionId
+        board.boardSetId = boardSetId
         // TODO honors
 
         Orm.save(board)

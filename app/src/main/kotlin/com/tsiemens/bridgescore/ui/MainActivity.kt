@@ -12,12 +12,14 @@ import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
+import android.util.LongSparseArray
 import android.view.*
 import com.orm.SugarContext
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
@@ -27,6 +29,7 @@ class MainActivity : AppCompatActivity() {
     var sessionsToDelete = HashSet<BridgeSession>()
 
     val sessionList = ArrayList<BridgeSession>()
+    val myBoardsBySessionId = LongSparseArray<BridgeBoardSet>()
     val adapter = SessionListAdapter(sessionList, selectedSessions)
 
     var actionMode: ActionMode? = null
@@ -124,6 +127,7 @@ class MainActivity : AppCompatActivity() {
             sessionList.addAll(sessionsToDelete)
         } else {
             for(session in sessionsToDelete) {
+                myBoardsBySessionId.remove(session.id!!)
                 Orm.deleteSessionAndBoards(session)
             }
         }
@@ -159,8 +163,10 @@ class MainActivity : AppCompatActivity() {
 
     fun updateSessionList() {
         sessionList.clear()
+        myBoardsBySessionId.clear()
         for( s in SugarRecord.findAll(BridgeSession::class.java) ) {
             sessionList.add(s)
+            myBoardsBySessionId.append(s.id!!, s.myBoardSet())
         }
         sortSessionList()
         adapter.notifyDataSetChanged()
@@ -178,16 +184,21 @@ class MainActivity : AppCompatActivity() {
 
     fun createNewBridgeSession(sessFrag: EditSessionDialogFragment): Boolean {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
-        if(sessFrag.writeToSession(session)) {
-            Orm.save(session)
-            startSessionActivity(session.id!!)
+        val myBoards = BridgeBoardSet(isMine = true)
+        if(sessFrag.writeToSession(session, myBoards)) {
+            Orm.doInTransaction { ->
+                Orm.save(session)
+                myBoards.sessionId = session.id!!
+                Orm.save(myBoards)
+                startSessionActivity(session.id!!)
+            }
             return true
         } else {
             return false
         }
     }
 
-    class SessionListAdapter(list: List<BridgeSession>, selections: Set<Long>) :
+    inner class SessionListAdapter(list: List<BridgeSession>, selections: Set<Long>) :
             CircleCheckListAdapter<BridgeSession>(list, selections, R.layout.session_list_item) {
 
         override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeSession>?, position: Int) {
@@ -204,7 +215,7 @@ class MainActivity : AppCompatActivity() {
                 ContractBridgeType.rubber -> R.string.session_type_char_rubber
             })
 
-            val count = session.boardCount()
+            val count = myBoardsBySessionId.get(session.id!!).boardCount()
             getTextView(holder, R.id.tv_board_count).text =
                     format(ctx, if(count == 1L) R.string.session_board_count_fmt
                     else R.string.session_board_count_plural_fmt, count)

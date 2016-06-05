@@ -41,6 +41,7 @@
     <string name="duplicate">Duplicate</string>
     <string name="rubber">Rubber</string>
     <string name="group_name">Group Name</string>
+    <string name="team_name">Team Name</string>
     <string name="boards_per_round">Boards Per Round</string>
     <string name="my_seat">My Seat</string>
 
@@ -72,6 +73,7 @@
 
     <!-- Preferences -->
     <string name="pref_default_group_name">Default Group Name</string>
+    <string name="pref_default_team_name">Default Team Name</string>
     <string name="pref_default_boards_per_session">Default Boards Per Session</string>
     <string name="title_activity_settings">Settings</string>
 

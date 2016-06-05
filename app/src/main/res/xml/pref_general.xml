@@ -7,6 +7,12 @@
         android:singleLine="true"
         android:selectAllOnFocus="true"/>
 
+    <EditTextPreference
+        android:key="default_team_name"
+        android:title="@string/pref_default_team_name"
+        android:maxLines="1"
+        android:singleLine="true"/>
+
     <com.tsiemens.bridgescore.preference.IntEditTextPreference
         android:key="default_boards_per_round"
         android:title="@string/pref_default_boards_per_session"

@@ -4,7 +4,7 @@ import com.orm.SugarRecord
 import com.orm.SugarTransactionHelper
 import com.tsiemens.bridgescore.doAssert
 
-class SugarOrmWrapper : OrmIntf {
+class SugarOrmWrapper : OrmWrapper() {
     override fun <T: OrmRecord> findById(clazz: Class<T>, id: Long): T? {
         return SugarRecord.findById(clazz, id)
     }
@@ -26,16 +26,8 @@ class SugarOrmWrapper : OrmIntf {
         return SugarRecord.delete(obj)
     }
 
-    override fun deleteSessionAndBoards(session: BridgeSession): Boolean {
-        var retVal = false
-        SugarTransactionHelper.doInTransaction { ->
-            for(board in session.boards()) {
-                delete(board)
-            }
-            retVal = delete(session)
-        }
-        return retVal
+    override fun doInTransaction(callback: () -> Unit) {
+        SugarTransactionHelper.doInTransaction( callback )
     }
-
 
 }

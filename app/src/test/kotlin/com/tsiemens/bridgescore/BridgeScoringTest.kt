@@ -24,7 +24,7 @@ class BridgeScoringTest {
 
     fun board(boardNo: Int, level: Int, suit: Suit, doubled: Doubled, plusOrMinus: Int,
                         declarer: Seat, mySeat: Seat) : BridgeBoard {
-        return BridgeBoard(boardNo = boardNo,
+        return BridgeBoard(boardNumber = boardNo,
                 level = level,
                 suit = suit,
                 doubled = doubled,
