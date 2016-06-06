@@ -63,7 +63,7 @@ class BoardListActivityTest {
         sess.timestamp = 100
         Orm.save(sess)
 
-        val boardSet = BridgeBoardSet(isMine = true, sessionId = sessionId,
+        val boardSet = BridgeBoardSet(sessionId = sessionId,
                 teamName = "Me & Myself")
         boardSet.id = myBoardSetId
         Orm.save(boardSet)

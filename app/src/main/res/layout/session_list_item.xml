@@ -82,6 +82,17 @@
             android:text="My Group"
             android:textColor="@android:color/white"/>
 
+        <TextView
+            android:id="@+id/tv_team"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:layout_alignBottom="@id/tv_board_count"
+            android:layout_alignParentRight="true"
+            android:layout_marginRight="20dp"
+            android:text="Me and my partner"
+            android:textColor="@android:color/white"/>
+
     </RelativeLayout>
 
     <View

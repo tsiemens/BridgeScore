@@ -49,16 +49,16 @@ class OrmMocksWrapper : OrmWrapper() {
                 when (query) {
                     "board_set_id = ?" -> OrmMockDb.boardTable.entries.filter { v ->
                         v.value.boardSetId == args.component1().toLong() }.values.toList() as List<T>
-                    else -> throw UnsupportedOperationException()
+                    else -> throw UnsupportedOperationException(query)
                 }
             BridgeBoardSet::class.java ->
                     when (query) {
-                        "session_id = ? AND is_mine <> 0" -> OrmMockDb.boardSetTable.entries.filter {
+                        "session_id = ? AND publisher_id is NULL" -> OrmMockDb.boardSetTable.entries.filter {
                             v -> v.value.sessionId == args.component1().toLong() &&
-                                v.value.isMine }.values.toList() as List<T>
-                        else -> throw UnsupportedOperationException()
+                                v.value.isMine() }.values.toList() as List<T>
+                        else -> throw UnsupportedOperationException(query)
                     }
-            else -> throw UnsupportedOperationException()
+            else -> throw UnsupportedOperationException(clazz.toString())
         }
     }
 

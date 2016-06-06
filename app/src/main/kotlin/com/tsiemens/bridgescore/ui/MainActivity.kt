@@ -184,7 +184,7 @@ class MainActivity : AppCompatActivity() {
 
     fun createNewBridgeSession(sessFrag: EditSessionDialogFragment): Boolean {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
-        val myBoards = BridgeBoardSet(isMine = true)
+        val myBoards = BridgeBoardSet()
         if(sessFrag.writeToSession(session, myBoards)) {
             Orm.doInTransaction { ->
                 Orm.save(session)
@@ -222,6 +222,7 @@ class MainActivity : AppCompatActivity() {
 
             getTextView(holder, R.id.tv_date).text =
                     sessionDateString(ctx, session)
+            getTextView(holder, R.id.tv_team).text = myBoardsBySessionId.get(session.id!!).teamName
             getTextView(holder, R.id.tv_group).text = session.groupName
 
             onBindViewHolderCommon(holder, session)

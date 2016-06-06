@@ -39,7 +39,8 @@ class BridgeBoard(var boardNumber: Int = 0,
 @Table
 class BridgeBoardSet(var teamName: String = "",
                      var sessionId: Long? = null,
-                     var isMine: Boolean = true) : OrmRecord() {
+                     var publisherId: String? = null
+                     ) : OrmRecord() {
 
     var id: Long? = null
     override fun getid(): Long? = id
@@ -58,6 +59,10 @@ class BridgeBoardSet(var teamName: String = "",
         }
     }
 
+    fun isMine(): Boolean {
+        return publisherId == null;
+    }
+
     fun boards(): List<BridgeBoard> {
         return Orm.find(BridgeBoard::class.java, "board_set_id = ?", this.id.toString())
     }
@@ -68,12 +73,24 @@ class BridgeBoardSet(var teamName: String = "",
     }
 }
 
+// TODO move this somewhere more appropriate
+enum class SessionSyncMode {
+    noSync,
+    pushPull,
+    pullOnly
+}
+
 @Table
 class BridgeSession(var groupName: String = "",
                     var mySeatDefault: Seat = Seat.invalid,
                     var boardsPerRound: Int = 1,
                     var timestamp: Long = 0,
-                    var type: ContractBridgeType = ContractBridgeType.invalid) : OrmRecord() {
+                    var type: ContractBridgeType = ContractBridgeType.invalid,
+                    var syncGuid: Long? = null,
+                    var syncMode: SessionSyncMode = SessionSyncMode.noSync,
+                    var partnerId: String? = null, // Used to ignore partner's board set
+                    var syncServer: String? = null
+                    ) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id
     override fun setid(v: Long?){ id = v }
@@ -83,7 +100,7 @@ class BridgeSession(var groupName: String = "",
     }
 
     fun myBoardSet(): BridgeBoardSet {
-        val sets = Orm.find(BridgeBoardSet::class.java, "session_id = ? AND is_mine <> 0",
+        val sets = Orm.find(BridgeBoardSet::class.java, "session_id = ? AND publisher_id is NULL",
                 this.id.toString())
         doAssert(sets.size == 1)
         return sets[0]
