@@ -35,6 +35,11 @@ enum class Seat {
     }
 }
 
+enum class Direction {
+    ns,
+    ew
+}
+
 enum class Vulnerability {
     none,
     ns,

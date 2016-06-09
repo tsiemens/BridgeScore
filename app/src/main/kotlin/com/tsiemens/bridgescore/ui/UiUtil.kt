@@ -78,3 +78,11 @@ fun sessionDateString(ctx: Context, session: BridgeSession): String {
 
     return ctx.getString(timeOfDayRes) + ", " + dateFmt.format(cal.time)
 }
+
+fun prettyRoundedFloat(n: Float): String {
+    if((n * 10).toLong() == n.toLong() * 10) {
+        return String.format("%d", n.toInt())
+    } else {
+        return String.format("%.1f", n)
+    }
+}

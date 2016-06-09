@@ -6,7 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import com.tsiemens.bridgescore.Doubled
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.duplicateBoardScore
+import com.tsiemens.bridgescore.duplicateContractVulnerability
+import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.OrmRecord
 
 
@@ -24,27 +28,29 @@ class CircleCheckViewHolder<T : OrmRecord>(val adapter: CircleCheckListAdapter<T
     }
 }
 
+fun getTextView(holder: RecyclerView.ViewHolder?, viewId: Int): TextView {
+    return (holder!!.itemView.findViewById(viewId) as TextView)
+}
+
+abstract class ListAdapter<T, VH: RecyclerView.ViewHolder>(val list: List<T>) :
+        RecyclerView.Adapter<VH>() {
+
+    override fun getItemCount(): Int = list.size
+}
+
 abstract class CircleCheckListAdapter<T : OrmRecord>(
-        val list: List<T>, val selections: Set<Long>,
+        list: List<T>, val selections: Set<Long>,
         val itemLayoutResId: Int) :
-        RecyclerView.Adapter<CircleCheckViewHolder<T>>() {
+        ListAdapter<T, CircleCheckViewHolder<T>>(list) {
 
     var onItemClick: ((v: View?, index: Int) -> Unit)? = null
     var onItemSelectorClick: ((v: View?, index: Int) -> Unit)? = null
 
     var circleDataViewId: Int? = null
 
-    override fun getItemCount(): Int {
-        return list.size
-    }
-
     override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): CircleCheckViewHolder<T>? {
         val view = LayoutInflater.from(parent!!.context).inflate(itemLayoutResId, null)
         return CircleCheckViewHolder(this, view)
-    }
-
-    fun getTextView(holder: CircleCheckViewHolder<T>?, viewId: Int): TextView {
-        return (holder!!.itemView.findViewById(viewId) as TextView)
     }
 
     fun onBindViewHolderCommon(holder: CircleCheckViewHolder<T>, item: T) {
@@ -74,4 +80,38 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
             }
         }
     }
+}
+
+fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBoard,
+                                madeText: String, pointsFmt: String = "%s") {
+    (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
+            suitImageResId(board.suit))
+    getTextView(holder, R.id.tv_level).text = board.level.toString()
+
+    val relTricks = board.relativeTricks()
+    getTextView(holder, R.id.tv_tricks).text = when {
+        relTricks > 0 -> "+" + relTricks.toString()
+        relTricks < 0 -> relTricks.toString()
+        else -> madeText
+    }
+
+    getTextView(holder, R.id.tv_vul).visibility =
+            if(duplicateContractVulnerability(board)) View.VISIBLE else View.GONE
+
+    getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
+        Doubled.invalid -> throw IllegalStateException("Invalid doubled")
+        Doubled.undoubled -> ""
+        Doubled.doubled -> "X"
+        Doubled.redoubled -> "XX"
+    }
+    getTextView(holder, R.id.tv_doubled).visibility = if(board.doubled == Doubled.undoubled)
+        View.GONE else View.VISIBLE
+
+    val score = duplicateBoardScore(board)
+    val scoreTv = getTextView(holder, R.id.tv_score)
+    scoreTv.text = String.format(pointsFmt, String.format("%s%d", if(score >= 0) "+" else "", score))
+    val color = holder.itemView.context.resources!!
+            .getColor(if(score >= 0) R.color.posGreen else R.color.negRed,
+                    holder.itemView.context.theme)
+    scoreTv.setTextColor(color)
 }

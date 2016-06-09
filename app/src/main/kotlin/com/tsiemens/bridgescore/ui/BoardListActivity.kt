@@ -66,7 +66,6 @@ class BoardListActivity : AppCompatActivity() {
 
         val recycler = findViewById(R.id.list) as RecyclerView
         recycler.setHasFixedSize(true)
-
         val layoutMgr = LinearLayoutManager(this)
         recycler.layoutManager = layoutMgr
 
@@ -148,12 +147,17 @@ class BoardListActivity : AppCompatActivity() {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.edit -> showSessionEditor()
-            R.id.compare -> startActivity(Intent(this, DuplicateComparisonActivity::class.java))
+            R.id.compare -> startDuplicateComparisonActivity()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
     }
 
+    private fun startDuplicateComparisonActivity() {
+        val intent = Intent(this, DuplicateComparisonActivity::class.java)
+        intent.putExtra(DuplicateComparisonActivity.BRIDGE_SESSION_ID, session!!.id)
+        startActivity(intent)
+    }
 
     private fun showSessionEditor() {
         val sessionDialog = EditSessionDialogFragment(session, boardSet)
@@ -335,34 +339,8 @@ class BoardListActivity : AppCompatActivity() {
                                         "Decl: " + board.declarer + "dist: " +
                                         board.mySeat.clockwiseDistFrom(board.declarer))
                     })
-            (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
-                    suitImageResId(board.suit))
-            getTextView(holder, R.id.tv_level).text = board.level.toString()
 
-            val relTricks = board.relativeTricks()
-            getTextView(holder, R.id.tv_tricks).text = when {
-                relTricks > 0 -> "+" + relTricks.toString()
-                relTricks < 0 -> relTricks.toString()
-                else -> getString(R.string.made)
-            }
-
-            getTextView(holder, R.id.tv_vul).visibility =
-                    if(duplicateContractVulnerability(board)) View.VISIBLE else View.GONE
-
-            getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
-                Doubled.invalid -> throw IllegalStateException("Invalid doubled")
-                Doubled.undoubled -> ""
-                Doubled.doubled -> "X"
-                Doubled.redoubled -> "XX"
-            }
-
-            val score = duplicateBoardScore(board)
-            val scoreTv = getTextView(holder, R.id.tv_score)
-            scoreTv.text = String.format("%s%d", if(score >= 0) "+" else "", score)
-            val color = this@BoardListActivity.resources!!
-                    .getColor(if(score >= 0) R.color.posGreen else R.color.negRed,
-                              this@BoardListActivity.theme)
-            scoreTv.setTextColor(color)
+            bindBoardContractViewHolder(holder, board, getString(R.string.made))
 
             onBindViewHolderCommon(holder, board)
         }

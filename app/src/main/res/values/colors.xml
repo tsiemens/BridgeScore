@@ -10,5 +10,5 @@
     <color name="posGreen">#7cff7c</color>
     <color name="negRed">#ff5959</color>
 
-    <color name="boardCount">#ffe74e</color>
+    <color name="secondaryAccent">#ffe74e</color>
 </resources>

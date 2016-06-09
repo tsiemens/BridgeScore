@@ -1,6 +1,8 @@
 package com.tsiemens.bridgescore
 
+import android.util.LongSparseArray
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import java.util.*
 
 fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
     return when((boardNo - 1) % 16) {
@@ -130,4 +132,41 @@ fun duplicateBoardScore(board: BridgeBoard): Int {
 
     val total = contractPoints + bridgeOtherAboveLineScore(board, vul) + gameBonus + slamBonus
     return if(board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0) total else -1 * total
+}
+
+/**
+ * Returns a map of board ids to matchpoints for that board
+ */
+fun boardMatchpoints(boards: List<BridgeBoard>): Map<Long, Float> {
+    val boardMatchpoints = HashMap<Long, Float>()
+    if(boards.size == 0) return boardMatchpoints
+
+    val boardNum = boards[0].boardNumber
+    val boardPoints = ArrayList<Pair<Long, Int>>()
+    for(board in boards) {
+        doAssert(board.boardNumber == boardNum)
+        boardPoints.add(Pair(board.id!!, duplicateBoardScore(board)))
+    }
+    boardPoints.sortBy { p -> p.second }
+
+    var firstWithScore = 0
+    var lastWithScore = -1
+    var points = boardPoints[0].second
+    for(i in 0..boardPoints.size - 1) {
+        if(i == boardPoints.size - 1 || boardPoints[i + 1].second > points) {
+            lastWithScore = i
+            if(i < boardPoints.size - 1) {
+                points = boardPoints[i + 1].second
+            }
+        }
+        if(lastWithScore >= firstWithScore) {
+            // Crossing the boundary
+            for(j in firstWithScore..lastWithScore) {
+                boardMatchpoints.put(boardPoints[j].first,
+                        firstWithScore + (0.5 * (lastWithScore - firstWithScore)).toFloat())
+            }
+            firstWithScore = i + 1
+        }
+    }
+    return boardMatchpoints
 }

@@ -3,6 +3,7 @@ package com.tsiemens.bridgescore
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import org.junit.Test
 import org.junit.Assert.*
+import java.util.*
 
 
 class BridgeScoringTest {
@@ -23,14 +24,16 @@ class BridgeScoringTest {
     val XX = Doubled.redoubled
 
     fun board(boardNo: Int, level: Int, suit: Suit, doubled: Doubled, plusOrMinus: Int,
-                        declarer: Seat, mySeat: Seat) : BridgeBoard {
-        return BridgeBoard(boardNumber = boardNo,
+                        declarer: Seat, mySeat: Seat, id: Long = 0L) : BridgeBoard {
+        val board = BridgeBoard(boardNumber = boardNo,
                 level = level,
                 suit = suit,
                 doubled = doubled,
                 tricks = 6 + level + plusOrMinus,
                 declarer = declarer,
                 mySeat = mySeat)
+        board.id = id
+        return board
     }
 
     @Test
@@ -77,5 +80,59 @@ class BridgeScoringTest {
             System.out.println("Test Duplicate score for " + b.first.toString())
             assertEquals(b.second, duplicateBoardScore(b.first))
         }
+    }
+
+    @Test
+    fun matchpointTest() {
+        val boards = ArrayList<BridgeBoard>()
+        boards.add( board(1, 4, SP, U, 0, N, N, id=1) )
+        boards.add( board(1, 4, SP, U, 1, N, N, id=2) )
+        boards.add( board(1, 4, SP, U, 2, N, N, id=3) )
+
+        val matchpoints = boardMatchpoints(boards)
+        assertEquals(matchpoints[1], 0.0f)
+        assertEquals(matchpoints[2], 1.0f)
+        assertEquals(matchpoints[3], 2.0f)
+    }
+
+    @Test
+    fun matchpointTestEqual() {
+        val boards = ArrayList<BridgeBoard>()
+        boards.add( board(1, 4, SP, U, 0, N, N, id=1) )
+        boards.add( board(1, 4, SP, U, 2, N, N, id=2) )
+        boards.add( board(1, 4, SP, U, 1, N, N, id=3) )
+        boards.add( board(1, 4, SP, U, 2, N, N, id=4) )
+        boards.add( board(1, 4, SP, U, -1, N, N, id=5) )
+        boards.add( board(1, 4, SP, U, 1, N, N, id=6) )
+
+        val matchpoints = boardMatchpoints(boards)
+        assertEquals(matchpoints[1], 1.0f)
+        assertEquals(matchpoints[2], 4.5f)
+        assertEquals(matchpoints[3], 2.5f)
+        assertEquals(matchpoints[4], 4.5f)
+        assertEquals(matchpoints[5], 0.0f)
+        assertEquals(matchpoints[6], 2.5f)
+    }
+
+    @Test
+    fun matchpointTestSingle() {
+        val boards = ArrayList<BridgeBoard>()
+        boards.add( board(1, 4, SP, U, 0, N, N, id=1) )
+
+        val matchpoints = boardMatchpoints(boards)
+        assertEquals(matchpoints[1], 0.0f)
+    }
+
+    @Test
+    fun matchpointTestAllSame() {
+        val boards = ArrayList<BridgeBoard>()
+        boards.add( board(1, 4, SP, U, 0, N, N, id=1) )
+        boards.add( board(1, 4, SP, U, 0, N, N, id=2) )
+        boards.add( board(1, 4, SP, U, 0, N, N, id=3) )
+
+        val matchpoints = boardMatchpoints(boards)
+        assertEquals(matchpoints[1], 1.0f)
+        assertEquals(matchpoints[2], 1.0f)
+        assertEquals(matchpoints[3], 1.0f)
     }
 }

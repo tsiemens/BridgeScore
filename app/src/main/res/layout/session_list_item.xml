@@ -57,7 +57,7 @@
             android:textAlignment="gravity"
             android:textAppearance="?android:attr/textAppearanceLarge"
             android:gravity="center_vertical|left"
-            android:textColor="@color/boardCount"
+            android:textColor="@color/secondaryAccent"
             android:text="4 BOARDS"/>
 
         <TextView

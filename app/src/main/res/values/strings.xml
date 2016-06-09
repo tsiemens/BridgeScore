@@ -18,6 +18,9 @@
     <string name="south_abv">S</string>
     <string name="west_abv">W</string>
 
+    <string name="north_south">N/S</string>
+    <string name="east_west">N/S</string>
+
     <string name="time_morning">Morning</string>
     <string name="time_afternoon">Afternoon</string>
     <string name="time_evening">Evening</string>
@@ -26,6 +29,7 @@
     <string name="edit">Edit</string>
     <string name="neww">New</string>
     <string name="compare">Compare Scores</string>
+    <string name="clear_board_sets">Clear Imported</string>
 
     <!-- Main -->
     <string name="about_title_fmt">About %s</string>
@@ -72,6 +76,10 @@
     <string name="board_editor_no_level">Select the contract level</string>
     <string name="board_editor_no_suit">Select the contract suit</string>
     <string name="board_editor_no_tricks">Enter the tricks made</string>
+
+    <!-- Duplicate comparisons -->
+    <string name="total">Total</string>
+    <string name="board_number_fmt">Board %d</string>
 
     <!-- Preferences -->
     <string name="pref_default_group_name">Default Group Name</string>

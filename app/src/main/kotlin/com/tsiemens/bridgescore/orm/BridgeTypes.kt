@@ -51,13 +51,15 @@ class BridgeBoardSet(var teamName: String = "",
     }
 
     companion object {
-        fun boardByNumber(sessionId: Long, boardNo: Int): BridgeBoard? {
+        fun boardByNumber(boardSetId: Long, boardNo: Int): BridgeBoard? {
             val boardList = Orm.find<BridgeBoard>(BridgeBoard::class.java,
-                    "board_set_id = ? AND board_number = ?", sessionId.toString(), boardNo.toString())
+                    "board_set_id = ? AND board_number = ?", boardSetId.toString(), boardNo.toString())
 
             return if(boardList.size > 0) boardList[0] else null
         }
     }
+
+    fun boardWithNumber(boardNo: Int): BridgeBoard? = boardByNumber(id!!, boardNo)
 
     fun isMine(): Boolean {
         return publisherId == null;
