@@ -164,7 +164,7 @@ class MainActivity : AppCompatActivity() {
     fun updateSessionList() {
         sessionList.clear()
         myBoardsBySessionId.clear()
-        for( s in SugarRecord.findAll(BridgeSession::class.java) ) {
+        for( s in Orm.findAll(BridgeSession::class.java) ) {
             sessionList.add(s)
             myBoardsBySessionId.append(s.id!!, s.myBoardSet())
         }

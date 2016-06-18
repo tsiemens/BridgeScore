@@ -12,6 +12,10 @@ class Orm private constructor() {
             return ormWrapper.find(clazz, query, *args)
         }
 
+        fun <T: OrmRecord> findAll(clazz: Class<T>): Iterator<T> {
+            return ormWrapper.findAll(clazz)
+        }
+
         fun <T: OrmRecord> count(clazz: Class<T>, query: String, args: Array<String>): Long {
             return ormWrapper.count(clazz, query, args)
         }

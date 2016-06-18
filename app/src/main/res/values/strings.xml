@@ -28,6 +28,8 @@
     <string name="save">Save</string>
     <string name="edit">Edit</string>
     <string name="neww">New</string>
+    <string name="done">Done</string>
+    <string name="next">Next</string>
     <string name="compare">Compare Scores</string>
     <string name="clear_board_sets">Clear Imported</string>
 
@@ -81,10 +83,28 @@
     <string name="total">Total</string>
     <string name="board_number_fmt">Board %d</string>
 
+    <string name="sync">Sync</string>
+    <string name="sync_settings">Sync Settings</string>
+
+    <!-- Sync config -->
+    <string name="sync_domain_header">Enter your bridge league\'s domain</string>
+    <string name="sync_domain_hint">eg. bridgion.mybridgeleague.com</string>
+    <string name="sync_view_only_text">Enable \"View Only\" mode\n(Recommended only if your partner is publishing your scores)</string>
+
+    <string name="sync_frag_title_host">Server Domain</string>
+    <string name="sync_frag_title_session">Session Selection</string>
+    <string name="sync_frag_title_mode">View Only Mode</string>
+
+    <string name="password_optional">password (optional)</string>
+    <string name="password">password</string>
+    <string name="sync_host_required">Domain is required</string>
+
     <!-- Preferences -->
     <string name="pref_default_group_name">Default Group Name</string>
     <string name="pref_default_team_name">Default Team Name</string>
     <string name="pref_default_boards_per_session">Default Boards Per Session</string>
+    <string name="pref_default_sync_server">Default League Server Domain</string>
+    <string name="pref_default_sync_server_password">Default League Server Password</string>
     <string name="title_activity_settings">Settings</string>
 
     <string name="default_boards_value_warning">Default boards per session must be greater than 0</string>

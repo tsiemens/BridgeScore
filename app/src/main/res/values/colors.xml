@@ -6,6 +6,7 @@
     <color name="colorPrimaryDarker">#424242</color>
 
     <color name="colorPrimaryDarkPressed">#595959</color>
+    <color name="colorTextDisabled">#8f8f8f</color>
 
     <color name="posGreen">#7cff7c</color>
     <color name="negRed">#ff5959</color>

@@ -2,6 +2,8 @@
 <manifest package="com.tsiemens.bridgescore"
           xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:name="com.orm.SugarApp"
         android:allowBackup="true"
@@ -48,6 +50,15 @@
             android:name=".ui.DuplicateComparisonActivity"
             android:label="@string/title_activity_duplicate_comparison"
             android:theme="@style/AppTheme.NoActionBar">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
+
+                <category android:name="android.intent.category.DEFAULT"/>
+
+                <data android:mimeType="application/com.tsiemens.bridgeboard.boardset"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".ui.SyncConfigActivity">
         </activity>
     </application>
 

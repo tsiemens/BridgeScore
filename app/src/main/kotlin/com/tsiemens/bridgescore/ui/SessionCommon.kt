@@ -135,5 +135,43 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 .text.toString()
         return true
     }
+
+    class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
+        var contentView: View? = null
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
+            val builder = AlertDialog.Builder(activity);
+            // TODO use different layout
+            contentView = activity.layoutInflater.inflate(R.layout.session_dialog, null)
+
+            doAssert(session != null)
+            populateFields(contentView!!)
+
+            builder.setMessage(format(activity, R.string.session_edit_title_fmt,
+                    getString(R.string.neww)))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setView(contentView)
+
+            return builder.create()
+        }
+
+        fun populateFields(view: View) {
+
+        }
+
+        override fun onStart() {
+            super.onStart()
+            // Override the default button behaviour so we can prevent it from always dismissing
+            val button = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
+            button.setOnClickListener { v -> onPositiveButton() }
+        }
+
+        fun onPositiveButton() {
+            // TODO callback
+            dialog.dismiss()
+        }
+    }
+
 }
 

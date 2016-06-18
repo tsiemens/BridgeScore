@@ -17,6 +17,9 @@
         <item name="alertDialogTheme">@style/AlertDialogTheme</item>
         <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
         <item name="windowActionModeOverlay">true</item>
+
+        <item name="android:textColorHint">@color/colorTextDisabled</item>
+        <item name="android:buttonStyle">@style/AppTheme.Button</item>
     </style>
 
     <style name="AlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
@@ -54,6 +57,10 @@
         <item name="android:minWidth">10dp</item>
         <item name="android:layout_gravity">left</item>
         <item name="android:layout_marginStart">0dp</item>
+    </style>
+
+    <style name="AppTheme.Button" parent="Base.Widget.AppCompat.Button">
+        <item name="colorButtonNormal">@color/colorAccent</item>
     </style>
 
 </resources>

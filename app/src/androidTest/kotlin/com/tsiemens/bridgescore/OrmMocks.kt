@@ -62,6 +62,10 @@ class OrmMocksWrapper : OrmWrapper() {
         }
     }
 
+    override fun <T: OrmRecord> findAll(clazz: Class<T>): Iterator<T> {
+        TODO()
+    }
+
     override fun <T: OrmRecord> count(clazz: Class<T>, query: String, args: Array<String>): Long {
         TODO()
     }

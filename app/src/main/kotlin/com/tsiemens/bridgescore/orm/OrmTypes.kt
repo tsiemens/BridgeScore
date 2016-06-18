@@ -13,6 +13,7 @@ abstract class OrmRecord {
 abstract class OrmWrapper {
     abstract fun <T: OrmRecord> findById(clazz: Class<T>, id: Long): T?
     abstract fun <T: OrmRecord> find(clazz: Class<T>, query: String, vararg args: String): List<T>
+    abstract fun <T: OrmRecord> findAll(clazz: Class<T>): Iterator<T>
     abstract fun <T: OrmRecord> count(clazz: Class<T>, query: String, args: Array<String>): Long
 
     abstract fun save(obj: OrmRecord): Long

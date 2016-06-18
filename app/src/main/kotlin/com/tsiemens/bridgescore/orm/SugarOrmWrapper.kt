@@ -13,6 +13,10 @@ class SugarOrmWrapper : OrmWrapper() {
         return SugarRecord.find(clazz, query, *args)
     }
 
+    override fun <T: OrmRecord> findAll(clazz: Class<T>): Iterator<T> {
+        return SugarRecord.findAll(clazz)
+    }
+
     override fun <T: OrmRecord> count(clazz: Class<T>, query: String, args: Array<String>): Long {
         return SugarRecord.count<T>(clazz, query, args)
     }

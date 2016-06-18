@@ -1,25 +1,20 @@
 package com.tsiemens.bridgescore.ui
 
+import android.content.Intent
 import android.os.Bundle
-import android.support.design.widget.FloatingActionButton
-import android.support.design.widget.Snackbar
 import android.support.v7.app.AppCompatActivity
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.util.LongSparseArray
-import android.util.SparseArray
 import android.util.SparseIntArray
 import android.view.*
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.*
 
-import com.tsiemens.bridgescore.orm.BridgeBoard
-import com.tsiemens.bridgescore.orm.BridgeBoardSet
-import com.tsiemens.bridgescore.orm.BridgeSession
-import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
 class DuplicateComparisonActivity : AppCompatActivity() {
@@ -32,6 +27,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
     var lastSavedInstanceState: Bundle? = null
 
+    var sessionId: Long = -1
     var session: BridgeSession? = null
     val boardSets = ArrayList<BridgeBoardSet>()
     val boardSetsById = LongSparseArray<BridgeBoardSet>()
@@ -66,7 +62,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         supportActionBar!!.setDisplayShowTitleEnabled(false)
 
-        session = Orm.findById(BridgeSession::class.java, intent.getLongExtra("session_id", -1))
+        sessionId = intent.getLongExtra("session_id", -1)
+        doAssert(sessionId != -1L)
 
         boardSpinner = findViewById(R.id.spinner_board) as Spinner
         boardSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, boardsSpinnerList)
@@ -90,14 +87,130 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         recycler!!.adapter = boardSetAdapter
     }
 
+    // TODO delete all this, or re-use it with the sync server
+    /*
+    class BoardsNdefPayload(val set: BridgeBoardSet, val boards: List<BridgeBoard>) {}
+
+    class NdefParseException(msg: String) : Exception(msg) {}
+
+    fun getNdefBoardSet(): BoardsNdefPayload? {
+        if (NfcAdapter.ACTION_NDEF_DISCOVERED.equals(intent.action)) {
+            val msgs = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES);
+            if(msgs.size == 0) {
+                throw NdefParseException("NdefMessage Array was length 0")
+            }
+            try {
+                val msg = msgs[0] as NdefMessage
+                if (msg.records.size < 2) {
+                    throw NdefParseException("NdefMessage has only " + msg.records.size + " records")
+                }
+
+                val payload = String(msg.records[0]!!.payload)
+                val payloadObj = Gson().fromJson<BoardsNdefPayload>(payload, BoardsNdefPayload::class.java)
+                if(payloadObj.set.publisherId == null) {
+                    throw NdefParseException("Publisher Id is null")
+                }
+            } catch(e: ClassCastException) {
+                Log.e(funcTag(), e.toString())
+            } catch(e: JsonSyntaxException) {
+                Log.e(funcTag(), e.toString())
+            } catch(e: NdefParseException) {
+                Log.e(funcTag(), e.toString())
+            }
+
+            Toast.makeText(this, "Error: Malformed NDEF message", Toast.LENGTH_LONG)
+        }
+        return null
+    }
+
+
+    fun updateNdefMessage() {
+        val mimeType = "application/com.tsiemens.bridgecore.boardset"
+        if(nfcAdapter != null) {
+            val myBoardSet = session!!.myBoardSet()
+            myBoardSet.publisherId = getDeviceId(this)
+            val payload = BoardsNdefPayload(myBoardSet, myBoardSet.boards())
+            val json = Gson().toJson(payload)
+            val boardSetMimeRecord = NdefRecord.createMime(mimeType,
+                    json.toByteArray(Charset.forName("US-ASCII")))
+            val msg = NdefMessage(arrayOf(boardSetMimeRecord))
+            nfcAdapter!!.setNdefPushMessage(msg, this)
+        }
+    }
+*/
+
     override fun onResume() {
         super.onResume()
+        // TODO delete all this, or re-use it with the sync server
+/*        if(session == null) {
+            // First resume. Get session from intent
+            val sessionId = intent.getLongExtra("session_id", -1)
+
+            if(sessionId == -1L) {
+                var recentSession: BridgeSession? = null
+                for(sess in Orm.findAll(BridgeSession::class.java)) {
+                    if(recentSession == null) {
+                        recentSession = sess
+                    } else if(sess.id!! > recentSession.id!!) {
+                        recentSession = sess
+                    }
+                }
+                session = recentSession
+                if(session == null) {
+                    // At least one session should exist.
+                    finish()
+                }
+
+                val ndefPayload = getNdefBoardSet()
+                if(ndefPayload != null) {
+                    var boardSetToReplace: BridgeBoardSet? = null
+                    for(bs in session!!.boardSets()) {
+                        if(bs.publisherId.equals(ndefPayload.set.publisherId)) {
+                            boardSetToReplace = bs
+                            break
+                        }
+                    }
+
+                    ndefPayload.set.id = null
+                    ndefPayload.set.sessionId = session!!.id
+                    Orm.doInTransaction {
+                        if(boardSetToReplace != null) {
+                            Orm.deleteBoardSetAndBoards(boardSetToReplace!!)
+                        }
+
+                        Orm.save(ndefPayload.set)
+
+                        for(b in ndefPayload.boards) {
+                            b.boardSetId = ndefPayload.set.id
+                            Orm.save(b)
+                        }
+                    }
+                }
+                // Else the toast is left to be shown.
+
+            } else {
+                session = Orm.findById(BridgeSession::class.java, sessionId)
+                doAssert(session != null)
+            }
+        }*/
+        // updateNdefMessage()
+
+        val isfirstResume = session == null
+        session = Orm.findById(BridgeSession::class.java, sessionId)
+        if(session!!.syncMode == SessionSyncMode.noSync) {
+            if(isfirstResume) {
+                startSyncSettings()
+            } else {
+                finish()
+            }
+            return
+        }
         updateBoardSets()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
-        inflater.inflate(R.menu.menu_duplicate_comparison, menu);
+        inflater.inflate(R.menu.duplicate_comparison_menu, menu);
 
         menu!!.findItem(R.id.generate).isVisible = BuildConfig.DEBUG
         return true;
@@ -107,6 +220,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.clear -> clearRemoteBoards()
+            R.id.sync_settings -> startSyncSettings()
             R.id.generate -> testGenerateOpponents()
             else -> return super.onOptionsItemSelected(item)
         }
@@ -230,9 +344,9 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                              mpts: Float, maxMpts: Int) {
 
         getTextView(holder, R.id.tv_team).text = boardSet.teamName
+        // Ignore deprecation. New method is only in api 23
         getTextView(holder, R.id.tv_team).setTextColor( resources.getColor(
-                if(boardSet.isMine()) R.color.colorAccent else android.R.color.white,
-                theme))
+                if(boardSet.isMine()) R.color.colorAccent else android.R.color.white))
 
         getTextView(holder, R.id.tv_matchpoints).text = String.format("(%s/%d)",
                 prettyRoundedFloat(mpts), maxMpts)
@@ -289,6 +403,12 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
             bindBoardContractViewHolder(holder, board, "-", pointsFmt = "(%s)")
         }
+    }
+
+    fun startSyncSettings() {
+        val intent = Intent(this, SyncConfigActivity::class.java)
+        intent.putExtra(SyncConfigActivity.BRIDGE_SESSION_ID, sessionId)
+        startActivity(intent)
     }
 
 }

@@ -11,10 +11,7 @@ import android.view.MenuItem
 import android.widget.Toast
 
 import com.tsiemens.bridgescore.R
-import com.tsiemens.bridgescore.preference.IntEditTextPreference
-import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
-import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
-import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
+import com.tsiemens.bridgescore.preference.*
 
 /**
  * A [PreferenceActivity] that presents a set of application settings. On
@@ -72,6 +69,8 @@ class SettingsActivity : AppCompatPreferenceActivity() {
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_GROUP_NAME))
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_TEAM_NAME))
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_BOARDS_PER_ROUND))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_SYNC_SERVER))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_SYNC_SERVER_PASSWORD))
         }
 
         override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -112,7 +111,11 @@ class SettingsActivity : AppCompatPreferenceActivity() {
                     return@OnPreferenceChangeListener false
                 }
             }
-            preference!!.summary = value.toString()
+            if(preference.key == PREF_DEFAULT_SYNC_SERVER_PASSWORD) {
+                preference!!.summary = if( value.toString().isEmpty() ) "" else "••••••"
+            } else {
+                preference!!.summary = value.toString()
+            }
             true
         }
 

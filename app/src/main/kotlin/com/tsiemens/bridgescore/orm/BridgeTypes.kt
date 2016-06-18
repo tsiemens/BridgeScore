@@ -90,8 +90,8 @@ class BridgeSession(var groupName: String = "",
                     var type: ContractBridgeType = ContractBridgeType.invalid,
                     var syncGuid: Long? = null,
                     var syncMode: SessionSyncMode = SessionSyncMode.noSync,
-                    var partnerId: String? = null, // Used to ignore partner's board set
-                    var syncServer: String? = null
+                    var syncServer: String? = null,
+                    var syncServerPassword: String? = null
                     ) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id

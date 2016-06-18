@@ -8,6 +8,15 @@
           android:icon="@drawable/ic_clear_all_white_24dp"
           app:showAsAction="ifRoom" />
 
+    <item android:id="@+id/sync"
+          android:title="@string/sync"
+          android:icon="@drawable/ic_sync_white_24dp"
+          app:showAsAction="ifRoom"/>
+
+    <item android:id="@+id/sync_settings"
+          android:title="@string/sync_settings"
+          app:showAsAction="never" />
+
     <item android:id="@+id/generate"
           android:title="Generate Boards"
           app:showAsAction="never"/>

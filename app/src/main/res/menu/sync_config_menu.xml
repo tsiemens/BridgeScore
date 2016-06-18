@@ -1,0 +1,11 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:app="http://schemas.android.com/apk/res-auto"
+      xmlns:tools="http://schemas.android.com/tools"
+      tools:context="com.tsiemens.bridgescore.ui.SyncConfigActivity">
+
+    <item android:id="@+id/sync"
+          android:title="@string/sync"
+          android:icon="@drawable/ic_sync_white_24dp"
+          app:showAsAction="always"/>
+
+</menu>
