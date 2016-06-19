@@ -33,8 +33,6 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     var session: BridgeSession? = null
-    val sessionList = ArrayList<ApiSession>()
-    val sessListAdapter = SessionListAdapter(sessionList)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,17 +55,7 @@ class SyncConfigActivity : AppCompatActivity() {
         backButton.setOnClickListener { view -> supportFragmentManager.popBackStack() }
 
         val nextButton = findViewById(R.id.btn_next) as Button
-        nextButton.setOnClickListener { view ->
-            val nextFragCls = getCurrentFragment().onNextPressed()
-            if(nextFragCls != null) {
-                val nextFrag = nextFragCls.getConstructor().newInstance()
-                nextFrag.activity = this@SyncConfigActivity
-                supportFragmentManager.beginTransaction().replace(R.id.frag_container, nextFrag)
-                        .addToBackStack(null)
-                        .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                        .commit()
-            }
-        }
+        nextButton.setOnClickListener { view -> onNextButtonPressed() }
 
         supportFragmentManager.addOnBackStackChangedListener { ->
             if(supportFragmentManager.backStackEntryCount == 0) {
@@ -96,66 +84,27 @@ class SyncConfigActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
-            R.id.sync -> { RequestSessionsTask().execute() }
+            R.id.sync -> {
+                val frag = getCurrentFragment()
+                if(frag is SessionSelectionFragment) {
+                    frag.updateSessionList()
+                }
+            }
             else -> return super.onOptionsItemSelected(item)
         }
         return true
     }
 
-    inner class RequestSessionsTask : AsyncTask<Void, Void, Unit>() {
-        override fun doInBackground(vararg params: Void?) {
-            val sessions = getSessions(session!!.syncServer!!)
-            sessionList.clear()
-            sessionList.addAll(sessions!!)
-            sessionList.sortByDescending { s -> s.timestamp }
+    fun onNextButtonPressed() {
+        val nextFragCls = getCurrentFragment().onNextPressed()
+        if(nextFragCls != null) {
+            val nextFrag = nextFragCls.getConstructor().newInstance()
+            nextFrag.activity = this@SyncConfigActivity
+            supportFragmentManager.beginTransaction().replace(R.id.frag_container, nextFrag)
+                    .addToBackStack(null)
+                    .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+                    .commit()
         }
-
-        override fun onPostExecute(result: Unit?) {
-            sessListAdapter.notifyDataSetChanged()
-        }
-    }
-
-    inner class NewSessionTask : AsyncTask<ApiSession, Void, Long?>() {
-        var apiSess: ApiSession? = null
-
-        override fun doInBackground(vararg params: ApiSession): Long? {
-            apiSess = params[0]
-            return newSession(session!!.syncServer!!, session!!.syncServerPassword, apiSess!!)
-        }
-
-        override fun onPostExecute(newSessId: Long?) {
-            if(newSessId != null) {
-                apiSess!!.id = newSessId
-                sessionList.add(apiSess!!)
-                sessionList.sortByDescending { s -> s.timestamp }
-                sessListAdapter.notifyDataSetChanged()
-            } else {
-                // TODO
-                Toast.makeText(this@SyncConfigActivity, "Failed to create new session",
-                        Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    abstract class SyncConfigFragment() : Fragment() {
-        var activity: SyncConfigActivity? = null
-
-        override fun onStart() {
-            super.onStart()
-            activity!!.supportActionBar!!.setTitle(getTitle())
-            activity!!.findViewById(R.id.btn_back)!!.visibility =
-                    if(prevButtonEnabled()) View.VISIBLE else View.GONE
-            (activity!!.findViewById(R.id.btn_next)!! as Button).text =
-                    getString(nextButtonTextId())
-
-            activity!!.invalidateOptionsMenu()
-        }
-
-        abstract fun onNextPressed(): Class<out SyncConfigFragment>?
-        abstract fun getTitle(): Int
-
-        open fun prevButtonEnabled() = true
-        open fun nextButtonTextId() = R.string.next
     }
 
     class HostSelectionFragment() : SyncConfigFragment() {
@@ -195,61 +144,6 @@ class SyncConfigActivity : AppCompatActivity() {
         override fun prevButtonEnabled() = false
     }
 
-    class SessionSelectionFragment() : SyncConfigFragment() {
-
-        override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
-                                  savedInstanceState: Bundle?): View? {
-            val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
-            val fab = v.findViewById(R.id.fab) as FloatingActionButton
-            fab.setOnClickListener { v -> onAddSessionFabClick() }
-
-            val recycler = v.findViewById(R.id.list) as RecyclerView
-            recycler.setHasFixedSize(true)
-            val layoutMgr = LinearLayoutManager(activity)
-            recycler.layoutManager = layoutMgr
-            recycler.adapter = activity!!.sessListAdapter
-            return v
-        }
-
-        override fun onStart() {
-            super.onStart()
-            activity!!.RequestSessionsTask().execute()
-        }
-
-        override fun onNextPressed(): Class<out SyncConfigFragment>? {
-            return SyncModeSelectionFragment::class.java
-        }
-
-        override fun getTitle() = R.string.sync_frag_title_session
-
-        fun onAddSessionFabClick() {
-            val dialog = NewRemoteSessionDialogFragment(activity!!.session)
-            dialog.onDoneAction = { sess ->
-                activity!!.NewSessionTask().execute(sess) }
-            dialog.show(activity!!.fragmentManager, "new_session_dialog")
-        }
-    }
-
-    class ViewHolder(iv: View?) : RecyclerView.ViewHolder(iv) {}
-
-    inner class SessionListAdapter(list: List<ApiSession>) :
-            ListAdapter<ApiSession, ViewHolder>(list) {
-
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
-            val view = LayoutInflater.from(parent!!.context)
-                    .inflate(R.layout.remote_session_list_item, null)
-            return ViewHolder(view)
-        }
-
-        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
-            val sess = list[position]
-
-            getTextView(holder, R.id.tv_group).text =
-                    if(sess.group.isNotEmpty()) sess.group else "(????)"
-            getTextView(holder, R.id.tv_date).text =
-                    sessionDateString(this@SyncConfigActivity, sess.timestamp)
-        }
-    }
 
     class SyncModeSelectionFragment() : SyncConfigFragment() {
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,

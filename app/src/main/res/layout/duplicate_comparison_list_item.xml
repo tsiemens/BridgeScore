@@ -12,12 +12,10 @@
         android:background="@color/colorPrimaryDarker"/>
 
     <RelativeLayout
-        android:id="@+id/rl_clickable_item_bg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/clickable_list_item_color"
-        android:padding="10dp"
-        android:clickable="true">
+        android:background="@color/colorPrimaryDark"
+        android:padding="10dp">
 
         <TextView
             android:id="@+id/tv_direction"

@@ -12,86 +12,94 @@
         android:background="@color/colorPrimaryDarker"/>
 
     <RelativeLayout
-        android:id="@+id/rl_clickable_item_bg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/clickable_list_item_color"
-        android:clickable="true">
+        android:background="@color/colorPrimaryDark">
 
         <RelativeLayout
-            android:id="@+id/rl_circle_container"
-            android:layout_width="wrap_content"
+            android:id="@+id/rl_clickable_item_bg"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="15dp"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentLeft="true"
-            android:layout_centerVertical="true"
+            android:background="?android:attr/selectableItemBackground"
+            android:focusable="true"
             android:clickable="true">
 
-            <ImageView
-                android:id="@+id/iv_select_circle"
+            <RelativeLayout
+                android:id="@+id/rl_circle_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:src="@drawable/circle_unselected"
-                android:layout_centerInParent="true"/>
+                android:layout_margin="15dp"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentLeft="true"
+                android:layout_centerVertical="true"
+                android:clickable="true">
+
+                <ImageView
+                    android:id="@+id/iv_select_circle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/circle_unselected"
+                    android:layout_centerInParent="true"/>
+
+                <TextView
+                    android:id="@+id/tv_session_type"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:textSize="@dimen/select_circle_content_text_size"
+                    android:textColor="@color/colorPrimary"
+                    android:text="D"/>
+
+            </RelativeLayout>
 
             <TextView
-                android:id="@+id/tv_session_type"
+                android:id="@+id/tv_board_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:textSize="@dimen/select_circle_content_text_size"
-                android:textColor="@color/colorPrimary"
-                android:text="D"/>
+                android:layout_toRightOf="@id/rl_circle_container"
+                android:layout_alignParentTop="true"
+                android:layout_marginBottom="5dp"
+                android:paddingTop="10dp"
+                android:textAlignment="gravity"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:gravity="center_vertical|left"
+                android:textColor="@color/secondaryAccent"
+                android:text="4 BOARDS"/>
+
+            <TextView
+                android:id="@+id/tv_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:layout_toRightOf="@id/rl_circle_container"
+                android:layout_below="@id/tv_board_count"
+                android:text="Afternoon 20/1/2016"
+                android:textColor="@android:color/white"/>
+
+            <TextView
+                android:id="@+id/tv_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:layout_below="@id/tv_board_count"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="20dp"
+                android:text="My Group"
+                android:textColor="@android:color/white"/>
+
+            <TextView
+                android:id="@+id/tv_team"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?android:attr/textAppearanceSmall"
+                android:layout_alignBottom="@id/tv_board_count"
+                android:layout_alignParentRight="true"
+                android:layout_marginRight="20dp"
+                android:text="Me and my partner"
+                android:textColor="@android:color/white"/>
 
         </RelativeLayout>
-
-        <TextView
-            android:id="@+id/tv_board_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_toRightOf="@id/rl_circle_container"
-            android:layout_alignParentTop="true"
-            android:layout_marginBottom="5dp"
-            android:paddingTop="10dp"
-            android:textAlignment="gravity"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:gravity="center_vertical|left"
-            android:textColor="@color/secondaryAccent"
-            android:text="4 BOARDS"/>
-
-        <TextView
-            android:id="@+id/tv_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:layout_toRightOf="@id/rl_circle_container"
-            android:layout_below="@id/tv_board_count"
-            android:text="Afternoon 20/1/2016"
-            android:textColor="@android:color/white"/>
-
-        <TextView
-            android:id="@+id/tv_group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:layout_below="@id/tv_board_count"
-            android:layout_alignParentRight="true"
-            android:layout_marginRight="20dp"
-            android:text="My Group"
-            android:textColor="@android:color/white"/>
-
-        <TextView
-            android:id="@+id/tv_team"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"
-            android:layout_alignBottom="@id/tv_board_count"
-            android:layout_alignParentRight="true"
-            android:layout_marginRight="20dp"
-            android:text="Me and my partner"
-            android:textColor="@android:color/white"/>
 
     </RelativeLayout>
 

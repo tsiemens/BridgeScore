@@ -42,3 +42,13 @@ fun getDeviceId(ctx: Context): String {
     md.update(androidId.toByteArray())
     return BigInteger(1, md.digest()).toString(16)
 }
+
+fun compareLong(lhs: Long, rhs: Long): Int {
+    if(lhs > rhs) {
+        return 1
+    } else if (lhs < rhs) {
+        return -1
+    } else {
+        return 0
+    }
+}

@@ -1,0 +1,189 @@
+package com.tsiemens.bridgescore.ui
+
+import android.os.AsyncTask
+import android.os.Bundle
+import android.support.design.widget.FloatingActionButton
+import android.support.v7.widget.LinearLayoutManager
+import android.support.v7.widget.RecyclerView
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.api.ApiSession
+import com.tsiemens.bridgescore.api.getSessions
+import com.tsiemens.bridgescore.api.newSession
+import com.tsiemens.bridgescore.compareLong
+import com.tsiemens.bridgescore.orm.BridgeSession
+import java.util.*
+
+class SessionSelectionFragment() : SyncConfigFragment() {
+
+    val sessionList = ArrayList<ApiSession>()
+    val sessListAdapter = SessionListAdapter(sessionList)
+
+    val session: BridgeSession
+        get() = activity!!.session!!
+
+    override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
+                              savedInstanceState: Bundle?): View? {
+        val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
+        val fab = v.findViewById(R.id.fab) as FloatingActionButton
+        fab.setOnClickListener { v -> onAddSessionFabClick() }
+
+        val recycler = v.findViewById(R.id.list) as RecyclerView
+        recycler.setHasFixedSize(true)
+        val layoutMgr = LinearLayoutManager(activity)
+        recycler.layoutManager = layoutMgr
+
+        sessListAdapter.onItemClick = { v, p ->
+            val oldSelected = selectedSessionIdx()
+            session.syncGuid = sessionList[p].id
+            sessListAdapter.notifyItemChanged(p)
+            if(oldSelected != null) {
+                sessListAdapter.notifyItemChanged(oldSelected)
+            }
+        }
+
+        sessListAdapter.onItemLongClick = { v, p ->
+            DelSessionTask().execute(sessionList[p].id)
+        }
+        recycler.adapter = sessListAdapter
+        return v
+    }
+
+    override fun onStart() {
+        super.onStart()
+        updateSessionList()
+    }
+
+    override fun onNextPressed(): Class<out SyncConfigFragment>? {
+        return SyncConfigActivity.SyncModeSelectionFragment::class.java
+    }
+
+    override fun getTitle() = R.string.sync_frag_title_session
+
+    fun onAddSessionFabClick() {
+        val dialog = NewRemoteSessionDialogFragment(activity!!.session)
+        dialog.onDoneAction = { sess ->
+            NewSessionTask().execute(sess) }
+        dialog.show(activity!!.fragmentManager, "new_session_dialog")
+    }
+
+    fun selectedSessionIdx(): Int? {
+        var idx = 0
+        for(sess in sessionList) {
+            if(sess.id == session.syncGuid) {
+                return idx
+            }
+            idx++
+        }
+        return null
+    }
+
+    fun updateSessionList() {
+        RequestSessionsTask().execute()
+    }
+
+    fun sortSessionList() {
+        Collections.sort(sessionList, Comparator<com.tsiemens.bridgescore.api.ApiSession> {
+            lhs, rhs ->
+            val comp = compareLong(rhs.timestamp, lhs.timestamp)
+            if(comp != 0) {
+                return@Comparator comp
+            }
+            compareLong(rhs.id, lhs.id)
+        })
+    }
+
+    class ViewHolder(val adapter: SessionListAdapter, iv: View?) : RecyclerView.ViewHolder(iv),
+            View.OnClickListener, View.OnLongClickListener {
+        override fun onLongClick(v: View?): Boolean {
+            adapter.onItemLongClick!!(v, adapterPosition)
+            return true
+        }
+
+        override fun onClick(v: View?) {
+            adapter.onItemClick!!(v, adapterPosition)
+        }
+
+    }
+
+    inner class SessionListAdapter(list: List<ApiSession>) :
+            ListAdapter<ApiSession, ViewHolder>(list) {
+        var onItemClick: ((v: View?, index: Int) -> Unit)? = null
+        var onItemLongClick: ((v: View?, index: Int) -> Unit)? = null
+
+        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
+            val view = LayoutInflater.from(parent!!.context)
+                    .inflate(R.layout.remote_session_list_item, null)
+            return ViewHolder(this, view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
+            val sess = list[position]
+
+            val groupTv = getTextView(holder, R.id.tv_group)
+            groupTv.text = if(sess.group.isNotEmpty()) sess.group else "(????)"
+            // Ignore deprecated getColor
+            groupTv.setTextColor( resources.getColor(if(sess.id == session.syncGuid) R.color.colorAccent
+                else R.color.secondaryAccent))
+
+            getTextView(holder, R.id.tv_date).text =
+                    sessionDateString(activity!!, sess.timestamp)
+
+            holder!!.itemView.findViewById(R.id.clickable_item_bg).setOnClickListener(holder)
+            holder.itemView.findViewById(R.id.clickable_item_bg).setOnLongClickListener(holder)
+        }
+    }
+
+    inner class RequestSessionsTask : AsyncTask<Void, Void, Unit>() {
+        override fun doInBackground(vararg params: Void?) {
+            val sessions = getSessions(session.syncServer!!)
+            sessionList.clear()
+            sessionList.addAll(sessions!!)
+            sortSessionList()
+        }
+
+        override fun onPostExecute(result: Unit?) {
+            sessListAdapter.notifyDataSetChanged()
+        }
+    }
+
+    inner class NewSessionTask : AsyncTask<ApiSession, Void, Long?>() {
+        var apiSess: ApiSession? = null
+
+        override fun doInBackground(vararg params: ApiSession): Long? {
+            apiSess = params[0]
+            return newSession(session.syncServer!!, session.syncServerPassword, apiSess!!)
+        }
+
+        override fun onPostExecute(newSessId: Long?) {
+            if(newSessId != null) {
+                apiSess!!.id = newSessId
+                session.syncGuid = newSessId
+                sessionList.add(apiSess!!)
+                activity!!.onNextButtonPressed()
+            } else {
+                // TODO
+                Toast.makeText(activity,
+                        "Failed to create new session", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    inner class DelSessionTask : AsyncTask<Long, Void, Boolean>() {
+        override fun doInBackground(vararg params: Long?): Boolean? {
+            // TODO
+            return false
+        }
+
+        override fun onPostExecute(result: Boolean?) {
+            if(result != null && result) {
+
+            } else {
+                Toast.makeText(activity, "Failed to delete session", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}

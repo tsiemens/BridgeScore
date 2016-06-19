@@ -83,7 +83,6 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         recycler!!.setHasFixedSize(true)
         val layoutMgr = LinearLayoutManager(this)
         recycler!!.layoutManager = layoutMgr
-
         recycler!!.adapter = boardSetAdapter
     }
 

@@ -12,127 +12,135 @@
         android:background="@color/colorPrimaryDarker"/>
 
     <RelativeLayout
-        android:id="@+id/rl_clickable_item_bg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/clickable_list_item_color"
-        android:padding="10dp"
-        android:clickable="true">
+        android:background="@color/colorPrimaryDark">
 
         <RelativeLayout
-            android:id="@+id/rl_circle_container"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="5dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginRight="15dp"
-            android:layout_marginBottom="5dp"
-            android:layout_alignParentLeft="true"
-            android:layout_alignParentTop="true"
-            android:layout_centerVertical="true">
-
-            <ImageView
-                android:id="@+id/iv_select_circle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/circle_unselected"
-                android:layout_centerInParent="true"/>
-
-            <TextView
-                android:id="@+id/tv_board_number"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerInParent="true"
-                android:textSize="@dimen/select_circle_content_text_size"
-                android:textColor="@color/colorPrimary"
-                android:text="0"/>
-
-        </RelativeLayout>
-
-        <LinearLayout
-            android:id="@+id/ll_contract"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_toRightOf="@id/rl_circle_container"
-            android:layout_alignParentTop="true"
-            android:gravity="center_vertical|left">
-
-            <TextView
-                android:id="@+id/tv_level"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="2"
-                android:textColor="@android:color/white"
-                android:textSize="22sp"
-                android:layout_marginRight="5dp"/>
-
-            <ImageView
-                android:id="@+id/iv_suit"
-                android:layout_width="wrap_content"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_spades_white"
-                android:scaleType="fitCenter"/>
-
-            <TextView
-                android:id="@+id/tv_vul"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="5dp"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="@android:color/white"
-                android:text="@string/vuln_flag"/>
-
-            <TextView
-                android:id="@+id/tv_doubled"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:text="XX"
-                android:textColor="@android:color/white"
-                android:layout_marginRight="5dp"/>
-        </LinearLayout>
-
-        <LinearLayout
+            android:id="@+id/rl_clickable_item_bg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_toRightOf="@id/rl_circle_container"
-            android:layout_below="@id/ll_contract"
-            android:layout_marginTop="2dp"
-            android:orientation="horizontal"
-            android:weightSum="1">
+            android:background="?android:attr/selectableItemBackground"
+            android:padding="10dp"
+            android:focusable="true"
+            android:clickable="true">
 
-            <TextView
-                android:id="@+id/tv_tricks"
+            <RelativeLayout
+                android:id="@+id/rl_circle_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:layout_weight="0.3"
-                android:text="@string/made"
-                android:textColor="@android:color/white"/>
+                android:layout_marginLeft="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginRight="15dp"
+                android:layout_marginBottom="5dp"
+                android:layout_alignParentLeft="true"
+                android:layout_alignParentTop="true"
+                android:layout_centerVertical="true">
 
-            <TextView
-                android:id="@+id/tv_my_position"
+                <ImageView
+                    android:id="@+id/iv_select_circle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:src="@drawable/circle_unselected"
+                    android:layout_centerInParent="true"/>
+
+                <TextView
+                    android:id="@+id/tv_board_number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:textSize="@dimen/select_circle_content_text_size"
+                    android:textColor="@color/colorPrimary"
+                    android:text="0"/>
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/ll_contract"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:layout_weight="0.5"
-                android:text="@string/declarer"
-                android:textColor="@android:color/white"/>
-        </LinearLayout>
+                android:orientation="horizontal"
+                android:layout_toRightOf="@id/rl_circle_container"
+                android:layout_alignParentTop="true"
+                android:gravity="center_vertical|left">
 
-        <TextView
-            android:id="@+id/tv_score"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentRight="true"
-            android:layout_centerVertical="true"
-            android:layout_margin="5dp"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textSize="30sp"
-            android:text="+1400"
-            android:textColor="@color/posGreen"/>
+                <TextView
+                    android:id="@+id/tv_level"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?android:attr/textAppearanceLarge"
+                    android:text="2"
+                    android:textColor="@android:color/white"
+                    android:textSize="22sp"
+                    android:layout_marginRight="5dp"/>
+
+                <ImageView
+                    android:id="@+id/iv_suit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_spades_white"
+                    android:scaleType="fitCenter"/>
+
+                <TextView
+                    android:id="@+id/tv_vul"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginRight="5dp"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="@android:color/white"
+                    android:text="@string/vuln_flag"/>
+
+                <TextView
+                    android:id="@+id/tv_doubled"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:text="XX"
+                    android:textColor="@android:color/white"
+                    android:layout_marginRight="5dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toRightOf="@id/rl_circle_container"
+                android:layout_below="@id/ll_contract"
+                android:layout_marginTop="2dp"
+                android:orientation="horizontal"
+                android:weightSum="1">
+
+                <TextView
+                    android:id="@+id/tv_tricks"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:layout_weight="0.3"
+                    android:text="@string/made"
+                    android:textColor="@android:color/white"/>
+
+                <TextView
+                    android:id="@+id/tv_my_position"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:layout_weight="0.5"
+                    android:text="@string/declarer"
+                    android:textColor="@android:color/white"/>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_score"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:layout_margin="5dp"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textSize="30sp"
+                android:text="+1400"
+                android:textColor="@color/posGreen"/>
+
+        </RelativeLayout>
 
     </RelativeLayout>
 
