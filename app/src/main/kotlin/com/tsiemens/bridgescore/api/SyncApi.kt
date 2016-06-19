@@ -2,17 +2,24 @@ package com.tsiemens.bridgescore.api
 
 import android.util.Log
 import com.tsiemens.bridgescore.funcTag
+import org.json.JSONException
+import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.URL
+import java.util.*
 import javax.net.ssl.HttpsURLConnection
 
-class Response(val code: Int, val data: String?)
+class Response(val code: Int, val data: String?) {
+    fun isOk(): Boolean = code < 400
+}
+
 
 fun requestData(host: String, path: String, data: String?=null): Response? {
+    Log.v(funcTag(), "Requesting $host$path, $data")
     var conn: HttpsURLConnection? = null
     try {
-        val method = if (data == null) "GET" else "POST"
+        val method = if(data == null) "GET" else "POST"
         val url = URL("https://" + host + path)
         conn = url.openConnection() as HttpsURLConnection
         conn.requestMethod = method
@@ -33,9 +40,10 @@ fun requestData(host: String, path: String, data: String?=null): Response? {
         val reader = BufferedReader(InputStreamReader(conn.inputStream))
         val response = reader.readText()
         reader.close()
+        Log.v(funcTag(), "Received ${conn.responseCode} \"$response\"")
         return Response(conn.responseCode, response)
     } catch (e: Exception) {
-        Log.e(funcTag(), "Failed to request $host$path, $data", e)
+        Log.e(funcTag(), "Request failed", e)
     } finally {
         if(conn != null) {
             conn.disconnect()
@@ -44,11 +52,38 @@ fun requestData(host: String, path: String, data: String?=null): Response? {
     return null
 }
 
-fun getSessions(host: String) {
+fun getSessions(host: String): List<ApiSession>? {
     val resp = requestData(host, "/sessions")
-    if(resp == null) {
-        Log.d(funcTag(), "Unable to make request")
-    } else {
-        Log.d(funcTag(), "Got ${resp.code} \"${resp.data}\"")
+    if(resp == null || !resp.isOk() || resp.data == null) {
+        return null
     }
+
+    return getFromJson(resp.data, { json ->
+        val sessionsJson = json.getJSONArray("Sessions")
+        val sessions = ArrayList<ApiSession>()
+        for(i in  0 .. sessionsJson.length() - 1) {
+            sessions.add(sessionFromJson(sessionsJson.getJSONObject(i)))
+        }
+        sessions
+    })
+}
+
+fun newSession(host: String, serverPassword: String?, session: ApiSession): Long? {
+    val json = JSONObject()
+    if(serverPassword != null) {
+        json.put("Password", serverPassword)
+    }
+    val sessionJson = JSONObject()
+    sessionJson.put("Group", session.group)
+    sessionJson.put("Timestamp", session.timestamp)
+    json.put("Session", sessionJson)
+
+    val resp = requestData(host, "/newsession", data = json.toString())
+    if(resp == null || !resp.isOk() || resp.data == null) {
+        return null
+    }
+
+    return getFromJson(resp.data, { json ->
+        json.getLong("SessionId")
+    })
 }

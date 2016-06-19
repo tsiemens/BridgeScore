@@ -99,6 +99,9 @@
     <string name="password">password</string>
     <string name="sync_host_required">Domain is required</string>
 
+    <string name="new_remote_session_title_fmt">Create Bridge Session on %s</string>
+    <string name="session_group_required">Group name is required</string>
+
     <!-- Preferences -->
     <string name="pref_default_group_name">Default Group Name</string>
     <string name="pref_default_team_name">Default Team Name</string>

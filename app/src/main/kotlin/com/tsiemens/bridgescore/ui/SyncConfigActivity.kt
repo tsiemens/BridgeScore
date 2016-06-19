@@ -4,6 +4,7 @@ import android.os.AsyncTask
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.preference.PreferenceManager
+import android.support.design.widget.FloatingActionButton
 import android.support.v4.app.Fragment
 import android.support.v4.app.FragmentTransaction
 import android.util.Log
@@ -12,12 +13,15 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.api.ApiSession
 import com.tsiemens.bridgescore.api.getSessions
+import com.tsiemens.bridgescore.api.newSession
 import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.funcTag
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER_PASSWORD
 
 class SyncConfigActivity : AppCompatActivity() {
 
@@ -87,19 +91,28 @@ class SyncConfigActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
-            R.id.sync -> { MyRequestTask().execute() }
+            R.id.sync -> { RequestSessionsTask().execute() }
             else -> return super.onOptionsItemSelected(item)
         }
         return true
     }
 
-    // TODO
-    inner class MyRequestTask : AsyncTask<Void, Void, Unit>() {
+    inner class RequestSessionsTask : AsyncTask<Void, Void, Unit>() {
         override fun doInBackground(vararg params: Void?) {
-            Log.d(funcTag(), "Starting task")
-            getSessions(session!!.syncServer!!)
-            Log.d(funcTag(), "Done task")
+            val sessions = getSessions(session!!.syncServer!!)
+            Log.d(funcTag(), "Done task. got $sessions")
+            // TODO
         }
+    }
+
+    inner class NewSessionTask : AsyncTask<ApiSession, Void, Unit>() {
+        override fun doInBackground(vararg params: ApiSession) {
+            val newSessId = newSession(session!!.syncServer!!, session!!.syncServerPassword,
+                    params[0])
+            Log.d(funcTag(), "Done task. got $newSessId")
+            // TODO
+        }
+
     }
 
     abstract class SyncConfigFragment() : Fragment() {
@@ -131,10 +144,17 @@ class SyncConfigActivity : AppCompatActivity() {
                                   savedInstanceState: Bundle?): View? {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_host, container, false)
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+            val session = activity!!.session!!
             hostText = v.findViewById(R.id.et_sync_domain) as EditText
             hostText!!.text.clear()
-            hostText!!.text.append(prefs.getString(PREF_DEFAULT_SYNC_SERVER, ""))
+            hostText!!.text.append(if(session.syncServer != null) session.syncServer
+                    else prefs.getString(PREF_DEFAULT_SYNC_SERVER, ""))
+
             passwordText = v.findViewById(R.id.et_sync_domain_password) as EditText
+            passwordText!!.text.clear()
+            passwordText!!.text.append(
+                    if(session.syncServerPassword != null) session.syncServerPassword
+                    else prefs.getString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, ""))
             return v
         }
 
@@ -157,6 +177,8 @@ class SyncConfigActivity : AppCompatActivity() {
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
+            val fab = v.findViewById(R.id.fab) as FloatingActionButton
+            fab.setOnClickListener { v -> onAddSessionFabClick() }
             return v
         }
 
@@ -165,6 +187,13 @@ class SyncConfigActivity : AppCompatActivity() {
         }
 
         override fun getTitle() = R.string.sync_frag_title_session
+
+        fun onAddSessionFabClick() {
+            val dialog = NewRemoteSessionDialogFragment(activity!!.session)
+            dialog.onDoneAction = { sess ->
+                activity!!.NewSessionTask().execute(sess) }
+            dialog.show(activity!!.fragmentManager, "new_session_dialog")
+        }
     }
 
     class SyncModeSelectionFragment() : SyncConfigFragment() {

@@ -14,6 +14,7 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.api.ApiSession
 import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
@@ -135,43 +136,50 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 .text.toString()
         return true
     }
+}
 
-    class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
-        var contentView: View? = null
+class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
+    var contentView: View? = null
+    var onDoneAction: ((ApiSession) -> Unit)? = null
 
-        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
-            val builder = AlertDialog.Builder(activity);
-            // TODO use different layout
-            contentView = activity.layoutInflater.inflate(R.layout.session_dialog, null)
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
+        val builder = AlertDialog.Builder(activity);
+        contentView = activity.layoutInflater.inflate(R.layout.remote_session_dialog, null)
 
-            doAssert(session != null)
-            populateFields(contentView!!)
+        doAssert(session != null)
+        populateFields(contentView!!)
 
-            builder.setMessage(format(activity, R.string.session_edit_title_fmt,
-                    getString(R.string.neww)))
-                    .setPositiveButton(android.R.string.ok, null)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setView(contentView)
+        builder.setMessage(format(activity, R.string.new_remote_session_title_fmt,
+                session!!.syncServer))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setView(contentView)
 
-            return builder.create()
-        }
-
-        fun populateFields(view: View) {
-
-        }
-
-        override fun onStart() {
-            super.onStart()
-            // Override the default button behaviour so we can prevent it from always dismissing
-            val button = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
-            button.setOnClickListener { v -> onPositiveButton() }
-        }
-
-        fun onPositiveButton() {
-            // TODO callback
-            dialog.dismiss()
-        }
+        return builder.create()
     }
 
+    fun populateFields(view: View) {
+        val groupText = (view.findViewById(R.id.et_group_name) as EditText)
+        groupText.text.clear()
+        groupText.text.append(session!!.groupName)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Override the default button behaviour so we can prevent it from always dismissing
+        val button = (dialog as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
+        button.setOnClickListener { v -> onPositiveButton() }
+    }
+
+    fun onPositiveButton() {
+        val group = (contentView!!.findViewById(R.id.et_group_name) as EditText).text.toString()
+        if(group.isEmpty()) {
+            Toast.makeText(activity, R.string.session_group_required, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val sess = ApiSession(0, group, session!!.timestamp)
+        onDoneAction!!(sess)
+        dialog.dismiss()
+    }
 }
 
