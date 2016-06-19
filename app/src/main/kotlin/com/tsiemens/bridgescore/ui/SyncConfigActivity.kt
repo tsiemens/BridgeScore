@@ -7,6 +7,8 @@ import android.preference.PreferenceManager
 import android.support.design.widget.FloatingActionButton
 import android.support.v4.app.Fragment
 import android.support.v4.app.FragmentTransaction
+import android.support.v7.widget.LinearLayoutManager
+import android.support.v7.widget.RecyclerView
 import android.util.Log
 import android.view.*
 import android.widget.Button
@@ -22,6 +24,7 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER_PASSWORD
+import java.util.*
 
 class SyncConfigActivity : AppCompatActivity() {
 
@@ -30,6 +33,8 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     var session: BridgeSession? = null
+    val sessionList = ArrayList<ApiSession>()
+    val sessListAdapter = SessionListAdapter(sessionList)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,19 +105,36 @@ class SyncConfigActivity : AppCompatActivity() {
     inner class RequestSessionsTask : AsyncTask<Void, Void, Unit>() {
         override fun doInBackground(vararg params: Void?) {
             val sessions = getSessions(session!!.syncServer!!)
-            Log.d(funcTag(), "Done task. got $sessions")
-            // TODO
+            sessionList.clear()
+            sessionList.addAll(sessions!!)
+            sessionList.sortByDescending { s -> s.timestamp }
+        }
+
+        override fun onPostExecute(result: Unit?) {
+            sessListAdapter.notifyDataSetChanged()
         }
     }
 
-    inner class NewSessionTask : AsyncTask<ApiSession, Void, Unit>() {
-        override fun doInBackground(vararg params: ApiSession) {
-            val newSessId = newSession(session!!.syncServer!!, session!!.syncServerPassword,
-                    params[0])
-            Log.d(funcTag(), "Done task. got $newSessId")
-            // TODO
+    inner class NewSessionTask : AsyncTask<ApiSession, Void, Long?>() {
+        var apiSess: ApiSession? = null
+
+        override fun doInBackground(vararg params: ApiSession): Long? {
+            apiSess = params[0]
+            return newSession(session!!.syncServer!!, session!!.syncServerPassword, apiSess!!)
         }
 
+        override fun onPostExecute(newSessId: Long?) {
+            if(newSessId != null) {
+                apiSess!!.id = newSessId
+                sessionList.add(apiSess!!)
+                sessionList.sortByDescending { s -> s.timestamp }
+                sessListAdapter.notifyDataSetChanged()
+            } else {
+                // TODO
+                Toast.makeText(this@SyncConfigActivity, "Failed to create new session",
+                        Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     abstract class SyncConfigFragment() : Fragment() {
@@ -174,12 +196,24 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     class SessionSelectionFragment() : SyncConfigFragment() {
+
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
             val fab = v.findViewById(R.id.fab) as FloatingActionButton
             fab.setOnClickListener { v -> onAddSessionFabClick() }
+
+            val recycler = v.findViewById(R.id.list) as RecyclerView
+            recycler.setHasFixedSize(true)
+            val layoutMgr = LinearLayoutManager(activity)
+            recycler.layoutManager = layoutMgr
+            recycler.adapter = activity!!.sessListAdapter
             return v
+        }
+
+        override fun onStart() {
+            super.onStart()
+            activity!!.RequestSessionsTask().execute()
         }
 
         override fun onNextPressed(): Class<out SyncConfigFragment>? {
@@ -193,6 +227,27 @@ class SyncConfigActivity : AppCompatActivity() {
             dialog.onDoneAction = { sess ->
                 activity!!.NewSessionTask().execute(sess) }
             dialog.show(activity!!.fragmentManager, "new_session_dialog")
+        }
+    }
+
+    class ViewHolder(iv: View?) : RecyclerView.ViewHolder(iv) {}
+
+    inner class SessionListAdapter(list: List<ApiSession>) :
+            ListAdapter<ApiSession, ViewHolder>(list) {
+
+        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
+            val view = LayoutInflater.from(parent!!.context)
+                    .inflate(R.layout.remote_session_list_item, null)
+            return ViewHolder(view)
+        }
+
+        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
+            val sess = list[position]
+
+            getTextView(holder, R.id.tv_group).text =
+                    if(sess.group.isNotEmpty()) sess.group else "(????)"
+            getTextView(holder, R.id.tv_date).text =
+                    sessionDateString(this@SyncConfigActivity, sess.timestamp)
         }
     }
 

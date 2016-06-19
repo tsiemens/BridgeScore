@@ -221,7 +221,7 @@ class MainActivity : AppCompatActivity() {
                     else R.string.session_board_count_plural_fmt, count)
 
             getTextView(holder, R.id.tv_date).text =
-                    sessionDateString(ctx, session)
+                    sessionDateString(ctx, session.timestamp)
             getTextView(holder, R.id.tv_team).text = myBoardsBySessionId.get(session.id!!).teamName
             getTextView(holder, R.id.tv_group).text = session.groupName
 

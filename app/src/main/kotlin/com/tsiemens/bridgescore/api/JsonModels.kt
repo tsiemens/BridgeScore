@@ -30,7 +30,7 @@ enum class ApiDoubled {
     redoubled
 }
 
-class ApiSession(val id: Long, val group: String, val timestamp: Long)
+class ApiSession(var id: Long, val group: String, val timestamp: Long)
 
 fun <T> getFromJson(jsonStr: String, getter: (json: JSONObject) -> T ): T? {
     try {

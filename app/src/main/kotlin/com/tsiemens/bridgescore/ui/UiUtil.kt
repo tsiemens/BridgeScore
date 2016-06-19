@@ -58,9 +58,9 @@ fun format(context: Context, strResId: Int, vararg args: Any?): String {
     return context.getString(strResId).format(*args)
 }
 
-fun sessionDateString(ctx: Context, session: BridgeSession): String {
+fun sessionDateString(ctx: Context, timestamp: Long): String {
     val cal = Calendar.getInstance()
-    cal.timeInMillis = session.timestamp
+    cal.timeInMillis = timestamp
     val tz = cal.timeZone
 
     val dateFmt = SimpleDateFormat.getDateInstance()
