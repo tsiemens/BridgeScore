@@ -21,6 +21,10 @@ class BridgeBoard(var boardNumber: Int = 0,
         return tricks - (6 + level)
     }
 
+    fun playerIsNorthSouth(): Boolean {
+        return mySeat == Seat.north || mySeat == Seat.south
+    }
+
     override fun isValid(): Boolean {
         return boardNumber > 0 && suit != Suit.invalid &&
                 level > 0 && level <= 7 && doubled != Doubled.invalid &&

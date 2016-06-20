@@ -13,6 +13,7 @@ import android.util.Log
 import android.view.*
 import android.widget.Button
 import android.widget.EditText
+import android.widget.Switch
 import android.widget.Toast
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.api.ApiSession
@@ -22,6 +23,7 @@ import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.funcTag
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
+import com.tsiemens.bridgescore.orm.SessionSyncMode
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER_PASSWORD
 import java.util.*
@@ -107,6 +109,11 @@ class SyncConfigActivity : AppCompatActivity() {
         }
     }
 
+    fun notifyDoneConfig() {
+        Orm.save(session!!)
+        finish()
+    }
+
     class HostSelectionFragment() : SyncConfigFragment() {
         var hostText: EditText? = null
         var passwordText: EditText? = null
@@ -146,13 +153,21 @@ class SyncConfigActivity : AppCompatActivity() {
 
 
     class SyncModeSelectionFragment() : SyncConfigFragment() {
+        var modeSwitch: Switch? = null
+
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_mode, container, false)
+            modeSwitch = v.findViewById(R.id.switch_view_only) as Switch
+            modeSwitch!!.isChecked = activity!!.session!!.syncMode == SessionSyncMode.pullOnly
             return v
         }
 
         override fun onNextPressed(): Class<out SyncConfigFragment>? {
+            activity!!.session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pullOnly
+                else SessionSyncMode.pushPull
+
+            activity!!.notifyDoneConfig()
             return null
         }
 

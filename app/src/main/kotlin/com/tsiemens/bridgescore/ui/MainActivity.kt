@@ -12,13 +12,15 @@ import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
+import android.util.Log
 import android.util.LongSparseArray
 import android.view.*
 import com.orm.SugarContext
-import com.orm.SugarRecord
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.funcTag
+import com.tsiemens.bridgescore.getDeviceId
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
@@ -71,6 +73,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         recycler.adapter = adapter
+
+        Log.d(funcTag(), "Starting with device Id: " + getDeviceId(this))
     }
 
     inner class SessionsActionModeCb(val activity: MainActivity) : ActionMode.Callback {

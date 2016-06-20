@@ -1,8 +1,10 @@
 package com.tsiemens.bridgescore.ui
 
+import android.app.ProgressDialog
 import android.os.AsyncTask
 import android.os.Bundle
 import android.support.design.widget.FloatingActionButton
+import android.support.v7.app.AlertDialog
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.view.LayoutInflater
@@ -11,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.api.ApiSession
+import com.tsiemens.bridgescore.api.delSession
 import com.tsiemens.bridgescore.api.getSessions
 import com.tsiemens.bridgescore.api.newSession
 import com.tsiemens.bridgescore.compareLong
@@ -46,7 +49,15 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
 
         sessListAdapter.onItemLongClick = { v, p ->
-            DelSessionTask().execute(sessionList[p].id)
+            AlertDialog.Builder(activity).setTitle("Delete Session")
+                    .setMessage(
+                    String.format("Delete configuration for the %s %s duplicate session?",
+                            sessionDateString(activity!!, sessionList[p].timestamp),
+                            sessionList[p].group))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, { dialog, which ->
+                    DelSessionTask().execute(sessionList[p].id)
+                }).show()
         }
         recycler.adapter = sessListAdapter
         return v
@@ -58,7 +69,14 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     }
 
     override fun onNextPressed(): Class<out SyncConfigFragment>? {
-        return SyncConfigActivity.SyncModeSelectionFragment::class.java
+        if(session.syncGuid != null) {
+            return SyncConfigActivity.SyncModeSelectionFragment::class.java
+        } else {
+            // TODO string resource
+            Toast.makeText(activity,
+                    "Select a session", Toast.LENGTH_SHORT).show()
+            return null
+        }
     }
 
     override fun getTitle() = R.string.sync_frag_title_session
@@ -106,7 +124,6 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         override fun onClick(v: View?) {
             adapter.onItemClick!!(v, adapterPosition)
         }
-
     }
 
     inner class SessionListAdapter(list: List<ApiSession>) :
@@ -137,21 +154,38 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
     }
 
-    inner class RequestSessionsTask : AsyncTask<Void, Void, Unit>() {
-        override fun doInBackground(vararg params: Void?) {
-            val sessions = getSessions(session.syncServer!!)
-            sessionList.clear()
-            sessionList.addAll(sessions!!)
-            sortSessionList()
+    inner class RequestSessionsTask : AsyncTask<Void, Void, List<ApiSession>?>() {
+        var progress: ProgressDialog? = null
+        override fun onPreExecute() {
+            progress = ProgressDialog.show(activity, null,
+                    "Loading sessions from ${session.syncServer} ...", true)
         }
 
-        override fun onPostExecute(result: Unit?) {
-            sessListAdapter.notifyDataSetChanged()
+        override fun doInBackground(vararg params: Void?): List<ApiSession>? {
+            return getSessions(session.syncServer!!)
+        }
+
+        override fun onPostExecute(result: List<ApiSession>?) {
+            progress!!.dismiss()
+            progress = null
+
+            if(result != null) {
+                sessionList.clear()
+                sessionList.addAll(result)
+                sortSessionList()
+                sessListAdapter.notifyDataSetChanged()
+            }
         }
     }
 
     inner class NewSessionTask : AsyncTask<ApiSession, Void, Long?>() {
         var apiSess: ApiSession? = null
+        var progress: ProgressDialog? = null
+
+        override fun onPreExecute() {
+            progress = ProgressDialog.show(activity, null,
+                    "Creating session...", true)
+        }
 
         override fun doInBackground(vararg params: ApiSession): Long? {
             apiSess = params[0]
@@ -159,6 +193,8 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
 
         override fun onPostExecute(newSessId: Long?) {
+            progress!!.dismiss()
+            progress = null
             if(newSessId != null) {
                 apiSess!!.id = newSessId
                 session.syncGuid = newSessId
@@ -173,14 +209,32 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     }
 
     inner class DelSessionTask : AsyncTask<Long, Void, Boolean>() {
+        var sessId: Long? = null
+        var progress: ProgressDialog? = null
+
+
+        override fun onPreExecute() {
+            progress = ProgressDialog.show(activity, null,
+                    "Deleting session...", true)
+        }
+
         override fun doInBackground(vararg params: Long?): Boolean? {
-            // TODO
-            return false
+            sessId = params[0]!!
+            return delSession(session.syncServer!!, session.syncServerPassword, sessId!!)
         }
 
         override fun onPostExecute(result: Boolean?) {
-            if(result != null && result) {
-
+            progress!!.dismiss()
+            progress = null
+            if(result!!) {
+                for(i in 0 .. sessionList.size - 1) {
+                    if(sessionList[i].id == sessId!!) {
+                        sessionList.removeAt(i)
+                        sortSessionList()
+                        sessListAdapter.notifyItemRemoved(i)
+                        break
+                    }
+                }
             } else {
                 Toast.makeText(activity, "Failed to delete session", Toast.LENGTH_SHORT).show()
             }

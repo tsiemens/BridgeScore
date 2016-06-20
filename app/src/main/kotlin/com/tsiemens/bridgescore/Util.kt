@@ -35,11 +35,17 @@ fun getDeviceId(ctx: Context): String {
     }
 
     val androidId = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)
-    Log.d(funcTag(), androidId)
-    Log.d(funcTag(), serialNo)
+    Log.d(funcTag(), "Android ID: " + androidId)
+    Log.d(funcTag(), "Serial No.: " + serialNo)
     val md = MessageDigest.getInstance("SHA-256")
     md.update(serialNo.toByteArray())
     md.update(androidId.toByteArray())
+    return BigInteger(1, md.digest()).toString(16)
+}
+
+fun sha1HashHex(str: String): String {
+    val md = MessageDigest.getInstance("SHA-1")
+    md.update(str.toByteArray())
     return BigInteger(1, md.digest()).toString(16)
 }
 

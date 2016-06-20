@@ -1,6 +1,8 @@
 package com.tsiemens.bridgescore.ui
 
+import android.app.ProgressDialog
 import android.content.Intent
+import android.os.AsyncTask
 import android.os.Bundle
 import android.support.v7.app.AppCompatActivity
 import android.support.v7.widget.LinearLayoutManager
@@ -12,7 +14,11 @@ import android.view.*
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
+import android.widget.Toast
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.api.ApiBoardSet
+import com.tsiemens.bridgescore.api.getBoardsSets
+import com.tsiemens.bridgescore.api.updateBoardSet
 import com.tsiemens.bridgescore.orm.*
 
 import java.util.*
@@ -31,6 +37,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     var session: BridgeSession? = null
     val boardSets = ArrayList<BridgeBoardSet>()
     val boardSetsById = LongSparseArray<BridgeBoardSet>()
+    var myBoardSetId: Long? = null
     val boardNumbers = ArrayList<Int>()
 
     // Used just for recycler data
@@ -41,7 +48,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
     val teamMatchpoints = LongSparseArray<Float>() // Indexed by boardSetId
     val boardMatchpoints = LongSparseArray<Float>() // Indexed by boardId
-    val maxMatchpointsForBoardNo = SparseIntArray()
+    val maxMatchpointsForBoardNoNS = SparseIntArray()
+    val maxMatchpointsForBoardNoEW = SparseIntArray()
     val maxMatchpointsForTeam = LongSparseArray<Int>() // Indexed by boardSetId
 
     val boardSetAdapter = TeamListAdapter(boardSets)
@@ -53,6 +61,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     var recycler: RecyclerView? = null
 
     var updatingSpinner = false
+
+    var hasDoneInitialPush = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,114 +96,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         recycler!!.adapter = boardSetAdapter
     }
 
-    // TODO delete all this, or re-use it with the sync server
-    /*
-    class BoardsNdefPayload(val set: BridgeBoardSet, val boards: List<BridgeBoard>) {}
-
-    class NdefParseException(msg: String) : Exception(msg) {}
-
-    fun getNdefBoardSet(): BoardsNdefPayload? {
-        if (NfcAdapter.ACTION_NDEF_DISCOVERED.equals(intent.action)) {
-            val msgs = intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES);
-            if(msgs.size == 0) {
-                throw NdefParseException("NdefMessage Array was length 0")
-            }
-            try {
-                val msg = msgs[0] as NdefMessage
-                if (msg.records.size < 2) {
-                    throw NdefParseException("NdefMessage has only " + msg.records.size + " records")
-                }
-
-                val payload = String(msg.records[0]!!.payload)
-                val payloadObj = Gson().fromJson<BoardsNdefPayload>(payload, BoardsNdefPayload::class.java)
-                if(payloadObj.set.publisherId == null) {
-                    throw NdefParseException("Publisher Id is null")
-                }
-            } catch(e: ClassCastException) {
-                Log.e(funcTag(), e.toString())
-            } catch(e: JsonSyntaxException) {
-                Log.e(funcTag(), e.toString())
-            } catch(e: NdefParseException) {
-                Log.e(funcTag(), e.toString())
-            }
-
-            Toast.makeText(this, "Error: Malformed NDEF message", Toast.LENGTH_LONG)
-        }
-        return null
-    }
-
-
-    fun updateNdefMessage() {
-        val mimeType = "application/com.tsiemens.bridgecore.boardset"
-        if(nfcAdapter != null) {
-            val myBoardSet = session!!.myBoardSet()
-            myBoardSet.publisherId = getDeviceId(this)
-            val payload = BoardsNdefPayload(myBoardSet, myBoardSet.boards())
-            val json = Gson().toJson(payload)
-            val boardSetMimeRecord = NdefRecord.createMime(mimeType,
-                    json.toByteArray(Charset.forName("US-ASCII")))
-            val msg = NdefMessage(arrayOf(boardSetMimeRecord))
-            nfcAdapter!!.setNdefPushMessage(msg, this)
-        }
-    }
-*/
-
     override fun onResume() {
         super.onResume()
-        // TODO delete all this, or re-use it with the sync server
-/*        if(session == null) {
-            // First resume. Get session from intent
-            val sessionId = intent.getLongExtra("session_id", -1)
-
-            if(sessionId == -1L) {
-                var recentSession: BridgeSession? = null
-                for(sess in Orm.findAll(BridgeSession::class.java)) {
-                    if(recentSession == null) {
-                        recentSession = sess
-                    } else if(sess.id!! > recentSession.id!!) {
-                        recentSession = sess
-                    }
-                }
-                session = recentSession
-                if(session == null) {
-                    // At least one session should exist.
-                    finish()
-                }
-
-                val ndefPayload = getNdefBoardSet()
-                if(ndefPayload != null) {
-                    var boardSetToReplace: BridgeBoardSet? = null
-                    for(bs in session!!.boardSets()) {
-                        if(bs.publisherId.equals(ndefPayload.set.publisherId)) {
-                            boardSetToReplace = bs
-                            break
-                        }
-                    }
-
-                    ndefPayload.set.id = null
-                    ndefPayload.set.sessionId = session!!.id
-                    Orm.doInTransaction {
-                        if(boardSetToReplace != null) {
-                            Orm.deleteBoardSetAndBoards(boardSetToReplace!!)
-                        }
-
-                        Orm.save(ndefPayload.set)
-
-                        for(b in ndefPayload.boards) {
-                            b.boardSetId = ndefPayload.set.id
-                            Orm.save(b)
-                        }
-                    }
-                }
-                // Else the toast is left to be shown.
-
-            } else {
-                session = Orm.findById(BridgeSession::class.java, sessionId)
-                doAssert(session != null)
-            }
-        }*/
-        // updateNdefMessage()
-
         val isfirstResume = session == null
         session = Orm.findById(BridgeSession::class.java, sessionId)
         if(session!!.syncMode == SessionSyncMode.noSync) {
@@ -204,7 +108,14 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             }
             return
         }
+        doAssert(session!!.syncGuid != null)
+        doAssert(session!!.syncServer != null)
         updateBoardSets()
+        if(!hasDoneInitialPush && session!!.syncMode == SessionSyncMode.pushPull) {
+            PushBoardsTask().execute()
+        } else {
+            PullBoardsTask().execute()
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -218,7 +129,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
-            R.id.clear -> clearRemoteBoards()
+            R.id.sync -> PullBoardsTask().execute()
             R.id.sync_settings -> startSyncSettings()
             R.id.generate -> testGenerateOpponents()
             else -> return super.onOptionsItemSelected(item)
@@ -261,15 +172,37 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         boardSets.clear()
         boardSets.addAll(session!!.boardSets())
         boardSetsById.clear()
+        var mySetIdx: Int? = null
+        var idx = 0
         for(set in boardSets) {
             boardSetsById.put(set.id!!, set)
+            if(set.isMine()) {
+                myBoardSetId = set.id!!
+                if(session!!.syncMode == SessionSyncMode.pullOnly) {
+                    mySetIdx = idx
+                }
+            }
+            idx++
+        }
+        // In pull only mode, we don't try to compare our local copy
+        if(mySetIdx != null) {
+            boardSets.removeAt(mySetIdx)
         }
 
         val boardNumberSet = HashSet<Int>()
         for(set in boardSets) {
+            var nsCnt = 0
+            var ewCnt = 0
             for(board in set.boards()) {
                 boardNumberSet.add(board.boardNumber)
+                if(board.playerIsNorthSouth()) {
+                    nsCnt++
+                } else {
+                    ewCnt++
+                }
             }
+            // Take the average to get the team's orientation
+            teamPositions.put(set.id!!, if(nsCnt >= ewCnt) Direction.ns else Direction.ew)
         }
         boardNumbers.clear()
         boardNumbers.addAll(boardNumberSet)
@@ -279,13 +212,81 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         updateRecyclerContents()
     }
 
-    fun clearRemoteBoards() {
-        for(set in boardSets) {
-            if(!set.isMine()) {
-                Orm.deleteBoardSetAndBoards(set)
+    inner class PushBoardsTask : AsyncTask<Void, Void, Boolean>() {
+        var progress: ProgressDialog? = null
+
+        override fun onPreExecute() {
+            progress = ProgressDialog.show(this@DuplicateComparisonActivity, null,
+                    "Pushing boards to ${session!!.syncServer} ...", true)
+        }
+
+        override fun doInBackground(vararg params: Void?): Boolean {
+            val myBoardSet = boardSetsById[myBoardSetId!!]
+            val apiBoardSet = ApiBoardSet(myBoardSet, myBoardSet.boards())
+            return updateBoardSet(session!!.syncServer!!, session!!.syncServerPassword,
+                    session!!.syncGuid!!, apiBoardSet, getDeviceId(this@DuplicateComparisonActivity))
+        }
+
+        override fun onPostExecute(result: Boolean) {
+            progress!!.dismiss()
+            progress = null
+
+            if(result) {
+                hasDoneInitialPush = true
+                PullBoardsTask().execute()
+            } else {
+                Toast.makeText(this@DuplicateComparisonActivity, "Failed to push scores to server",
+                        Toast.LENGTH_SHORT).show()
             }
         }
-        updateBoardSets()
+    }
+
+    inner class PullBoardsTask : AsyncTask<Void, Void, List<ApiBoardSet>?>() {
+        var progress: ProgressDialog? = null
+
+        override fun onPreExecute() {
+            progress = ProgressDialog.show(this@DuplicateComparisonActivity, null,
+                    "Getting boards from ${session!!.syncServer} ...", true)
+        }
+
+        override fun doInBackground(vararg params: Void?): List<ApiBoardSet>? {
+            return getBoardsSets(session!!.syncServer!!, session!!.syncGuid!!)
+        }
+
+        override fun onPostExecute(result: List<ApiBoardSet>?) {
+            progress!!.dismiss()
+            progress = null
+
+            if(result != null) {
+                val myDevIdHash = sha1HashHex(getDeviceId(this@DuplicateComparisonActivity))
+                        .toLowerCase()
+
+                Orm.doInTransaction {
+                    for(set in boardSets) {
+                        if(!set.isMine()) {
+                            Orm.deleteBoardSetAndBoards(set)
+                        }
+                    }
+                    for(set in result) {
+                        if(set.boardSet.publisherId!!.toLowerCase() == myDevIdHash &&
+                                session!!.syncMode == SessionSyncMode.pushPull) {
+                            // Ignore our board if we are pushing
+                            continue
+                        }
+                        set.boardSet.sessionId = sessionId
+                        Orm.save(set.boardSet)
+                        for(board in set.boards) {
+                            board.boardSetId = set.boardSet.id
+                            Orm.save(board)
+                        }
+                    }
+                }
+                updateBoardSets()
+            } else {
+                Toast.makeText(this@DuplicateComparisonActivity, "Failed to push scores to server",
+                        Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     fun testGenerateOpponents() {
@@ -301,28 +302,40 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             Orm.save(newBoard)
         }
         updateBoardSets()
-        repopulateTeamMatchscores()
         boardSetAdapter.notifyDataSetChanged()
     }
 
     fun repopulateTeamMatchscores() {
-        maxMatchpointsForBoardNo.clear()
+        maxMatchpointsForBoardNoNS.clear()
+        maxMatchpointsForBoardNoEW.clear()
         boardMatchpoints.clear()
-        val boardsOfNumber = ArrayList<BridgeBoard>(boardNumbers.size)
+        val boardsOfNumberNS = ArrayList<BridgeBoard>(boardNumbers.size)
+        val boardsOfNumberEW = ArrayList<BridgeBoard>(boardNumbers.size)
         for(boardNo in boardNumbers) {
             for(set in boardSets) {
                 val board = set.boardWithNumber(boardNo)
                 if(board != null) {
-                    boardsOfNumber.add(board)
+                    if(board.playerIsNorthSouth()) {
+                        boardsOfNumberNS.add(board)
+                    } else {
+                        boardsOfNumberEW.add(board)
+                    }
                 }
             }
-            maxMatchpointsForBoardNo.put(boardNo, boardsOfNumber.size - 1)
-            val mpts = boardMatchpoints(boardsOfNumber)
-            doAssert(mpts.size == boardsOfNumber.size)
-            for((bId, mp) in mpts) {
+            maxMatchpointsForBoardNoNS.put(boardNo, boardsOfNumberNS.size - 1)
+            maxMatchpointsForBoardNoEW.put(boardNo, boardsOfNumberEW.size - 1)
+            val mptsNS = boardMatchpoints(boardsOfNumberNS)
+            val mptsEW = boardMatchpoints(boardsOfNumberEW)
+            doAssert(mptsNS.size == boardsOfNumberNS.size)
+            doAssert(mptsEW.size == boardsOfNumberEW.size)
+            for((bId, mp) in mptsNS) {
                 boardMatchpoints.put(bId, mp)
             }
-            boardsOfNumber.clear()
+            for((bId, mp) in mptsEW) {
+                boardMatchpoints.put(bId, mp)
+            }
+            boardsOfNumberNS.clear()
+            boardsOfNumberEW.clear()
         }
 
         teamMatchpoints.clear()
@@ -332,7 +345,11 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             var maxTeamMpts = 0
             for(board in set.boards()) {
                 teamMpts += boardMatchpoints[board.id!!]
-                maxTeamMpts += maxMatchpointsForBoardNo[board.boardNumber]
+                if(board.playerIsNorthSouth()) {
+                    maxTeamMpts += maxMatchpointsForBoardNoNS[board.boardNumber]
+                } else {
+                    maxTeamMpts += maxMatchpointsForBoardNoEW[board.boardNumber]
+                }
             }
             teamMatchpoints.put(set.id!!, teamMpts)
             maxMatchpointsForTeam.put(set.id!!, maxTeamMpts)
@@ -392,12 +409,12 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             val board = list[position]
             val boardSet = boardSetsById[board.boardSetId!!]
 
-            bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!],
-                    maxMatchpointsForBoardNo[board.boardNumber])
+            val maxMpts = if(board.playerIsNorthSouth()) maxMatchpointsForBoardNoNS[board.boardNumber]
+                else maxMatchpointsForBoardNoEW[board.boardNumber]
+            bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!], maxMpts)
 
             getTextView(holder, R.id.tv_direction).text = getString(
-                    if(board.mySeat == Seat.north || board.mySeat == Seat.south)
-                        R.string.north_south else R.string.east_west)
+                    if(board.playerIsNorthSouth()) R.string.north_south else R.string.east_west)
 
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
             bindBoardContractViewHolder(holder, board, "-", pointsFmt = "(%s)")

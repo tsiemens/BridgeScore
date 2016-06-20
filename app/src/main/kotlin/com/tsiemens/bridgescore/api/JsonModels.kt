@@ -1,13 +1,13 @@
 package com.tsiemens.bridgescore.api
 
 import android.util.Log
-import com.tsiemens.bridgescore.Doubled
-import com.tsiemens.bridgescore.Seat
-import com.tsiemens.bridgescore.Suit
-import com.tsiemens.bridgescore.funcTag
+import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.util.*
 
 enum class ApiSuit {
     noTrumps,
@@ -31,6 +31,8 @@ enum class ApiDoubled {
 }
 
 class ApiSession(var id: Long, val group: String, val timestamp: Long)
+
+class ApiBoardSet(val boardSet: BridgeBoardSet, val boards: List<BridgeBoard>)
 
 fun <T> getFromJson(jsonStr: String, getter: (json: JSONObject) -> T ): T? {
     try {
@@ -75,4 +77,49 @@ fun boardFromJson(json: JSONObject): BridgeBoard {
     } catch(e: IllegalArgumentException) {
       throw JSONException(e.toString())
     }
+}
+
+fun boardToJson(board: BridgeBoard): JSONObject {
+    val json = JSONObject()
+    json.put("BoardNumber", board.boardNumber)
+    json.put("Suit", ApiSuit.valueOf(board.suit.name).name)
+    json.put("Level", board.level)
+    json.put("Doubled", ApiDoubled.valueOf(board.doubled.name).name)
+    json.put("Tricks", board.tricks)
+    json.put("Declarer", ApiDirection.valueOf(board.declarer.name).name)
+    json.put("PublisherSeat", ApiDirection.valueOf(board.mySeat.name).name)
+    return json
+}
+
+/** Throws JSONException
+ * */
+fun boardSetFromJson(json: JSONObject): ApiBoardSet {
+    val set = BridgeBoardSet(
+            teamName = json.getString("Team"),
+            publisherId = json.getString("PublisherId")
+    )
+    set.sessionId = 0 // Just to pass isValid
+    if(!set.isValid()) {
+        throw JSONException("Invalid board set values")
+    }
+    set.sessionId = null
+    val boards = ArrayList<BridgeBoard>()
+    val boardsJson = json.getJSONArray("Boards")
+    for(i in  0 .. boardsJson.length() - 1) {
+        boards.add(boardFromJson(boardsJson.getJSONObject(i)))
+    }
+    return ApiBoardSet(set, boards)
+}
+
+fun boardSetToJson(set: BridgeBoardSet, pubId: String, boards: List<BridgeBoard>): JSONObject {
+    val json = JSONObject()
+    json.put("Team", set.teamName)
+    json.put("PublisherId", pubId)
+    val boardJsonObjs = ArrayList<JSONObject>()
+    for(board in boards) {
+        boardJsonObjs.add(boardToJson(board))
+    }
+    val boardsJsonArray = JSONArray(boardJsonObjs)
+    json.put("Boards", boardsJsonArray)
+    return json
 }

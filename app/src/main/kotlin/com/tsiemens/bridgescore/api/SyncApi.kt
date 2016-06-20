@@ -2,7 +2,6 @@ package com.tsiemens.bridgescore.api
 
 import android.util.Log
 import com.tsiemens.bridgescore.funcTag
-import org.json.JSONException
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -37,10 +36,11 @@ fun requestData(host: String, path: String, data: String?=null): Response? {
             conn.doOutput = false
         }
 
+        Log.v(funcTag(), "Received ${conn.responseCode}")
         val reader = BufferedReader(InputStreamReader(conn.inputStream))
         val response = reader.readText()
         reader.close()
-        Log.v(funcTag(), "Received ${conn.responseCode} \"$response\"")
+        Log.v(funcTag(), "Data received: \"$response\"")
         return Response(conn.responseCode, response)
     } catch (e: Exception) {
         Log.e(funcTag(), "Request failed", e)
@@ -86,4 +86,44 @@ fun newSession(host: String, serverPassword: String?, session: ApiSession): Long
     return getFromJson(resp.data, { json ->
         json.getLong("SessionId")
     })
+}
+
+fun delSession(host: String, serverPassword: String?, sessionId: Long): Boolean {
+    val json = JSONObject()
+    if(serverPassword != null) {
+        json.put("Password", serverPassword)
+    }
+    json.put("SessionId", sessionId)
+
+    val resp = requestData(host, "/delsession", data = json.toString())
+    return resp != null && resp.isOk()
+}
+
+fun getBoardsSets(host: String, sessionId: Long): List<ApiBoardSet>? {
+    val resp = requestData(host, "/boards?sessionId=" + sessionId.toString())
+    if(resp == null || !resp.isOk() || resp.data == null) {
+        return null
+    }
+
+    return getFromJson(resp.data, { json ->
+        val boardSetsJson = json.getJSONArray("BoardSets")
+        val boardSets = ArrayList<ApiBoardSet>()
+        for(i in  0 .. boardSetsJson.length() - 1) {
+            boardSets.add(boardSetFromJson(boardSetsJson.getJSONObject(i)))
+        }
+        boardSets
+    })
+}
+
+fun updateBoardSet(host: String, serverPassword: String?, sessionId: Long,
+                   boardSet: ApiBoardSet, pubId: String): Boolean {
+    val json = JSONObject()
+    if(serverPassword != null) {
+        json.put("Password", serverPassword)
+    }
+    json.put("SessionId", sessionId)
+    json.put("BoardSet", boardSetToJson(boardSet.boardSet, pubId, boardSet.boards))
+
+    val resp = requestData(host, "/boards", data = json.toString())
+    return resp != null && resp.isOk()
 }
