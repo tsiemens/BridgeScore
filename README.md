@@ -1,14 +1,22 @@
 # BridgeScore
 
-### Goal
+### Description
 BridgeScore is an Android app which hopes to track scores for Duplicate Bridge and Rubber Bridge.
 
-In the future I would also like to implement syncing between the devices of different duplicate teams to create end-of-session tallies.
+It is also compatible with [bridgescoreserver](https://bitbucket.org/tsiemens/bridgescoreserver),
+which is used to sync scores between players to calculate Duplicate matchpoints.
+Though it is not specified, for security reasons, the server must be hosted using HTTPS.
+
+### TODO
+* Rubber Bridge scoring
 
 ### Technical Details
-This app is partly a personal experiment in using the new [Kotlin](https://kotlinlang.org/) language, which is meant to interop easily with Java, and offers features like a nicer syntax, built in null safety, lambdas, etc. As such, the Kotlin plugin for IntelliJ is required.
+This app is partly a personal experiment in using the new [Kotlin](https://kotlinlang.org/)
+ language, which is meant to interop easily with Java, and offers features like a nicer
+ syntax, built in null safety, lambdas, etc. As such, the Kotlin plugin for IntelliJ is required.
 
-Database mapping is currently provided by [SugarORM](https://satyan.github.io/sugar/), which automatically handles database schema creation and query construction.
+Database mapping is currently provided by [SugarORM](https://satyan.github.io/sugar/),
+ which automatically handles database schema creation and query construction.
 
 ### Set Up
 * Install Android Studio
