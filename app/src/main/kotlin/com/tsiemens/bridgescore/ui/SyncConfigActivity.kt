@@ -1,32 +1,21 @@
 package com.tsiemens.bridgescore.ui
 
-import android.os.AsyncTask
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.support.design.widget.FloatingActionButton
-import android.support.v4.app.Fragment
 import android.support.v4.app.FragmentTransaction
-import android.support.v7.widget.LinearLayoutManager
-import android.support.v7.widget.RecyclerView
-import android.util.Log
 import android.view.*
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Switch
 import android.widget.Toast
 import com.tsiemens.bridgescore.R
-import com.tsiemens.bridgescore.api.ApiSession
-import com.tsiemens.bridgescore.api.getSessions
-import com.tsiemens.bridgescore.api.newSession
 import com.tsiemens.bridgescore.doAssert
-import com.tsiemens.bridgescore.funcTag
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.orm.SessionSyncMode
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER_PASSWORD
-import java.util.*
 
 class SyncConfigActivity : AppCompatActivity() {
 

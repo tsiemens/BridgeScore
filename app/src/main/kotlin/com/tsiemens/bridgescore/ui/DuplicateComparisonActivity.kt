@@ -162,6 +162,9 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     roundBoards.add(board)
                 }
             }
+            roundBoards.sortByDescending { b ->
+                matchpointPct(boardMatchpoints[b.id!!], maxBoardMatchpoints(b))
+            }
             recycler!!.adapter = roundBoardsAdapter
             roundBoardsAdapter.notifyDataSetChanged()
         }
@@ -206,8 +209,13 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         }
         boardNumbers.clear()
         boardNumbers.addAll(boardNumberSet)
+        Collections.sort(boardNumbers)
 
         repopulateTeamMatchscores()
+        boardSets.sortByDescending { bs ->
+            matchpointPct(teamMatchpoints[bs.id!!], maxMatchpointsForTeam[bs.id!!])
+        }
+
         updateBoardsSpinner()
         updateRecyclerContents()
     }
@@ -356,6 +364,15 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         }
     }
 
+    fun matchpointPct(mpts: Float, max: Int): Float {
+        return if(max == 0) 50f else mpts / max * 100f
+    }
+
+    fun maxBoardMatchpoints(board: BridgeBoard): Int {
+        return if(board.playerIsNorthSouth()) maxMatchpointsForBoardNoNS[board.boardNumber]
+            else maxMatchpointsForBoardNoEW[board.boardNumber]
+    }
+
     fun bindViewHolderCommon(holder: ViewHolder?, boardSet: BridgeBoardSet,
                              mpts: Float, maxMpts: Int) {
 
@@ -367,9 +384,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         getTextView(holder, R.id.tv_matchpoints).text = String.format("(%s/%d)",
                 prettyRoundedFloat(mpts), maxMpts)
 
-        val pct = if(maxMpts == 0) 50f else mpts / maxMpts * 100
         getTextView(holder, R.id.tv_matchpoint_pct).text = String.format("%s%%",
-                prettyRoundedFloat(pct))
+                prettyRoundedFloat(matchpointPct(mpts, maxMpts)))
     }
 
     class ViewHolder(iv: View?) : RecyclerView.ViewHolder(iv) {}
@@ -409,9 +425,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             val board = list[position]
             val boardSet = boardSetsById[board.boardSetId!!]
 
-            val maxMpts = if(board.playerIsNorthSouth()) maxMatchpointsForBoardNoNS[board.boardNumber]
-                else maxMatchpointsForBoardNoEW[board.boardNumber]
-            bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!], maxMpts)
+            bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!],
+                    maxBoardMatchpoints(board))
 
             getTextView(holder, R.id.tv_direction).text = getString(
                     if(board.playerIsNorthSouth()) R.string.north_south else R.string.east_west)
