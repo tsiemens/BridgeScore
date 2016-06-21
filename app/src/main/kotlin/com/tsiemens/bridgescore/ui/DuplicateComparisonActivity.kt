@@ -52,6 +52,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     val maxMatchpointsForBoardNoEW = SparseIntArray()
     val maxMatchpointsForTeam = LongSparseArray<Int>() // Indexed by boardSetId
 
+    val teamDuplicatePoints = LongSparseArray<Int>() // Indexed by boardSetId
+
     val boardSetAdapter = TeamListAdapter(boardSets)
 
     var boardSpinner: Spinner? = null
@@ -348,9 +350,11 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
         teamMatchpoints.clear()
         maxMatchpointsForTeam.clear()
+        teamDuplicatePoints.clear()
         for(set in boardSets) {
             var teamMpts = 0f
             var maxTeamMpts = 0
+            var teamDupPoints = 0
             for(board in set.boards()) {
                 teamMpts += boardMatchpoints[board.id!!]
                 if(board.playerIsNorthSouth()) {
@@ -358,9 +362,12 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 } else {
                     maxTeamMpts += maxMatchpointsForBoardNoEW[board.boardNumber]
                 }
+
+                teamDupPoints += duplicateBoardScore(board)
             }
             teamMatchpoints.put(set.id!!, teamMpts)
             maxMatchpointsForTeam.put(set.id!!, maxTeamMpts)
+            teamDuplicatePoints.put(set.id!!, teamDupPoints)
         }
     }
 
@@ -404,10 +411,10 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
             bindViewHolderCommon(holder, boardSet, teamMatchpoints[boardSet.id!!],
                     maxMatchpointsForTeam[boardSet.id!!])
-            getTextView(holder, R.id.tv_direction).text = getString(
-                    if(teamPositions[boardSet.id!!] == Direction.ns) R.string.north_south
-                    else R.string.east_west)
-
+            setDirectionText(getTextView(holder, R.id.tv_direction),
+                    teamPositions[boardSet.id!!] == Direction.ns)
+            setBoardPointsText(getTextView(holder, R.id.tv_score),
+                    teamDuplicatePoints[boardSet.id!!], fmt = "(%s)")
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.GONE
         }
     }
@@ -428,8 +435,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!],
                     maxBoardMatchpoints(board))
 
-            getTextView(holder, R.id.tv_direction).text = getString(
-                    if(board.playerIsNorthSouth()) R.string.north_south else R.string.east_west)
+            setDirectionText(getTextView(holder, R.id.tv_direction), board.playerIsNorthSouth())
 
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
             bindBoardContractViewHolder(holder, board, "-", pointsFmt = "(%s)")

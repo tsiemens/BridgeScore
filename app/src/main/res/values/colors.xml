@@ -12,4 +12,7 @@
     <color name="negRed">#ff5959</color>
 
     <color name="secondaryAccent">#ffe74e</color>
+
+    <color name="colorNS">#9dbeff</color>
+    <color name="colorEW">#ffa29d</color>
 </resources>

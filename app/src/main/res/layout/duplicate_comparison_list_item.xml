@@ -51,55 +51,63 @@
                 android:text="Myname a Partner"/>
 
             <LinearLayout
-                android:id="@+id/ll_contract"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:layout_marginTop="5dp"
                 android:gravity="center_vertical|start">
 
-                <TextView
-                    android:id="@+id/tv_level"
+                <LinearLayout
+                    android:id="@+id/ll_contract"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="2"
-                    android:textColor="@android:color/white"
-                    android:layout_marginEnd="1dp"/>
+                    android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/iv_suit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="16dp"
-                    android:src="@drawable/ic_spades_white"
-                    android:scaleType="fitCenter"/>
 
-                <TextView
-                    android:id="@+id/tv_vul"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="@android:color/white"
-                    android:text="@string/vuln_flag"/>
+                    <TextView
+                        android:id="@+id/tv_level"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:text="2"
+                        android:textColor="@android:color/white"
+                        android:layout_marginEnd="1dp"/>
 
-                <TextView
-                    android:id="@+id/tv_doubled"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:layout_marginEnd="5dp"
-                    android:text="XX"
-                    android:textColor="@android:color/white"
-                    />
+                    <ImageView
+                        android:id="@+id/iv_suit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="16dp"
+                        android:src="@drawable/ic_spades_white"
+                        android:scaleType="fitCenter"/>
 
-                <TextView
-                    android:id="@+id/tv_tricks"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:text="-"
-                    android:textColor="@android:color/white"/>
+                    <TextView
+                        android:id="@+id/tv_vul"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="5dp"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:textColor="@android:color/white"
+                        android:text="@string/vuln_flag"/>
+
+                    <TextView
+                        android:id="@+id/tv_doubled"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:layout_marginEnd="5dp"
+                        android:text="XX"
+                        android:textColor="@android:color/white"
+                        />
+
+                    <TextView
+                        android:id="@+id/tv_tricks"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:text="-"
+                        android:textColor="@android:color/white"/>
+
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tv_score"

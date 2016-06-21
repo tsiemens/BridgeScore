@@ -109,9 +109,5 @@ fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBo
 
     val score = duplicateBoardScore(board)
     val scoreTv = getTextView(holder, R.id.tv_score)
-    scoreTv.text = String.format(pointsFmt, String.format("%s%d", if(score >= 0) "+" else "", score))
-    // Ignore method deprecation. New version requires api 23
-    val color = holder.itemView.context.resources!!
-            .getColor(if(score >= 0) R.color.posGreen else R.color.negRed)
-    scoreTv.setTextColor(color)
+    setBoardPointsText(scoreTv, score, pointsFmt)
 }
