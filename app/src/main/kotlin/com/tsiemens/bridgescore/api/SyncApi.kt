@@ -1,7 +1,7 @@
 package com.tsiemens.bridgescore.api
 
-import android.util.Log
 import com.tsiemens.bridgescore.funcTag
+import com.tsiemens.bridgescore.traceV
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -15,7 +15,7 @@ class Response(val code: Int, val data: String?) {
 
 
 fun requestData(host: String, path: String, data: String?=null): Response? {
-    Log.v(funcTag(), "Requesting $host$path, $data")
+    traceV(funcTag(), "Requesting $host$path, $data")
     var conn: HttpsURLConnection? = null
     try {
         val method = if(data == null) "GET" else "POST"
@@ -36,14 +36,14 @@ fun requestData(host: String, path: String, data: String?=null): Response? {
             conn.doOutput = false
         }
 
-        Log.v(funcTag(), "Received ${conn.responseCode}")
+        traceV(funcTag(), "Received ${conn.responseCode}")
         val reader = BufferedReader(InputStreamReader(conn.inputStream))
         val response = reader.readText()
         reader.close()
-        Log.v(funcTag(), "Data received: \"$response\"")
+        traceV(funcTag(), "Data received: \"$response\"")
         return Response(conn.responseCode, response)
     } catch (e: Exception) {
-        Log.e(funcTag(), "Request failed", e)
+        traceV(funcTag(), "Request failed", e)
     } finally {
         if(conn != null) {
             conn.disconnect()

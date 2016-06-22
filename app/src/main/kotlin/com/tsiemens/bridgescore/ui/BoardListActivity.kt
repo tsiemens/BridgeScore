@@ -140,6 +140,7 @@ class BoardListActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_list_menu, menu);
+        menu!!.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
@@ -148,6 +149,7 @@ class BoardListActivity : AppCompatActivity() {
             android.R.id.home -> finish()
             R.id.edit -> showSessionEditor()
             R.id.compare -> startDuplicateComparisonActivity()
+            R.id.debug -> startActivity(Intent(this, DebugActivity::class.java))
             else -> return super.onOptionsItemSelected(item)
         }
         return true

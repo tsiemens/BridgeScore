@@ -113,4 +113,7 @@
     <string name="default_boards_value_warning">Default boards per session must be greater than 0</string>
     <string name="int_pref_value_warning">Value must be a number</string>
 
+    <string name="debug_screen">Debug Screen</string>
+    <string name="logcats">Logcats</string>
+
 </resources>

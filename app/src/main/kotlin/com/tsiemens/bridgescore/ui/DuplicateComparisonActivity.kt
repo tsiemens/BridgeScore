@@ -125,6 +125,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         inflater.inflate(R.menu.duplicate_comparison_menu, menu);
 
         menu!!.findItem(R.id.generate).isVisible = BuildConfig.DEBUG
+        menu.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
@@ -134,6 +135,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             R.id.sync -> PullBoardsTask().execute()
             R.id.sync_settings -> startSyncSettings()
             R.id.generate -> testGenerateOpponents()
+            R.id.debug -> startActivity(Intent(this, DebugActivity::class.java))
             else -> return super.onOptionsItemSelected(item)
         }
         return true

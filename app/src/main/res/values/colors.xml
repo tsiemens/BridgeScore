@@ -15,4 +15,10 @@
 
     <color name="colorNS">#9dbeff</color>
     <color name="colorEW">#ffa29d</color>
+
+    <color name="logBgError">#830700</color>
+    <color name="logBgWarning">#8b3e00</color>
+    <color name="logBgInfo">#006103</color>
+    <color name="logBgVerbose">#006874</color>
+    <color name="logBgDebug">#50007e</color>
 </resources>

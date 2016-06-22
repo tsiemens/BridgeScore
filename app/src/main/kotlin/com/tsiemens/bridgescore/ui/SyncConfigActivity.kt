@@ -1,5 +1,6 @@
 package com.tsiemens.bridgescore.ui
 
+import android.content.Intent
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.preference.PreferenceManager
@@ -10,6 +11,7 @@ import android.widget.EditText
 import android.widget.Switch
 import android.widget.Toast
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.TRACE_ENABLED
 import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
@@ -63,6 +65,7 @@ class SyncConfigActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.sync_config_menu, menu);
+        menu!!.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
@@ -81,6 +84,7 @@ class SyncConfigActivity : AppCompatActivity() {
                     frag.updateSessionList()
                 }
             }
+            R.id.debug -> startActivity(Intent(this, DebugActivity::class.java))
             else -> return super.onOptionsItemSelected(item)
         }
         return true

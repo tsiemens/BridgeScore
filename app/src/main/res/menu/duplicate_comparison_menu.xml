@@ -15,4 +15,8 @@
     <item android:id="@+id/generate"
           android:title="Generate Boards"
           app:showAsAction="never"/>
+
+    <item android:id="@+id/debug"
+          android:title="@string/debug_screen"
+          app:showAsAction="never"/>
 </menu>

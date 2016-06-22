@@ -10,4 +10,7 @@
           android:icon="@drawable/ic_compare_white_24dp"
           android:title="@string/compare"
           app:showAsAction="ifRoom"/>
+    <item android:id="@+id/debug"
+          android:title="@string/debug_screen"
+          app:showAsAction="never"/>
 </menu>

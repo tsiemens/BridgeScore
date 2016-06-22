@@ -16,11 +16,8 @@ import android.util.Log
 import android.util.LongSparseArray
 import android.view.*
 import com.orm.SugarContext
+import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeSession
-import com.tsiemens.bridgescore.ContractBridgeType
-import com.tsiemens.bridgescore.R
-import com.tsiemens.bridgescore.funcTag
-import com.tsiemens.bridgescore.getDeviceId
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
@@ -74,7 +71,7 @@ class MainActivity : AppCompatActivity() {
         }
         recycler.adapter = adapter
 
-        Log.d(funcTag(), "Starting with device Id: " + getDeviceId(this))
+        traceD(funcTag(), "Starting with device Id: " + getDeviceId(this))
     }
 
     inner class SessionsActionModeCb(val activity: MainActivity) : ActionMode.Callback {
@@ -153,6 +150,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.main_activity_menu, menu);
+        menu!!.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
@@ -160,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         when(item!!.itemId) {
             R.id.settings -> startSettingsActivity()
             R.id.about -> showAboutDialog()
+            R.id.debug -> startActivity(Intent(this, DebugActivity::class.java))
             else -> return super.onOptionsItemSelected(item)
         }
         return true

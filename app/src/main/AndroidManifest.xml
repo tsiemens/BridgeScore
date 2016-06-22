@@ -60,6 +60,9 @@
         </activity>
         <activity android:name=".ui.SyncConfigActivity">
         </activity>
+        <activity android:name=".ui.DebugActivity"
+                  android:label="@string/logcats">
+        </activity>
     </application>
 
 </manifest>

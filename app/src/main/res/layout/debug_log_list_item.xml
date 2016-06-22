@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/item_bg"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/logBgDebug"
+    android:padding="5dp"
+    >
+    <LinearLayout
+        android:id="@+id/ll_timestamp"
+        android:layout_width="70dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="5dp">
+
+        <TextView
+            android:id="@+id/tv_timestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="09182309812093810293"/>
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_log_msg"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_toEndOf="@id/ll_timestamp"
+        android:text="A bunch of log text lksjdflkj lsdlk jfsldk jflsk dflkjs flk sdflkjs"/>
+</RelativeLayout>

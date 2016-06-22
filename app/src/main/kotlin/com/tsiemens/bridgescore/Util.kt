@@ -2,7 +2,6 @@ package com.tsiemens.bridgescore
 
 import android.content.Context
 import android.provider.Settings
-import android.util.Log
 import java.math.BigInteger
 import java.security.MessageDigest
 
@@ -31,12 +30,12 @@ fun getDeviceId(ctx: Context): String {
         serialNo = c.getMethod("get", String::class.java, String::class.java)
                 .invoke(c, "ro.serialno", "unknown") as String
     } catch(e: Exception) {
-        Log.e(funcTag(), e.toString())
+        traceE(funcTag(), e.toString())
     }
 
     val androidId = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)
-    Log.d(funcTag(), "Android ID: " + androidId)
-    Log.d(funcTag(), "Serial No.: " + serialNo)
+    traceD(funcTag(), "Android ID: " + androidId)
+    traceD(funcTag(), "Serial No.: " + serialNo)
     val md = MessageDigest.getInstance("SHA-256")
     md.update(serialNo.toByteArray())
     md.update(androidId.toByteArray())
