@@ -49,9 +49,9 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
 
         sessListAdapter.onItemLongClick = { v, p ->
-            AlertDialog.Builder(activity).setTitle("Delete Session")
-                    .setMessage(
-                    String.format("Delete configuration for the %s %s duplicate session?",
+            AlertDialog.Builder(activity).setTitle(R.string.delete_confirm_remote_session_dialog_title)
+                    .setMessage(fmtString(activity!!,
+                            R.string.delete_confirm_remote_session_dialog_text_fmt,
                             sessionDateString(activity!!, sessionList[p].timestamp),
                             sessionList[p].group))
                 .setNegativeButton(android.R.string.cancel, null)
@@ -70,16 +70,16 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
     override fun onNextPressed(): Class<out SyncConfigFragment>? {
         if(session.syncGuid != null) {
-            return SyncConfigActivity.SyncModeSelectionFragment::class.java
+            activity!!.notifyDoneConfig()
         } else {
-            // TODO string resource
-            Toast.makeText(activity,
-                    "Select a session", Toast.LENGTH_SHORT).show()
-            return null
+            Toast.makeText(activity, R.string.session_sync_session_required,
+                    Toast.LENGTH_SHORT).show()
         }
+        return null
     }
 
     override fun getTitle() = R.string.sync_frag_title_session
+    override fun nextButtonTextId() = R.string.done
 
     fun onAddSessionFabClick() {
         val dialog = NewRemoteSessionDialogFragment(activity!!.session)
@@ -157,8 +157,9 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     inner class RequestSessionsTask : AsyncTask<Void, Void, List<ApiSession>?>() {
         var progress: ProgressDialog? = null
         override fun onPreExecute() {
-            progress = ProgressDialog.show(activity, null,
-                    "Loading sessions from ${session.syncServer} ...", true)
+            progress = ProgressDialog.show(activity, null, fmtString(activity!!,
+                            R.string.loading_remote_sessions_dialog_text_fmt, session.syncServer),
+                    true)
         }
 
         override fun doInBackground(vararg params: Void?): List<ApiSession>? {
@@ -174,6 +175,10 @@ class SessionSelectionFragment() : SyncConfigFragment() {
                 sessionList.addAll(result)
                 sortSessionList()
                 sessListAdapter.notifyDataSetChanged()
+            } else {
+                Toast.makeText(activity, fmtString(activity!!,
+                        R.string.failed_to_load_remote_sessions_fmt, session.syncServer),
+                        Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -184,7 +189,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
         override fun onPreExecute() {
             progress = ProgressDialog.show(activity, null,
-                    "Creating session...", true)
+                    getString(R.string.create_remote_session_dialog_text), true)
         }
 
         override fun doInBackground(vararg params: ApiSession): Long? {
@@ -201,9 +206,8 @@ class SessionSelectionFragment() : SyncConfigFragment() {
                 sessionList.add(apiSess!!)
                 activity!!.onNextButtonPressed()
             } else {
-                // TODO
-                Toast.makeText(activity,
-                        "Failed to create new session", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, R.string.failed_to_create_remote_session,
+                        Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -215,7 +219,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
         override fun onPreExecute() {
             progress = ProgressDialog.show(activity, null,
-                    "Deleting session...", true)
+                    getString(R.string.delete_remote_session_dialog_text), true)
         }
 
         override fun doInBackground(vararg params: Long?): Boolean? {
@@ -227,6 +231,9 @@ class SessionSelectionFragment() : SyncConfigFragment() {
             progress!!.dismiss()
             progress = null
             if(result!!) {
+                if(session.syncGuid == sessId) {
+                    session.syncGuid  = null
+                }
                 for(i in 0 .. sessionList.size - 1) {
                     if(sessionList[i].id == sessId!!) {
                         sessionList.removeAt(i)
@@ -236,7 +243,8 @@ class SessionSelectionFragment() : SyncConfigFragment() {
                     }
                 }
             } else {
-                Toast.makeText(activity, "Failed to delete session", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, R.string.failed_to_delete_remote_session,
+                        Toast.LENGTH_SHORT).show()
             }
         }
     }

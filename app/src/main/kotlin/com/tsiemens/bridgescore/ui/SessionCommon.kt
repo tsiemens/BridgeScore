@@ -40,7 +40,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         doAssert((session != null) == (myBoardSet != null))
         populateFields(contentView!!)
 
-        builder.setMessage(format(activity, R.string.session_edit_title_fmt,
+        builder.setMessage(fmtString(activity, R.string.session_edit_title_fmt,
                 if(session != null) getString(R.string.edit) else getString(R.string.neww)))
                 .setPositiveButton(android.R.string.ok, null)
                 .setNegativeButton(android.R.string.cancel, null)
@@ -149,7 +149,7 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
         doAssert(session != null)
         populateFields(contentView!!)
 
-        builder.setMessage(format(activity, R.string.new_remote_session_title_fmt,
+        builder.setMessage(fmtString(activity, R.string.new_remote_session_title_fmt,
                 session!!.syncServer))
                 .setPositiveButton(android.R.string.ok, null)
                 .setNegativeButton(android.R.string.cancel, null)

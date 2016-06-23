@@ -153,7 +153,7 @@ class BoardEditActivity : AppCompatActivity() {
         val vul = if(boardNo != null && boardNo > 0)
             duplicateBoardVulnerability(boardNo) else null
 
-        vulnerableTv!!.text = format(this, R.string.board_editor_vul_fmt,
+        vulnerableTv!!.text = fmtString(this, R.string.board_editor_vul_fmt,
                 getString(when(vul) {
                     Vulnerability.both -> R.string.vul_both
                     Vulnerability.ns -> R.string.vul_ns
@@ -351,7 +351,7 @@ class BoardEditActivity : AppCompatActivity() {
 
         val boardWithNo = BridgeBoardSet.boardByNumber(boardSetId, boardNo)
         if(boardWithNo != null && boardWithNo.id != board.id) {
-            warningToast(format(this, R.string.board_editor_board_no_used_fmt, boardNo))
+            warningToast(fmtString(this, R.string.board_editor_board_no_used_fmt, boardNo))
             return
         }
 

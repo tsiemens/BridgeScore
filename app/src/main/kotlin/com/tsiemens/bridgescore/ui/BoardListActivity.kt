@@ -187,7 +187,7 @@ class BoardListActivity : AppCompatActivity() {
         roundsList.clear()
         roundsList.add(getString(R.string.board_list_all_rounds))
         for(i in 1 .. roundCnt) {
-            roundsList.add(format(this, R.string.board_list_round_fmt, i ))
+            roundsList.add(fmtString(this, R.string.board_list_round_fmt, i ))
         }
         roundsSpinnerAdapter!!.notifyDataSetChanged()
         updatingRoundsSpinner = false
@@ -235,7 +235,7 @@ class BoardListActivity : AppCompatActivity() {
 
                 val fab = activity.findViewById(R.id.fab)!!
 
-                Snackbar.make(fab, format(activity, R.string.board_list_deleted_boards_fmt,
+                Snackbar.make(fab, fmtString(activity, R.string.board_list_deleted_boards_fmt,
                         boardsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {

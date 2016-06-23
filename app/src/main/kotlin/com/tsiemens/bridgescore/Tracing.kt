@@ -41,51 +41,55 @@ private fun initBuffers(): Map<TraceLevel, TraceRingArray> {
     return bufs
 }
 
-fun trace(level: TraceLevel, tag: String, msg: String, e: Exception? = null) {
-    traceBuffers[level]!!.add(tag + " : " + msg + if(e != null) "\n" + e.toString() else "")
-}
+class Trace {
+    companion object {
+        fun trace(level: TraceLevel, tag: String, msg: String, e: Exception? = null) {
+            traceBuffers[level]!!.add(tag + " : " + msg + if (e != null) "\n" + e.toString() else "")
+        }
 
-fun traceE(tag: String, msg: String, e: Exception? = null) {
-    if(e != null) {
-        Log.e(tag, msg)
-    } else {
-        Log.e(tag, msg, e)
-    }
-    trace(TraceLevel.error, tag, msg)
-}
+        fun e(tag: String, msg: String, e: Exception? = null) {
+            if (e == null) {
+                Log.e(tag, msg)
+            } else {
+                Log.e(tag, msg, e)
+            }
+            trace(TraceLevel.error, tag, msg, e)
+        }
 
-fun traceW(tag: String, msg: String, e: Exception? = null) {
-    if(e != null) {
-        Log.w(tag, msg)
-    } else {
-        Log.w(tag, msg, e)
-    }
-    trace(TraceLevel.warning, tag, msg)
-}
+        fun w(tag: String, msg: String, e: Exception? = null) {
+            if (e == null) {
+                Log.w(tag, msg)
+            } else {
+                Log.w(tag, msg, e)
+            }
+            trace(TraceLevel.warning, tag, msg, e)
+        }
 
-fun traceI(tag: String, msg: String, e: Exception? = null) {
-    if(e != null) {
-        Log.i(tag, msg)
-    } else {
-        Log.i(tag, msg, e)
-    }
-    trace(TraceLevel.info, tag, msg)
-}
+        fun i(tag: String, msg: String, e: Exception? = null) {
+            if (e == null) {
+                Log.i(tag, msg)
+            } else {
+                Log.i(tag, msg, e)
+            }
+            trace(TraceLevel.info, tag, msg, e)
+        }
 
-fun traceV(tag: String, msg: String, e: Exception? = null) {
-    if(e != null) {
-        Log.v(tag, msg)
-    } else {
-        Log.v(tag, msg, e)
-    }
-    trace(TraceLevel.verbose, tag, msg)
-}
+        fun v(tag: String, msg: String, e: Exception? = null) {
+            if (e == null) {
+                Log.v(tag, msg)
+            } else {
+                Log.v(tag, msg, e)
+            }
+            trace(TraceLevel.verbose, tag, msg, e)
+        }
 
-fun traceD(tag: String, msg: String, e: Exception? = null) {
-    if(e != null) {
-        Log.d(tag, msg)
-    } else {
-        Log.d(tag, msg, e)
+        fun d(tag: String, msg: String, e: Exception? = null) {
+            if (e == null) {
+                Log.d(tag, msg)
+            } else {
+                Log.d(tag, msg, e)
+            }
+            trace(TraceLevel.debug, tag, msg, e)
+        }
     }
-    trace(TraceLevel.debug, tag, msg)
 }

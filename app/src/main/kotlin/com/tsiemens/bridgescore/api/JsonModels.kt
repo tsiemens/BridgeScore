@@ -38,7 +38,7 @@ fun <T> getFromJson(jsonStr: String, getter: (json: JSONObject) -> T ): T? {
     try {
         return getter(JSONObject(jsonStr))
     } catch(e: JSONException) {
-        traceE(funcTag(), "Failed to parse json", e)
+        Trace.e(funcTag(), "Failed to parse json", e)
         return null
     }
 }

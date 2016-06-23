@@ -56,7 +56,7 @@ fun suitImageResId(suit: Suit): Int {
     }
 }
 
-fun format(context: Context, strResId: Int, vararg args: Any?): String {
+fun fmtString(context: Context, strResId: Int, vararg args: Any?): String {
     return context.getString(strResId).format(*args)
 }
 

@@ -13,8 +13,17 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:textAlignment="center"
-        android:textAppearance="?android:attr/textAppearanceLarge"
-        android:layout_marginBottom="10dp"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textStyle="bold"
+        android:textColor="@android:color/white"
+        android:layout_marginBottom="30dp"
+        android:text="@string/sync_config_header"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="@android:color/white"
         android:text="@string/sync_domain_header"/>
 
     <EditText
@@ -26,6 +35,7 @@
         android:inputType="textUri"
         android:textAlignment="center"/>
 
+
     <EditText
         android:id="@+id/et_sync_domain_password"
         android:layout_width="match_parent"
@@ -34,4 +44,26 @@
         android:maxLines="1"
         android:inputType="textPassword"
         android:textAlignment="center"/>
+
+    <CheckBox
+        android:id="@+id/checkbox_sync_defaults"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:text="@string/sync_set_as_default"/>
+
+    <Switch
+        android:id="@+id/switch_view_only"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="30dp"
+        android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="@android:color/white"
+        android:checked="true"
+        android:text="Publish Board Scores"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/sync_view_only_hint"/>
 </LinearLayout>

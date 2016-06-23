@@ -6,10 +6,7 @@ import android.os.Bundle
 import android.preference.PreferenceManager
 import android.support.v4.app.FragmentTransaction
 import android.view.*
-import android.widget.Button
-import android.widget.EditText
-import android.widget.Switch
-import android.widget.Toast
+import android.widget.*
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.TRACE_ENABLED
 import com.tsiemens.bridgescore.doAssert
@@ -110,6 +107,8 @@ class SyncConfigActivity : AppCompatActivity() {
     class HostSelectionFragment() : SyncConfigFragment() {
         var hostText: EditText? = null
         var passwordText: EditText? = null
+        var modeSwitch: Switch? = null
+        var defaultCheck: CheckBox? = null
 
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
@@ -126,45 +125,37 @@ class SyncConfigActivity : AppCompatActivity() {
             passwordText!!.text.append(
                     if(session.syncServerPassword != null) session.syncServerPassword
                     else prefs.getString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, ""))
+
+            modeSwitch = v.findViewById(R.id.switch_view_only) as Switch
+            modeSwitch!!.isChecked = activity!!.session!!.syncMode != SessionSyncMode.pullOnly
+
+            defaultCheck = v.findViewById(R.id.checkbox_sync_defaults) as CheckBox
             return v
         }
 
         override fun onNextPressed(): Class<out SyncConfigFragment>? {
-            if(hostText!!.text.toString().isEmpty()) {
+            val host = hostText!!.text.toString()
+            if(host.isEmpty()) {
                 Toast.makeText(activity, R.string.sync_host_required, Toast.LENGTH_SHORT).show()
                 return null
             }
-            activity!!.session!!.syncServer = hostText!!.text.toString()
+            activity!!.session!!.syncServer = host
             val password = passwordText!!.text.toString()
             activity!!.session!!.syncServerPassword = if(password.isEmpty()) null else password
+
+            activity!!.session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pushPull
+                else SessionSyncMode.pullOnly
+
+            val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+            prefs.edit()
+                    .putString(PREF_DEFAULT_SYNC_SERVER, host)
+                    .putString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, password)
+                    .apply()
+
             return SessionSelectionFragment::class.java
         }
 
-        override fun getTitle() = R.string.sync_frag_title_host
+        override fun getTitle() = R.string.sync_frag_title_config
         override fun prevButtonEnabled() = false
-    }
-
-
-    class SyncModeSelectionFragment() : SyncConfigFragment() {
-        var modeSwitch: Switch? = null
-
-        override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
-                                  savedInstanceState: Bundle?): View? {
-            val v = inflater!!.inflate(R.layout.fragment_sync_config_mode, container, false)
-            modeSwitch = v.findViewById(R.id.switch_view_only) as Switch
-            modeSwitch!!.isChecked = activity!!.session!!.syncMode == SessionSyncMode.pullOnly
-            return v
-        }
-
-        override fun onNextPressed(): Class<out SyncConfigFragment>? {
-            activity!!.session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pullOnly
-                else SessionSyncMode.pushPull
-
-            activity!!.notifyDoneConfig()
-            return null
-        }
-
-        override fun getTitle() = R.string.sync_frag_title_mode
-        override fun nextButtonTextId() = R.string.done
     }
 }

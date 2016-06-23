@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
         }
         recycler.adapter = adapter
 
-        traceD(funcTag(), "Starting with device Id: " + getDeviceId(this))
+        Trace.d(funcTag(), "Starting with device Id: " + getDeviceId(this))
     }
 
     inner class SessionsActionModeCb(val activity: MainActivity) : ActionMode.Callback {
@@ -100,7 +100,7 @@ class MainActivity : AppCompatActivity() {
 
                 val fab = activity.findViewById(R.id.fab)!!
 
-                Snackbar.make(fab, format(this@MainActivity,
+                Snackbar.make(fab, fmtString(this@MainActivity,
                         R.string.session_list_deleted_sessions_fmt, sessionsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {
@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
 
             val count = myBoardsBySessionId.get(session.id!!).boardCount()
             getTextView(holder, R.id.tv_board_count).text =
-                    format(ctx, if(count == 1L) R.string.session_board_count_fmt
+                    fmtString(ctx, if(count == 1L) R.string.session_board_count_fmt
                     else R.string.session_board_count_plural_fmt, count)
 
             getTextView(holder, R.id.tv_date).text =
@@ -247,9 +247,9 @@ class MainActivity : AppCompatActivity() {
             val packageInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
 
             val builder = AlertDialog.Builder(activity);
-            builder.setTitle(format(activity, R.string.about_title_fmt,
+            builder.setTitle(fmtString(activity, R.string.about_title_fmt,
                     resources.getString(R.string.app_name)))
-                    .setMessage(format(activity, R.string.about_version_copy_fmt,
+                    .setMessage(fmtString(activity, R.string.about_version_copy_fmt,
                             packageInfo.versionName, packageInfo.versionCode,
                             resources.getString(R.string.copyright)))
                     .setPositiveButton(android.R.string.ok, null)

@@ -30,12 +30,12 @@ fun getDeviceId(ctx: Context): String {
         serialNo = c.getMethod("get", String::class.java, String::class.java)
                 .invoke(c, "ro.serialno", "unknown") as String
     } catch(e: Exception) {
-        traceE(funcTag(), e.toString())
+        Trace.e(funcTag(), e.toString())
     }
 
     val androidId = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID)
-    traceD(funcTag(), "Android ID: " + androidId)
-    traceD(funcTag(), "Serial No.: " + serialNo)
+    Trace.d(funcTag(), "Android ID: " + androidId)
+    Trace.d(funcTag(), "Serial No.: " + serialNo)
     val md = MessageDigest.getInstance("SHA-256")
     md.update(serialNo.toByteArray())
     md.update(androidId.toByteArray())

@@ -146,7 +146,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         boardsSpinnerList.clear()
         boardsSpinnerList.add(getString(R.string.total))
         for(n in boardNumbers) {
-            boardsSpinnerList.add(format(this, R.string.board_number_fmt, n))
+            boardsSpinnerList.add(fmtString(this, R.string.board_number_fmt, n))
         }
         boardSpinnerAdapter!!.notifyDataSetChanged()
         updatingSpinner = false
