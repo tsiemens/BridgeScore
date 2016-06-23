@@ -49,6 +49,8 @@ class BoardListActivity : AppCompatActivity() {
     var updatingRoundsSpinner = false
     var updateSelectedRoundOnResume = true
 
+    var isInitialSpinnerUpdate = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lastSavedInstanceState = savedInstanceState
@@ -197,9 +199,23 @@ class BoardListActivity : AppCompatActivity() {
         updateRoundsSpinner()
         if(selectLast) {
             updatingRoundsSpinner = true
-            roundsSpinner!!.setSelection(roundsList.size - 1)
+            val prevPos = roundsSpinner!!.selectedItemPosition
+            val nextPos = roundsList.size - 1
+            roundsSpinner!!.setSelection(nextPos)
+            if(!isInitialSpinnerUpdate && prevPos != nextPos && nextPos != 0) {
+                // Changing this selection could be confusing.
+                // Show a hint to try to clear this up.
+                val fab = findViewById(R.id.fab)!!
+                Snackbar.make(fab,
+                        fmtString(this, R.string.board_round_change_hint_fmt, nextPos), 5000)
+                        .setAction(R.string.board_round_change_hint_action, { v ->
+                            roundsSpinner!!.setSelection(0)
+                        })
+                        .show()
+            }
             updatingRoundsSpinner = false
         }
+        isInitialSpinnerUpdate = false
         updateBoardList()
     }
 

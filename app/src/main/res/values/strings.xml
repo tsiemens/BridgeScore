@@ -69,6 +69,9 @@
     <string name="vuln_flag">v.</string>
     <string name="made">Made</string>
 
+    <string name="board_round_change_hint_fmt">Now showing round %d</string>
+    <string name="board_round_change_hint_action">Show all rounds</string>
+
     <!-- Board Editor -->
     <string name="board_editor_vul_fmt">Vul: %s</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
