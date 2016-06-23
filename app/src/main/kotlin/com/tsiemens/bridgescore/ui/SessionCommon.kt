@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.preference.PreferenceManager
 import android.support.v7.app.AlertDialog
 import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.Toast
@@ -16,6 +17,7 @@ import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.api.ApiSession
 import com.tsiemens.bridgescore.doAssert
+import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
@@ -27,15 +29,28 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
     var onSaveButtonAction: ((EditSessionDialogFragment)-> Boolean)? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
+    var mySeatUpdateCheckbox: CheckBox? = null
+    var isFirstSeatChange = true
     var contentView: View? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
         val builder = AlertDialog.Builder(activity);
         contentView = activity.layoutInflater.inflate(R.layout.session_dialog, null)
 
-        mySeatHelper = SeatSelectionHelper(
-                contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup,
+        val seatRg = contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup
+        mySeatHelper = SeatSelectionHelper(seatRg,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
+        mySeatUpdateCheckbox = (contentView!!.findViewById(R.id.checkbox_update_my_seat)
+                as CheckBox)
+
+        seatRg.setOnCheckedChangeListener { radioGroup, i ->
+            if(session != null && session.mySeatDefault != mySeatHelper!!.getSelectedSeat()) {
+                if(isFirstSeatChange) {
+                    mySeatUpdateCheckbox!!.isChecked = true
+                }
+                isFirstSeatChange = false
+            }
+        }
 
         doAssert((session != null) == (myBoardSet != null))
         populateFields(contentView!!)
@@ -73,6 +88,8 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
             val defaultBpr = prefs.getInt(PREF_DEFAULT_BOARDS_PER_ROUND,
                             activity.resources.getInteger(R.integer.default_boards_per_round))
             bprEt.text.append(defaultBpr.toString())
+
+            mySeatUpdateCheckbox!!.visibility = View.GONE
         } else {
             // Disallow changing session type
             typeRg.visibility = View.GONE
@@ -94,7 +111,8 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         }
     }
 
-    fun writeToSession(session: BridgeSession, myBoardSet: BridgeBoardSet): Boolean {
+    fun writeToSession(session: BridgeSession, myBoardSet: BridgeBoardSet,
+                       boards: Iterable<BridgeBoard>? = null): Boolean {
         val boardsPerRound: Int
         try {
             val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
@@ -134,6 +152,12 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
 
         myBoardSet.teamName = (contentView!!.findViewById(R.id.et_team_name) as EditText)
                 .text.toString()
+
+        if(this.session != null && mySeatUpdateCheckbox!!.isChecked) {
+            for(board in boards!!) {
+                board.mySeat = mySeat
+            }
+        }
         return true
     }
 }

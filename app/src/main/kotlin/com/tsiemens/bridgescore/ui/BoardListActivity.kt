@@ -170,10 +170,16 @@ class BoardListActivity : AppCompatActivity() {
     }
 
     private fun updateSessionDetails(sessFrag: EditSessionDialogFragment): Boolean {
-        if(sessFrag.writeToSession(session!!, boardSet!!)) {
+        val originalSeat = session!!.mySeatDefault
+        if(sessFrag.writeToSession(session!!, boardSet!!, boards.values)) {
             Orm.doInTransaction { ->
                 Orm.save(boardSet!!)
                 Orm.save(session!!)
+                if(originalSeat != session!!.mySeatDefault) {
+                    for (board in boards.values) {
+                        Orm.save(board)
+                    }
+                }
             }
             updateRoundsSpinnerAndBoardList(false)
             return true

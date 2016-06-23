@@ -94,4 +94,13 @@
             android:text="@string/west_abv"/>
 
     </RadioGroup>
+
+    <CheckBox
+        android:id="@+id/checkbox_update_my_seat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@android:color/white"
+        android:text="@string/update_my_seat_on_all_boards"
+        android:checked="false"
+        />
 </LinearLayout>

@@ -52,6 +52,7 @@
     <string name="team_name">Team Name</string>
     <string name="boards_per_round">Boards Per Round</string>
     <string name="my_seat">My Seat</string>
+    <string name="update_my_seat_on_all_boards">Update my seat on all boards</string>
 
     <string name="session_editor_no_bpr">Enter boards per round</string>
     <string name="session_editor_bpr_error">Boards per round is invalid</string>
