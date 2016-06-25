@@ -53,7 +53,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
                     .setMessage(fmtString(activity!!,
                             R.string.delete_confirm_remote_session_dialog_text_fmt,
                             sessionDateString(activity!!, sessionList[p].timestamp),
-                            sessionList[p].group))
+                            sessionList[p].name))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, { dialog, which ->
                     DelSessionTask().execute(sessionList[p].id)
@@ -140,10 +140,10 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
             val sess = list[position]
 
-            val groupTv = getTextView(holder, R.id.tv_group)
-            groupTv.text = if(sess.group.isNotEmpty()) sess.group else "(????)"
+            val sessNameTv = getTextView(holder, R.id.tv_sess_name)
+            sessNameTv.text = if(sess.name.isNotEmpty()) sess.name else "(????)"
             // Ignore deprecated getColor
-            groupTv.setTextColor( resources.getColor(if(sess.id == session.syncGuid) R.color.colorAccent
+            sessNameTv.setTextColor( resources.getColor(if(sess.id == session.syncGuid) R.color.colorAccent
                 else R.color.secondaryAccent))
 
             getTextView(holder, R.id.tv_date).text =

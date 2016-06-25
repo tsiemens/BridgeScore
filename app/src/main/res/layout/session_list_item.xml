@@ -78,14 +78,14 @@
                 android:textColor="@android:color/white"/>
 
             <TextView
-                android:id="@+id/tv_group"
+                android:id="@+id/tv_sess_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceSmall"
                 android:layout_below="@id/tv_board_count"
                 android:layout_alignParentRight="true"
                 android:layout_marginRight="20dp"
-                android:text="My Group"
+                android:text="Session name"
                 android:textColor="@android:color/white"/>
 
             <TextView

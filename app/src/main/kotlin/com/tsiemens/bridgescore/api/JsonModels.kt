@@ -1,6 +1,5 @@
 package com.tsiemens.bridgescore.api
 
-import android.util.Log
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
@@ -30,7 +29,7 @@ enum class ApiDoubled {
     redoubled
 }
 
-class ApiSession(var id: Long, val group: String, val timestamp: Long)
+class ApiSession(var id: Long, val name: String, val timestamp: Long)
 
 class ApiBoardSet(val boardSet: BridgeBoardSet, val boards: List<BridgeBoard>)
 
@@ -47,7 +46,8 @@ fun sessionFromJson(json: JSONObject): ApiSession {
     try {
         return ApiSession(
                 id = json.getLong("Id"),
-                group = json.getString("Group"),
+                // TODO this needs to be renamed once the server code is updated
+                name = json.getString("Group"),
                 timestamp = json.getLong("Timestamp")
         )
     } catch(e: KotlinNullPointerException) {

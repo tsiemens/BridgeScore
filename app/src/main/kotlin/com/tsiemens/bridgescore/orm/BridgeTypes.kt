@@ -79,7 +79,6 @@ class BridgeBoardSet(var teamName: String = "",
     }
 }
 
-// TODO move this somewhere more appropriate
 enum class SessionSyncMode {
     noSync,
     pushPull,
@@ -87,7 +86,7 @@ enum class SessionSyncMode {
 }
 
 @Table
-class BridgeSession(var groupName: String = "",
+class BridgeSession(var name: String = "",
                     var mySeatDefault: Seat = Seat.invalid,
                     var boardsPerRound: Int = 1,
                     var timestamp: Long = 0,

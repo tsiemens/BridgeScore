@@ -8,12 +8,12 @@
     android:gravity="center_horizontal">
 
    <EditText
-       android:id="@+id/et_group_name"
+       android:id="@+id/et_sess_name"
        android:layout_width="match_parent"
        android:layout_height="wrap_content"
        android:gravity="center_horizontal"
        android:singleLine="true"
-       android:hint="@string/group_name"/>
+       android:hint="@string/session_name_hint"/>
 
    <EditText
        android:id="@+id/et_session_password"

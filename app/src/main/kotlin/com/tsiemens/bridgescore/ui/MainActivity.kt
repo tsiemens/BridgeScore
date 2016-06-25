@@ -226,7 +226,7 @@ class MainActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_date).text =
                     sessionDateString(ctx, session.timestamp)
             getTextView(holder, R.id.tv_team).text = myBoardsBySessionId.get(session.id!!).teamName
-            getTextView(holder, R.id.tv_group).text = session.groupName
+            getTextView(holder, R.id.tv_sess_name).text = session.name
 
             onBindViewHolderCommon(holder, session)
         }

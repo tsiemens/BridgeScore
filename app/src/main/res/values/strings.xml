@@ -48,8 +48,8 @@
     <string name="session_edit_title_fmt">%s Bridge Session</string>
     <string name="duplicate">Duplicate</string>
     <string name="rubber">Rubber</string>
-    <string name="group_name">Group Name</string>
-    <string name="team_name">Team Name</string>
+    <string name="session_name_hint">Session name eg. "Tourney"</string>
+    <string name="team_name_hint">Team Name eg. "Alice &amp; Bob"</string>
     <string name="boards_per_round">Boards Per Round</string>
     <string name="my_seat">My Seat</string>
     <string name="update_my_seat_on_all_boards">Update my seat on all boards</string>
@@ -105,7 +105,7 @@
     <string name="sync_host_required">Domain is required</string>
 
     <string name="new_remote_session_title_fmt">Create Bridge Session on %s</string>
-    <string name="session_group_required">Group name is required</string>
+    <string name="session_name_required">Session name is required</string>
     <string name="session_sync_session_required">Select a session</string>
     <string name="loading_remote_sessions_dialog_text_fmt">Getting sessions from %s…</string>
     <string name="failed_to_load_remote_sessions_fmt">Failed to get sessions from %s</string>
@@ -118,7 +118,7 @@
     <string name="failed_to_delete_remote_session">Failed to delete session</string>
 
     <!-- Preferences -->
-    <string name="pref_default_group_name">Default Group Name</string>
+    <string name="pref_default_session_name">Default Session Name</string>
     <string name="pref_default_team_name">Default Team Name</string>
     <string name="pref_default_boards_per_session">Default Boards Per Session</string>
     <string name="pref_default_sync_server">Default League Server Domain</string>

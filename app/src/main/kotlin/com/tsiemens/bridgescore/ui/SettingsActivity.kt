@@ -66,7 +66,7 @@ class SettingsActivity : AppCompatPreferenceActivity() {
             // to their values. When their values change, their summaries are
             // updated to reflect the new value, per the Android Design
             // guidelines.
-            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_GROUP_NAME))
+            bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_SESSION_NAME))
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_TEAM_NAME))
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_BOARDS_PER_ROUND))
             bindPreferenceSummaryToValue(findPreference(PREF_DEFAULT_SYNC_SERVER))

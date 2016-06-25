@@ -57,7 +57,7 @@ class BoardListActivityTest {
         val sess = BridgeSession()
         sess.id = sessionId
         sess.boardsPerRound = 2
-        sess.groupName = "The group"
+        sess.name = "The group"
         sess.mySeatDefault = Seat.north
         sess.type = ContractBridgeType.duplicate
         sess.timestamp = 100

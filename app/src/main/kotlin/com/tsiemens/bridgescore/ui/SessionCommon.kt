@@ -20,7 +20,7 @@ import com.tsiemens.bridgescore.doAssert
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_BOARDS_PER_ROUND
-import com.tsiemens.bridgescore.preference.PREF_DEFAULT_GROUP_NAME
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SESSION_NAME
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
 
 class EditSessionDialogFragment(val session: BridgeSession? = null,
@@ -74,14 +74,14 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
     fun populateFields(view: View) {
         val bprEt = view.findViewById(R.id.et_boards_per_round) as EditText
         bprEt.text.clear()
-        val groupEt = view.findViewById(R.id.et_group_name) as EditText
-        groupEt.text.clear()
+        val sessNameEt = view.findViewById(R.id.et_sess_name) as EditText
+        sessNameEt.text.clear()
         val teamEt = view.findViewById(R.id.et_team_name) as EditText
         teamEt.text.clear()
         val typeRg = view.findViewById(R.id.rg_session_type) as RadioGroup
         if(session == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-            groupEt.text.append(prefs.getString(PREF_DEFAULT_GROUP_NAME, ""))
+            sessNameEt.text.append(prefs.getString(PREF_DEFAULT_SESSION_NAME, ""))
 
             teamEt.text.append(prefs.getString(PREF_DEFAULT_TEAM_NAME, ""))
 
@@ -93,7 +93,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         } else {
             // Disallow changing session type
             typeRg.visibility = View.GONE
-            groupEt.text.append(session.groupName)
+            sessNameEt.text.append(session.name)
             teamEt.text.append(myBoardSet!!.teamName)
             bprEt.text.append(session.boardsPerRound.toString())
 
@@ -146,7 +146,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
 
         session.boardsPerRound = boardsPerRound
         session.mySeatDefault = mySeat
-        session.groupName = (contentView!!.findViewById(R.id.et_group_name) as EditText)
+        session.name = (contentView!!.findViewById(R.id.et_sess_name) as EditText)
                 .text.toString()
         session.type = type
 
@@ -183,9 +183,9 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
     }
 
     fun populateFields(view: View) {
-        val groupText = (view.findViewById(R.id.et_group_name) as EditText)
-        groupText.text.clear()
-        groupText.text.append(session!!.groupName)
+        val sessNameText = (view.findViewById(R.id.et_sess_name) as EditText)
+        sessNameText.text.clear()
+        sessNameText.text.append(session!!.name)
     }
 
     override fun onStart() {
@@ -196,12 +196,12 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
     }
 
     fun onPositiveButton() {
-        val group = (contentView!!.findViewById(R.id.et_group_name) as EditText).text.toString()
-        if(group.isEmpty()) {
-            Toast.makeText(activity, R.string.session_group_required, Toast.LENGTH_SHORT).show()
+        val sessName = (contentView!!.findViewById(R.id.et_sess_name) as EditText).text.toString()
+        if(sessName.isEmpty()) {
+            Toast.makeText(activity, R.string.session_name_required, Toast.LENGTH_SHORT).show()
             return
         }
-        val sess = ApiSession(0, group, session!!.timestamp)
+        val sess = ApiSession(0, sessName, session!!.timestamp)
         onDoneAction!!(sess)
         dialog.dismiss()
     }
