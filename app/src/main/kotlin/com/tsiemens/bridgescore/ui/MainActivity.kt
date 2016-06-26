@@ -12,7 +12,6 @@ import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
-import android.util.Log
 import android.util.LongSparseArray
 import android.view.*
 import com.orm.SugarContext
@@ -187,10 +186,10 @@ class MainActivity : AppCompatActivity() {
 
     fun createNewBridgeSession(sessFrag: EditSessionDialogFragment): Boolean {
         val session = BridgeSession(timestamp = System.currentTimeMillis())
-        val myBoards = BridgeBoardSet()
-        if(sessFrag.writeToSession(session, myBoards)) {
+        if(sessFrag.writeToSession(session)) {
             Orm.doInTransaction { ->
                 Orm.save(session)
+                val myBoards = BridgeBoardSet()
                 myBoards.sessionId = session.id!!
                 Orm.save(myBoards)
                 startSessionActivity(session.id!!)

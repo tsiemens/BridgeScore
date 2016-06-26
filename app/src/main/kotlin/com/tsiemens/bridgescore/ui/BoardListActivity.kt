@@ -171,7 +171,7 @@ class BoardListActivity : AppCompatActivity() {
 
     private fun updateSessionDetails(sessFrag: EditSessionDialogFragment): Boolean {
         val originalSeat = session!!.mySeatDefault
-        if(sessFrag.writeToSession(session!!, boardSet!!, boards.values)) {
+        if(sessFrag.writeToSession(session!!, boards.values)) {
             Orm.doInTransaction { ->
                 Orm.save(boardSet!!)
                 Orm.save(session!!)

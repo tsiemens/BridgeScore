@@ -41,9 +41,9 @@ class BridgeBoard(var boardNumber: Int = 0,
 }
 
 @Table
-class BridgeBoardSet(var teamName: String = "",
+class BridgeBoardSet(var teamName: String = "", // Set only when a sync session is configured
                      var sessionId: Long? = null,
-                     var publisherId: String? = null
+                     var publisherId: String? = null // null for the local set
                      ) : OrmRecord() {
 
     var id: Long? = null
@@ -86,7 +86,7 @@ enum class SessionSyncMode {
 }
 
 @Table
-class BridgeSession(var name: String = "",
+class BridgeSession(var name: String = "", // Used only when a remote session is configured
                     var mySeatDefault: Seat = Seat.invalid,
                     var boardsPerRound: Int = 1,
                     var timestamp: Long = 0,

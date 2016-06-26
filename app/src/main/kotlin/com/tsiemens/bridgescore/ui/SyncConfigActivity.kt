@@ -10,11 +10,13 @@ import android.widget.*
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.TRACE_ENABLED
 import com.tsiemens.bridgescore.doAssert
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.orm.SessionSyncMode
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER
 import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SYNC_SERVER_PASSWORD
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_TEAM_NAME
 
 class SyncConfigActivity : AppCompatActivity() {
 
@@ -23,6 +25,7 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     var session: BridgeSession? = null
+    var myBoardSet: BridgeBoardSet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +36,7 @@ class SyncConfigActivity : AppCompatActivity() {
         val sessionId = intent.getLongExtra("session_id", -1)
         doAssert(sessionId != -1L)
         session = Orm.findById(BridgeSession::class.java, sessionId)
+        myBoardSet = session!!.myBoardSet()
 
         val hostFrag = HostSelectionFragment()
         hostFrag.activity = this
@@ -100,7 +104,10 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     fun notifyDoneConfig() {
-        Orm.save(session!!)
+        Orm.doInTransaction {
+            Orm.save(session!!)
+            Orm.save(myBoardSet!!)
+        }
         finish()
     }
 
@@ -109,6 +116,9 @@ class SyncConfigActivity : AppCompatActivity() {
         var passwordText: EditText? = null
         var modeSwitch: Switch? = null
         var defaultCheck: CheckBox? = null
+
+        var teamText: EditText? = null
+        var teamDefaultCheck: CheckBox? = null
 
         override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
@@ -130,15 +140,29 @@ class SyncConfigActivity : AppCompatActivity() {
             modeSwitch!!.isChecked = activity!!.session!!.syncMode != SessionSyncMode.pullOnly
 
             defaultCheck = v.findViewById(R.id.checkbox_sync_defaults) as CheckBox
+
+            val myTeam = activity!!.myBoardSet!!.teamName
+            teamText = v.findViewById(R.id.et_team_name) as EditText
+            teamText!!.text.clear()
+            teamText!!.text.append(if(!myTeam.isEmpty()) myTeam
+                    else prefs.getString(PREF_DEFAULT_TEAM_NAME, ""))
+
+            teamDefaultCheck = v.findViewById(R.id.checkbox_team_defaults) as CheckBox
             return v
         }
 
         override fun onNextPressed(): Class<out SyncConfigFragment>? {
             val host = hostText!!.text.toString()
+            val team = teamText!!.text.toString()
             if(host.isEmpty()) {
                 Toast.makeText(activity, R.string.sync_host_required, Toast.LENGTH_SHORT).show()
                 return null
             }
+            if(team.isEmpty()) {
+                Toast.makeText(activity, R.string.team_name_required, Toast.LENGTH_SHORT).show()
+                return null
+            }
+
             activity!!.session!!.syncServer = host
             val password = passwordText!!.text.toString()
             activity!!.session!!.syncServerPassword = if(password.isEmpty()) null else password
@@ -146,11 +170,22 @@ class SyncConfigActivity : AppCompatActivity() {
             activity!!.session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pushPull
                 else SessionSyncMode.pullOnly
 
-            val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-            prefs.edit()
-                    .putString(PREF_DEFAULT_SYNC_SERVER, host)
-                    .putString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, password)
-                    .apply()
+            activity!!.myBoardSet!!.teamName = team
+
+            if(defaultCheck!!.isChecked) {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                prefs.edit()
+                        .putString(PREF_DEFAULT_SYNC_SERVER, host)
+                        .putString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, password)
+                        .apply()
+            }
+
+            if(teamDefaultCheck!!.isChecked) {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                prefs.edit()
+                        .putString(PREF_DEFAULT_TEAM_NAME, team)
+                        .apply()
+            }
 
             return SessionSelectionFragment::class.java
         }

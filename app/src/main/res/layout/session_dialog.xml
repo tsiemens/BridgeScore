@@ -30,42 +30,35 @@
 
     </RadioGroup>
 
-    <!-- TODO these should be moved to the sync config view -->
-   <EditText
-       android:id="@+id/et_sess_name"
-       android:layout_width="200dp"
-       android:layout_height="wrap_content"
-       android:layout_marginLeft="30dp"
-       android:layout_marginRight="30dp"
-       android:gravity="center_horizontal"
-       android:singleLine="true"
-       android:hint="@string/session_name_hint"/>
-
-    <EditText
-        android:id="@+id/et_team_name"
-        android:layout_width="200dp"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="30dp"
-        android:layout_marginRight="30dp"
-        android:gravity="center_horizontal"
-        android:singleLine="true"
-        android:hint="@string/team_name_hint"/>
-
-    <EditText
-        android:id="@+id/et_boards_per_round"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="30dp"
-        android:layout_marginRight="30dp"
-        android:inputType="number"
-        android:singleLine="true"
-        android:gravity="center_horizontal"
-        android:hint="@string/boards_per_round"/>
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/white"
+            android:text="@string/boards_per_round"/>
+
+        <EditText
+            android:id="@+id/et_boards_per_round"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="5dp"
+            android:layout_marginRight="5dp"
+            android:inputType="number"
+            android:singleLine="true"
+            android:gravity="center_horizontal"
+            android:hint="@string/boards_per_round_hint"/>
+
+    </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
+        android:textColor="@android:color/white"
         android:text="@string/my_seat"/>
 
     <RadioGroup

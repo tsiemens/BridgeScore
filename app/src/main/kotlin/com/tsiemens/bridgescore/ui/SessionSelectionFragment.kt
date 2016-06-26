@@ -3,6 +3,7 @@ package com.tsiemens.bridgescore.ui
 import android.app.ProgressDialog
 import android.os.AsyncTask
 import android.os.Bundle
+import android.preference.PreferenceManager
 import android.support.design.widget.FloatingActionButton
 import android.support.v7.app.AlertDialog
 import android.support.v7.widget.LinearLayoutManager
@@ -18,6 +19,7 @@ import com.tsiemens.bridgescore.api.getSessions
 import com.tsiemens.bridgescore.api.newSession
 import com.tsiemens.bridgescore.compareLong
 import com.tsiemens.bridgescore.orm.BridgeSession
+import com.tsiemens.bridgescore.preference.PREF_DEFAULT_SESSION_NAME
 import java.util.*
 
 class SessionSelectionFragment() : SyncConfigFragment() {
@@ -42,6 +44,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         sessListAdapter.onItemClick = { v, p ->
             val oldSelected = selectedSessionIdx()
             session.syncGuid = sessionList[p].id
+            session.name = sessionList[p].name
             sessListAdapter.notifyItemChanged(p)
             if(oldSelected != null) {
                 sessListAdapter.notifyItemChanged(oldSelected)
@@ -83,8 +86,15 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
     fun onAddSessionFabClick() {
         val dialog = NewRemoteSessionDialogFragment(activity!!.session)
-        dialog.onDoneAction = { sess ->
-            NewSessionTask().execute(sess) }
+        dialog.onDoneAction = { sess, saveDefault ->
+            if(saveDefault) {
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                prefs.edit()
+                        .putString(PREF_DEFAULT_SESSION_NAME, sess.name)
+                        .apply()
+            }
+            NewSessionTask().execute(sess)
+        }
         dialog.show(activity!!.fragmentManager, "new_session_dialog")
     }
 
@@ -203,6 +213,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
             if(newSessId != null) {
                 apiSess!!.id = newSessId
                 session.syncGuid = newSessId
+                session.name = apiSess!!.name
                 sessionList.add(apiSess!!)
                 activity!!.onNextButtonPressed()
             } else {
@@ -233,6 +244,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
             if(result!!) {
                 if(session.syncGuid == sessId) {
                     session.syncGuid  = null
+                    session.name = ""
                 }
                 for(i in 0 .. sessionList.size - 1) {
                     if(sessionList[i].id == sessId!!) {

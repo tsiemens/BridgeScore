@@ -49,8 +49,8 @@
     <string name="duplicate">Duplicate</string>
     <string name="rubber">Rubber</string>
     <string name="session_name_hint">Session name eg. "Tourney"</string>
-    <string name="team_name_hint">Team Name eg. "Alice &amp; Bob"</string>
     <string name="boards_per_round">Boards Per Round</string>
+    <string name="boards_per_round_hint">eg. 2</string>
     <string name="my_seat">My Seat</string>
     <string name="update_my_seat_on_all_boards">Update my seat on all boards</string>
 
@@ -94,8 +94,11 @@
     <string name="sync_config_header">Set up your bridge session to sync scores with other Bridgion users</string>
     <string name="sync_domain_header">Server Details</string>
     <string name="sync_domain_hint">domain eg. score.mybridgeclub.com</string>
-    <string name="sync_set_as_default">Save these as defaults</string>
     <string name="sync_view_only_hint">Your scores are automatically published.\nDisable this if your partner is publishing your scores for you.</string>
+    <string name="sync_team_header">Team Name</string>
+    <string name="team_name_hint">eg. "Alice &amp; Bob"</string>
+    <string name="set_as_defaults">Save these as defaults</string>
+    <string name="team_set_as_default">Save as default team name</string>
 
     <string name="sync_frag_title_config">Score Sync Setup</string>
     <string name="sync_frag_title_session">Session Selection</string>
@@ -103,6 +106,7 @@
     <string name="password_optional">password (optional)</string>
     <string name="password">password</string>
     <string name="sync_host_required">Domain is required</string>
+    <string name="team_name_required">Team name is required</string>
 
     <string name="new_remote_session_title_fmt">Create Bridge Session on %s</string>
     <string name="session_name_required">Session name is required</string>

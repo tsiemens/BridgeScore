@@ -1,69 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="20dp"
-    android:gravity="center_vertical"
     >
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
-        android:textAlignment="center"
-        android:textAppearance="?android:attr/textAppearanceMedium"
-        android:textStyle="bold"
-        android:textColor="@android:color/white"
-        android:layout_marginBottom="30dp"
-        android:text="@string/sync_config_header"/>
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textAppearance="?android:attr/textAppearanceMedium"
-        android:textColor="@android:color/white"
-        android:text="@string/sync_domain_header"/>
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center_vertical"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        >
 
-    <EditText
-        android:id="@+id/et_sync_domain"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/sync_domain_hint"
-        android:maxLines="1"
-        android:inputType="textUri"
-        android:textAlignment="center"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:textAlignment="center"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="30dp"
+            android:text="@string/sync_config_header"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="@android:color/white"
+            android:text="@string/sync_domain_header"/>
+
+        <EditText
+            android:id="@+id/et_sync_domain"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/sync_domain_hint"
+            android:maxLines="1"
+            android:inputType="textUri"
+            android:textAlignment="center"/>
 
 
-    <EditText
-        android:id="@+id/et_sync_domain_password"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/password_optional"
-        android:maxLines="1"
-        android:inputType="textPassword"
-        android:textAlignment="center"/>
+        <EditText
+            android:id="@+id/et_sync_domain_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/password_optional"
+            android:maxLines="1"
+            android:inputType="textPassword"
+            android:textAlignment="center"/>
 
-    <CheckBox
-        android:id="@+id/checkbox_sync_defaults"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@android:color/white"
-        android:text="@string/sync_set_as_default"/>
+        <CheckBox
+            android:id="@+id/checkbox_sync_defaults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/white"
+            android:text="@string/set_as_defaults"/>
 
-    <Switch
-        android:id="@+id/switch_view_only"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="30dp"
-        android:textAppearance="?android:attr/textAppearanceMedium"
-        android:textColor="@android:color/white"
-        android:checked="true"
-        android:text="Publish Board Scores"/>
+        <Switch
+            android:id="@+id/switch_view_only"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="@android:color/white"
+            android:checked="true"
+            android:text="Publish Board Scores"/>
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/sync_view_only_hint"/>
-</LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/sync_view_only_hint"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:textAppearance="?android:attr/textAppearanceMedium"
+            android:textColor="@android:color/white"
+            android:text="@string/sync_team_header"/>
+
+        <EditText
+            android:id="@+id/et_team_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:maxLines="1"
+            android:inputType="textPersonName"
+            android:textAlignment="center"
+            android:hint="@string/team_name_hint"/>
+
+        <CheckBox
+            android:id="@+id/checkbox_team_defaults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@android:color/white"
+            android:text="@string/team_set_as_default"/>
+
+    </LinearLayout>
+</ScrollView>

@@ -74,16 +74,9 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
     fun populateFields(view: View) {
         val bprEt = view.findViewById(R.id.et_boards_per_round) as EditText
         bprEt.text.clear()
-        val sessNameEt = view.findViewById(R.id.et_sess_name) as EditText
-        sessNameEt.text.clear()
-        val teamEt = view.findViewById(R.id.et_team_name) as EditText
-        teamEt.text.clear()
         val typeRg = view.findViewById(R.id.rg_session_type) as RadioGroup
         if(session == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-            sessNameEt.text.append(prefs.getString(PREF_DEFAULT_SESSION_NAME, ""))
-
-            teamEt.text.append(prefs.getString(PREF_DEFAULT_TEAM_NAME, ""))
 
             val defaultBpr = prefs.getInt(PREF_DEFAULT_BOARDS_PER_ROUND,
                             activity.resources.getInteger(R.integer.default_boards_per_round))
@@ -93,10 +86,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         } else {
             // Disallow changing session type
             typeRg.visibility = View.GONE
-            sessNameEt.text.append(session.name)
-            teamEt.text.append(myBoardSet!!.teamName)
             bprEt.text.append(session.boardsPerRound.toString())
-
             mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
         }
     }
@@ -111,8 +101,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         }
     }
 
-    fun writeToSession(session: BridgeSession, myBoardSet: BridgeBoardSet,
-                       boards: Iterable<BridgeBoard>? = null): Boolean {
+    fun writeToSession(session: BridgeSession, boards: Iterable<BridgeBoard>? = null): Boolean {
         val boardsPerRound: Int
         try {
             val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
@@ -146,12 +135,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
 
         session.boardsPerRound = boardsPerRound
         session.mySeatDefault = mySeat
-        session.name = (contentView!!.findViewById(R.id.et_sess_name) as EditText)
-                .text.toString()
         session.type = type
-
-        myBoardSet.teamName = (contentView!!.findViewById(R.id.et_team_name) as EditText)
-                .text.toString()
 
         if(this.session != null && mySeatUpdateCheckbox!!.isChecked) {
             for(board in boards!!) {
@@ -164,7 +148,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
 
 class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : DialogFragment() {
     var contentView: View? = null
-    var onDoneAction: ((ApiSession) -> Unit)? = null
+    var onDoneAction: ((ApiSession, Boolean) -> Unit)? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog? {
         val builder = AlertDialog.Builder(activity);
@@ -183,9 +167,10 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
     }
 
     fun populateFields(view: View) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
         val sessNameText = (view.findViewById(R.id.et_sess_name) as EditText)
         sessNameText.text.clear()
-        sessNameText.text.append(session!!.name)
+        sessNameText.text.append(prefs.getString(PREF_DEFAULT_SESSION_NAME, ""))
     }
 
     override fun onStart() {
@@ -201,8 +186,10 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
             Toast.makeText(activity, R.string.session_name_required, Toast.LENGTH_SHORT).show()
             return
         }
+        val saveAsDefault = (contentView!!.findViewById(R.id.checkbox_session_defaults) as CheckBox)
+            .isChecked
         val sess = ApiSession(0, sessName, session!!.timestamp)
-        onDoneAction!!(sess)
+        onDoneAction!!(sess, saveAsDefault)
         dialog.dismiss()
     }
 }
