@@ -38,7 +38,7 @@
             android:label="@string/title_activity_board_editor">
         </activity>
         <activity
-            android:name=".ui.BoardListActivity"
+            android:name=".ui.DuplicateBoardListActivity"
             android:label="@string/title_activity_board_list"
             android:theme="@style/AppTheme.NoActionBar">
         </activity>

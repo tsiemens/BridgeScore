@@ -179,7 +179,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun startSessionActivity(sessionId: Long) {
-        val intent = Intent(this, BoardListActivity::class.java)
+        val intent = Intent(this, DuplicateBoardListActivity::class.java)
         intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
         startActivity(intent)
     }

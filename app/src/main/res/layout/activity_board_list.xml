@@ -22,28 +22,27 @@
 
             <Spinner
                 android:id="@+id/spinner_round"
-                style="@style/AppBarSpinner"/>
+                style="@style/AppBarSpinner"
+                android:visibility="gone"/>
 
         </android.support.v7.widget.Toolbar>
 
+        <android.support.design.widget.TabLayout
+            android:id="@+id/tabs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:tabMode="fixed"
+            app:tabGravity="fill"
+            android:visibility="gone"/>
 
     </android.support.design.widget.AppBarLayout>
 
     <!-- Content -->
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/frag_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:context="ui.BoardListActivity"
-        tools:showIn="@layout/activity_board_list">
-
-        <android.support.v7.widget.RecyclerView
-            android:id="@+id/list"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
-
-    </LinearLayout>
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
     <!-- content end -->
 
     <android.support.design.widget.FloatingActionButton
@@ -53,7 +52,6 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/fab_margin"
         android:src="@drawable/ic_add_white_24dp"
-        app:layout_anchor="@id/list"
         app:layout_anchorGravity="bottom|end"
         app:layout_behavior="com.tsiemens.bridgescore.ui.ScrollAwareFABBehavior"/>
 

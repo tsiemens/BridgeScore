@@ -9,6 +9,7 @@
     <item android:id="@+id/compare"
           android:icon="@drawable/ic_compare_white_24dp"
           android:title="@string/compare"
+          android:visible="false"
           app:showAsAction="ifRoom"/>
     <item android:id="@+id/debug"
           android:title="@string/debug_screen"

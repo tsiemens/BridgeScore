@@ -15,6 +15,7 @@ import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import com.tsiemens.bridgescore.ui.BoardListActivity
+import com.tsiemens.bridgescore.ui.DuplicateBoardListActivity
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -46,7 +47,7 @@ class BoardListActivityTest {
     }
 
     @get:Rule
-    val activityRule = MyActivityTestRule(BoardListActivity::class.java)
+    val activityRule = MyActivityTestRule(DuplicateBoardListActivity::class.java)
 
     fun dataSetUp() {
         Orm.ormWrapper = OrmMocksWrapper()
@@ -57,7 +58,7 @@ class BoardListActivityTest {
         val sess = BridgeSession()
         sess.id = sessionId
         sess.boardsPerRound = 2
-        sess.name = "The group"
+        sess.name = "Sess name"
         sess.mySeatDefault = Seat.north
         sess.type = ContractBridgeType.duplicate
         sess.timestamp = 100
@@ -81,7 +82,7 @@ class BoardListActivityTest {
             Orm.save(board)
         }
 
-        currentRound = "Round 4"
+        currentRound = "All Rounds"
     }
 
     private fun checkBoardItemsVisible(boardNums: IntRange, visible: Boolean = true) {
@@ -101,8 +102,7 @@ class BoardListActivityTest {
 
     @Before
     fun sanityChecks() {
-        checkBoardItemsVisible(7 .. 7)
-        checkBoardItemsVisible(2 .. 6, visible = false)
+        checkBoardItemsVisible(2 .. 7)
         onView(withSpinnerText(currentRound)).check(viewVisible)
     }
 
@@ -116,14 +116,14 @@ class BoardListActivityTest {
         onView(withSpinnerText(currentRound)).perform(click())
         onView(withText(nextRound)).perform(click())
         onView(withSpinnerText(nextRound)).check(viewVisible)
-        onView(withSpinnerText(currentRound)).check(viewNotVisible)
-        currentRound = nextRound
+        if(nextRound != currentRound) {
+            onView(withSpinnerText(currentRound)).check(viewNotVisible)
+            currentRound = nextRound
+        }
     }
 
     @Test
     fun testCreateActivity() {
-        checkBoardItemsVisible(7 .. 7)
-        checkBoardItemsVisible(2 .. 6, visible = false)
         changeRoundSelected(0)
         checkBoardItemsVisible(2 .. 7)
     }
@@ -131,6 +131,7 @@ class BoardListActivityTest {
 
     @Test
     fun testDeleteLast() {
+        changeRoundSelected(4)
         onView(withText("7")).perform(click())
         onView(withId(R.id.delete)).perform(click())
 
@@ -155,6 +156,7 @@ class BoardListActivityTest {
 
     @Test
     fun testDeleteLastUndo() {
+        changeRoundSelected(4)
         onView(withText("7")).perform(click())
         onView(withId(R.id.delete)).perform(click())
 
