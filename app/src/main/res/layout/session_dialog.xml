@@ -25,12 +25,12 @@
         <RadioButton
             android:id="@+id/rb_rubber"
             style="@style/RadioButtonStyle"
-            android:enabled="false"
             android:text="@string/rubber"/>
 
     </RadioGroup>
 
     <LinearLayout
+        android:id="@+id/ll_boards_per_round"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal">

@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
-    tools:context="ui.BoardListActivity">
+    tools:context="ui.DuplicateBoardListActivity">
 
     <android.support.design.widget.AppBarLayout
         android:layout_width="match_parent"
@@ -22,18 +22,9 @@
 
             <Spinner
                 android:id="@+id/spinner_round"
-                style="@style/AppBarSpinner"
-                android:visibility="gone"/>
+                style="@style/AppBarSpinner"/>
 
         </android.support.v7.widget.Toolbar>
-
-        <android.support.design.widget.TabLayout
-            android:id="@+id/tabs"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:tabMode="fixed"
-            app:tabGravity="fill"
-            android:visibility="gone"/>
 
     </android.support.design.widget.AppBarLayout>
 

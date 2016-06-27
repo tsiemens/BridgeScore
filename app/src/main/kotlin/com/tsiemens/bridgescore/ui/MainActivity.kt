@@ -54,7 +54,10 @@ class MainActivity : AppCompatActivity() {
         recycler.layoutManager = layoutMgr
 
         adapter.circleDataViewId = R.id.tv_session_type
-        adapter.onItemClick = { v, i -> startSessionActivity( sessionList[i].id!! ) }
+        adapter.onItemClick = { v, i ->
+            val sess = sessionList[i]
+            startSessionActivity( sess.id!!, sess.type )
+        }
         adapter.onItemSelectorClick = { v, i ->
             if(selectedSessions.contains(sessionList[i].id)) {
                 selectedSessions.remove(sessionList[i].id)
@@ -178,8 +181,13 @@ class MainActivity : AppCompatActivity() {
         Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s2.id!!, s1.id!!) })
     }
 
-    fun startSessionActivity(sessionId: Long) {
-        val intent = Intent(this, DuplicateBoardListActivity::class.java)
+    fun startSessionActivity(sessionId: Long, type: ContractBridgeType) {
+        val clazz = when(type) {
+            ContractBridgeType.invalid -> throw IllegalArgumentException()
+            ContractBridgeType.duplicate -> DuplicateBoardListActivity::class.java
+            ContractBridgeType.rubber -> RubberBoardListActivity::class.java
+        }
+        val intent = Intent(this, clazz)
         intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
         startActivity(intent)
     }
@@ -192,7 +200,7 @@ class MainActivity : AppCompatActivity() {
                 val myBoards = BridgeBoardSet()
                 myBoards.sessionId = session.id!!
                 Orm.save(myBoards)
-                startSessionActivity(session.id!!)
+                startSessionActivity(session.id!!, session.type)
             }
             return true
         } else {

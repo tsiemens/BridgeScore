@@ -30,11 +30,13 @@ abstract class BoardListActivity : AppCompatActivity() {
 
     var isWaitingForBoardEditor = false
 
+    abstract fun contentLayoutId(): Int
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lastSavedInstanceState = savedInstanceState
 
-        setContentView(R.layout.activity_board_list)
+        setContentView(contentLayoutId())
         val toolbar = findViewById(R.id.toolbar) as Toolbar
         setSupportActionBar(toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
@@ -79,10 +81,6 @@ abstract class BoardListActivity : AppCompatActivity() {
             else -> return super.onOptionsItemSelected(item)
         }
         return true
-    }
-
-    fun getCurrentFragment(): BaseBoardListFragment {
-        return supportFragmentManager.findFragmentById(R.id.frag_container) as BaseBoardListFragment
     }
 
     private fun showSessionEditor() {

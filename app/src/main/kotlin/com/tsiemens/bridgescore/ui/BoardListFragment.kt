@@ -23,7 +23,7 @@ class BoardListFragment : BaseBoardListFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mAdapter = BoardListAdapter(activity.boardList, selectedBoards)
+        mAdapter = BoardListAdapter(brdActvity.boardList, selectedBoards)
     }
 
     override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
@@ -32,11 +32,11 @@ class BoardListFragment : BaseBoardListFragment() {
 
         val recycler = v.findViewById(R.id.list) as RecyclerView
         recycler.setHasFixedSize(true)
-        val layoutMgr = LinearLayoutManager(activity)
+        val layoutMgr = LinearLayoutManager(brdActvity)
         recycler.layoutManager = layoutMgr
 
         adapter.circleDataViewId = R.id.tv_board_number
-        adapter.onItemClick = { v, i -> activity.startBoardEditor(boardList[i].id) }
+        adapter.onItemClick = { v, i -> brdActvity.startBoardEditor(boardList[i].id) }
         adapter.onItemSelectorClick = { v, i ->
             if(selectedBoards.contains(boardList[i].id)) {
                 selectedBoards.remove(boardList[i].id)
@@ -46,17 +46,22 @@ class BoardListFragment : BaseBoardListFragment() {
             } else {
                 selectedBoards.add(boardList[i].id!!)
                 if(actionMode == null) {
-                    actionMode = activity.startSupportActionMode(BoardsActionModeCb())
+                    actionMode = brdActvity.startSupportActionMode(BoardsActionModeCb())
                 }
             }
         }
         recycler.adapter = adapter
 
-        val params = activity.findViewById(R.id.fab)!!.layoutParams as CoordinatorLayout.LayoutParams
+        val params = brdActvity.findViewById(R.id.fab)!!.layoutParams as CoordinatorLayout.LayoutParams
         params.anchorId = R.id.list
-        activity.findViewById(R.id.fab)!!.layoutParams = params
+        brdActvity.findViewById(R.id.fab)!!.layoutParams = params
 
         return v
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateBoardsView()
     }
 
     override fun updateBoardsView() {
@@ -65,7 +70,7 @@ class BoardListFragment : BaseBoardListFragment() {
 
     inner class BoardsActionModeCb() : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
-            MenuInflater(activity).inflate(R.menu.delete_action_menu, menu)
+            MenuInflater(brdActvity).inflate(R.menu.delete_action_menu, menu)
             return true
         }
 
@@ -76,23 +81,23 @@ class BoardListFragment : BaseBoardListFragment() {
         override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
             if(item!!.itemId == R.id.delete) {
                 // Clear previous delete queue
-                activity.processPendingDeletes(true)
+                brdActvity.processPendingDeletes(true)
 
                 for(board in boardList) {
                     if(selectedBoards.contains(board.id)) {
-                        activity.boardsToDelete.add(board.id!!)
+                        brdActvity.boardsToDelete.add(board.id!!)
                     }
                 }
 
-                boardList.removeAll { board -> activity.boardsToDelete.contains(board.id) }
-                activity.notifyBoardsListChanged()
+                boardList.removeAll { board -> brdActvity.boardsToDelete.contains(board.id) }
+                brdActvity.notifyBoardsListChanged()
 
-                val fab = activity.findViewById(R.id.fab)!!
-                Snackbar.make(fab, fmtString(activity, R.string.board_list_deleted_boards_fmt,
-                        activity.boardsToDelete.size), 5000)
+                val fab = brdActvity.findViewById(R.id.fab)!!
+                Snackbar.make(fab, fmtString(brdActvity, R.string.board_list_deleted_boards_fmt,
+                        brdActvity.boardsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {
-                                activity.processPendingDeletes(event !=
+                                brdActvity.processPendingDeletes(event !=
                                         Snackbar.Callback.DISMISS_EVENT_ACTION)
                             }
                         })

@@ -24,18 +24,18 @@ class DuplicateBoardListActivity : BoardListActivity() {
 
     var isInitialSpinnerUpdate = true
 
+    override fun contentLayoutId() = R.layout.activity_duplicate_board_list
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         supportActionBar!!.setDisplayShowTitleEnabled(false)
 
         val listFrag = BoardListFragment()
-        listFrag.activity = this
         supportFragmentManager.beginTransaction().add(R.id.frag_container, listFrag)
                 .setTransition(FragmentTransaction.TRANSIT_NONE)
                 .commit()
 
         roundsSpinner = findViewById(R.id.spinner_round) as Spinner
-        roundsSpinner!!.visibility = View.VISIBLE
         roundsSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, roundsList)
         roundsSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
         roundsSpinner!!.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
@@ -70,11 +70,6 @@ class DuplicateBoardListActivity : BoardListActivity() {
             }
             lastSavedInstanceState = null
         }
-    }
-
-    override fun onPause() {
-        processPendingDeletes(true)
-        super.onPause()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -147,6 +142,10 @@ class DuplicateBoardListActivity : BoardListActivity() {
             roundCnt = Math.ceil( boardCnt * 1.0 / session!!.boardsPerRound ).toInt()
         }
         return roundCnt
+    }
+
+    fun getCurrentFragment(): BaseBoardListFragment {
+        return supportFragmentManager.findFragmentById(R.id.frag_container) as BaseBoardListFragment
     }
 
     fun updateBoardList() {

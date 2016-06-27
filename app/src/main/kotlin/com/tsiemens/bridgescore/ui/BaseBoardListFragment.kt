@@ -5,13 +5,11 @@ import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
 abstract class BaseBoardListFragment : Fragment() {
-    private var mActivity: BoardListActivity? = null
-    var activity: BoardListActivity
-        get() = mActivity!!
-        set(a) { mActivity = a }
+    val brdActvity: BoardListActivity
+        get() = (activity!! as BoardListActivity)
 
     val boardList: ArrayList<BridgeBoard>
-        get() = activity.boardList
+        get() = brdActvity.boardList
 
     abstract fun updateBoardsView()
 }
