@@ -110,6 +110,18 @@ fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
     return overTrickPoints + underTrickPoints + insult
 }
 
+fun slamBonus(board: BridgeBoard, vul: Boolean): Int {
+    var slamBonus = 0
+    if(board.level == 7 && board.tricks == 13) {
+        // Grand slam
+        slamBonus = if(vul) 1500 else 1000
+    } else if(board.level == 6 && board.tricks >= 12) {
+        // Slam
+        slamBonus = if(vul) 750 else 500
+    }
+    return slamBonus
+}
+
 fun duplicateBoardScore(board: BridgeBoard): Int {
     val vul = duplicateContractVulnerability(board)
     val contractPoints = bridgeContractPoints(board)
@@ -121,15 +133,7 @@ fun duplicateBoardScore(board: BridgeBoard): Int {
         gameBonus = 50
     }
 
-    var slamBonus = 0
-    if(board.level == 7 && board.tricks == 13) {
-        // Grand slam
-        slamBonus = if(vul) 1500 else 1000
-    } else if(board.level == 6 && board.tricks >= 12) {
-        // Slam
-        slamBonus = if(vul) 750 else 500
-    }
-
+    val slamBonus = slamBonus(board, vul)
     val total = contractPoints + bridgeOtherAboveLineScore(board, vul) + gameBonus + slamBonus
     return if(board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0) total else -1 * total
 }
@@ -169,4 +173,121 @@ fun boardMatchpoints(boards: List<BridgeBoard>): Map<Long, Float> {
         }
     }
     return boardMatchpoints
+}
+
+data class RubberBridgeBoardScore(val weBelow: Int, val weAbove: Int,
+                                  val theyBelow: Int, val theyAbove: Int)
+
+fun rubberBoardScore(board: BridgeBoard, vul: Boolean): RubberBridgeBoardScore {
+    val contractPoints = bridgeContractPoints(board)
+
+    val honors = when(board.honors) {
+        Honors.none -> 0
+        Honors.allDecl -> 150
+        Honors.partialDecl -> 100
+        Honors.allDef -> -150
+        Honors.partialDef -> -100
+    }
+    val weDeclare = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
+
+    var declAbove = if(honors > 0) honors else 0
+    var defAbove = if(honors < 0) Math.abs(honors) else 0
+
+    val slamBonus = slamBonus(board, vul)
+    declAbove += slamBonus
+
+    val aboveLine = bridgeOtherAboveLineScore(board, vul)
+    if(aboveLine > 0) {
+        declAbove += aboveLine
+    } else {
+        defAbove -= aboveLine
+    }
+
+    val weAbove = if(weDeclare) declAbove else defAbove
+    val theyAbove = if(weDeclare) defAbove else declAbove
+
+    val weBelow = if(weDeclare) contractPoints else 0
+    val theyBelow = if(!weDeclare) contractPoints else 0
+    doAssert(weBelow + theyBelow == contractPoints)
+
+    return RubberBridgeBoardScore(weBelow = weBelow, weAbove = weAbove,
+            theyBelow = theyBelow, theyAbove = theyAbove)
+}
+
+data class RubberBelowScore(val points: Int, val we: Boolean, val endOfGame: Boolean,
+                            val endOfRubber: Boolean)
+
+class RubberScoreboard {
+    companion object {
+        val PTS_TO_GAME = 100
+    }
+
+    val weAbove = ArrayList<Int>()
+    val theyAbove = ArrayList<Int>()
+    val below = ArrayList<RubberBelowScore>()
+
+    private var weGamesInRubber = 0
+    private var theyGamesInRubber = 0
+
+    private var wePtsToGame = PTS_TO_GAME
+    private var theyPtsToGame = PTS_TO_GAME
+
+    fun addBoard(board: BridgeBoard) {
+        val weDeclare = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
+        val vul = (weDeclare && weGamesInRubber > 0) || (!weDeclare && theyGamesInRubber > 0)
+        val scores = rubberBoardScore(board, vul)
+
+        if(scores.weAbove > 0) {
+            weAbove.add(scores.weAbove)
+        }
+        if(scores.theyAbove > 0) {
+            theyAbove.add(scores.theyAbove)
+        }
+
+        if(scores.weBelow > 0 || scores.theyBelow > 0) {
+            wePtsToGame -= scores.weBelow
+            theyPtsToGame -= scores.theyBelow
+
+            val belowPoints = if (scores.weBelow > 0) scores.weBelow else scores.theyBelow
+            val we = scores.weBelow > 0
+            val endOfGame = wePtsToGame <= 0 || theyPtsToGame <= 0
+            var endOfRubber = false
+
+            // Cut off the legs and check for rubber
+            if(endOfGame) {
+                doAssert(scores.weBelow > 0 != scores.theyBelow > 0)
+                wePtsToGame = PTS_TO_GAME
+                theyPtsToGame = PTS_TO_GAME
+
+                if(scores.weBelow > 0) {
+                    weGamesInRubber++
+                } else {
+                    theyGamesInRubber++
+                }
+
+                if(weGamesInRubber == 2) {
+                    weAbove.add(if(theyGamesInRubber == 0) 700 else 500)
+                } else if(theyGamesInRubber == 2) {
+                    theyAbove.add(if(weGamesInRubber == 0) 700 else 500)
+                }
+
+                if(weGamesInRubber == 2 || theyGamesInRubber == 2) {
+                    weGamesInRubber = 0
+                    theyGamesInRubber = 0
+                    endOfRubber = true
+                }
+            }
+
+            val belowScore = RubberBelowScore(belowPoints, we, endOfGame, endOfRubber)
+            below.add(belowScore)
+        }
+    }
+}
+
+fun rubberScoreboard(boards: List<BridgeBoard>): RubberScoreboard {
+    val scoreboard = RubberScoreboard()
+    for(board in boards) {
+        scoreboard.addBoard(board)
+    }
+    return scoreboard
 }

@@ -46,3 +46,11 @@ enum class Vulnerability {
     ew,
     both
 }
+
+enum class Honors {
+    none,
+    allDecl,
+    partialDecl,
+    allDef,
+    partialDef
+}

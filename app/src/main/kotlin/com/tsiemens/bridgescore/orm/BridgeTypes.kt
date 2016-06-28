@@ -11,7 +11,7 @@ class BridgeBoard(var boardNumber: Int = 0,
                   var tricks: Int = 0,
                   var declarer: Seat = Seat.invalid,
                   var mySeat: Seat = Seat.invalid,
-                  var honors: Boolean = false,
+                  var honors: Honors = Honors.none,
                   var boardSetId: Long? = null) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id
@@ -33,10 +33,11 @@ class BridgeBoard(var boardNumber: Int = 0,
     }
 
     override fun toString(): String {
+        val honorsStr = if(honors != Honors.none) "plus " + honors.name + " honors" else ""
         return String.format(
                 "BridgeBoard(%d, %d %s %s (dclr: %s) - %d tricks made %s- played from %s )",
                 boardNumber, level, suit, doubled, declarer, tricks,
-                if(honors) "plus honors " else "", mySeat)
+                honorsStr, mySeat)
     }
 }
 

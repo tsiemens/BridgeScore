@@ -2,6 +2,7 @@ package com.tsiemens.bridgescore.ui
 
 import android.content.Context
 import android.content.res.Resources
+import android.util.DisplayMetrics
 import android.widget.RadioGroup
 import android.widget.TextView
 import com.tsiemens.bridgescore.orm.BridgeSession
@@ -102,4 +103,9 @@ fun setDirectionText(tv: TextView, northSouth: Boolean) {
     // Ignore method deprecation. New version requires api 23
     val color = tv.context.resources!!.getColor(if(northSouth) R.color.colorNS else R.color.colorEW)
     tv.setTextColor(color)
+}
+
+fun dpToPx(ctx: Context, dp: Int): Int {
+    val displayMetrics = ctx.getResources().getDisplayMetrics();
+    return (dp* displayMetrics.density).toInt()
 }

@@ -22,6 +22,7 @@ class RubberBoardListActivity : BoardListActivity() {
         pagerAdapter = ViewPagerAdapter(supportFragmentManager)
         // TODO strings.xml
         pagerAdapter!!.addFrag(BoardListFragment(), "Boards")
+        pagerAdapter!!.addFrag(RubberScoreboardFragment(), "Scoreboard")
         fragPager!!.adapter = pagerAdapter!!
 
         val tabs = findViewById(R.id.tabs) as TabLayout
