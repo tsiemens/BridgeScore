@@ -6,10 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import com.tsiemens.bridgescore.Doubled
-import com.tsiemens.bridgescore.R
-import com.tsiemens.bridgescore.duplicateBoardScore
-import com.tsiemens.bridgescore.duplicateContractVulnerability
+import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.OrmRecord
 
@@ -112,5 +109,12 @@ fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBo
         setBoardPointsText(scoreTv, score, pointsFmt)
     } else {
         scoreTv.text = ""
+    }
+
+    val honorsTv = holder.itemView!!.findViewById(R.id.tv_honors) as TextView?
+    if(honorsTv != null) {
+        honorsTv.text = if(board.honors != Honors.none) fmtString(honorsTv.context,
+                R.string.contract_honors_fmt, honorsTv.context.getString(board.honors.strRes))
+                else ""
     }
 }

@@ -154,6 +154,8 @@ abstract class BoardListActivity : AppCompatActivity() {
         Collections.sort(boardList, { s1, s2 -> Integer.compare(s1.boardNumber, s2.boardNumber) })
     }
 
+    abstract fun getContractType(): ContractBridgeType
+
     fun startBoardEditor(boardId: Long? = null) {
         val intent = Intent(this, BoardEditActivity::class.java)
         intent.putExtra(BoardEditActivity.BOARD_SET_ID, boardSet!!.id)
@@ -168,7 +170,7 @@ abstract class BoardListActivity : AppCompatActivity() {
             // Go to latest round when adding a new board
             isWaitingForBoardEditor = true
         }
-        intent.putExtra(BoardEditActivity.SHOW_VUL_KEY, true)
+        intent.putExtra(BoardEditActivity.CONTRACT_TYPE, getContractType())
         intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
         startActivity(intent)
     }

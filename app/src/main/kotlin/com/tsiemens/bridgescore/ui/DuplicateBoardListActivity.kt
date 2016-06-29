@@ -175,6 +175,8 @@ class DuplicateBoardListActivity : BoardListActivity() {
         return duplicateBoardScore(board)
     }
 
+    override  fun getContractType(): ContractBridgeType = ContractBridgeType.duplicate
+
     /**
      * Handles deletions of boards from fragments to notify that the boardsList has been modified
      * */

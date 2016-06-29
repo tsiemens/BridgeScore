@@ -47,10 +47,10 @@ enum class Vulnerability {
     both
 }
 
-enum class Honors {
-    none,
-    allDecl,
-    partialDecl,
-    allDef,
-    partialDef
+enum class Honors(val strRes: Int) {
+    none(R.string.honors_none),
+    all(R.string.honors_all),
+    partial(R.string.honors_part),
+    allDef(R.string.honors_all_def),
+    partialDef(R.string.honors_part_def)
 }

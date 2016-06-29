@@ -21,11 +21,11 @@ import java.util.*
 class BoardEditActivity : AppCompatActivity() {
 
     companion object Consts {
-        val SHOW_VUL_KEY = "show_vulnerable"
         val MY_SEAT_KEY = "my_seat"
         val BOARD_SET_ID = "board_set_id" // required
         val BOARD_ID = "board_id"
         val DEFAULT_BOARD_NUMBER = "default_board_number"
+        val CONTRACT_TYPE = "contract_type"
 
         private val MAX_BOARD_NUM = 99
     }
@@ -46,6 +46,10 @@ class BoardEditActivity : AppCompatActivity() {
 
     var vulnerableTv: TextView? = null
 
+    var honorsSpinner: Spinner? = null
+
+    var contractType = ContractBridgeType.invalid
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_board_edit)
@@ -58,9 +62,12 @@ class BoardEditActivity : AppCompatActivity() {
         boardId = intent.getLongExtra(BOARD_ID, -1)
         boardId = if(boardId == -1L) null else boardId
 
-        val showVul = intent.getBooleanExtra(SHOW_VUL_KEY, true)
+        contractType = intent.getSerializableExtra(CONTRACT_TYPE) as ContractBridgeType
+        doAssert(contractType != ContractBridgeType.invalid)
+
         vulnerableTv = findViewById(R.id.tv_vul) as TextView
-        vulnerableTv!!.visibility = if(showVul) View.VISIBLE else View.GONE
+        vulnerableTv!!.visibility = if(contractType == ContractBridgeType.duplicate) View.VISIBLE
+            else View.GONE
 
         val boardNoEt = findViewById(R.id.et_board) as EditText
         boardNoEt.addTextChangedListener(object : TextWatcher {
@@ -112,6 +119,17 @@ class BoardEditActivity : AppCompatActivity() {
         (findViewById(R.id.rg_made) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
             updateTricksSpinner()
         }
+
+        // Honors
+        findViewById(R.id.ll_honors)!!.visibility =
+                if(contractType == ContractBridgeType.rubber) View.VISIBLE else View.GONE
+
+        honorsSpinner = findViewById(R.id.spinner_honors) as Spinner
+        val honorsList = Honors.values().map { honors -> getString(honors.strRes) }
+        val honorsSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
+                honorsList)
+        honorsSpinnerAdapter.setDropDownViewResource(R.layout.simple_spinner_item)
+        honorsSpinner!!.adapter = honorsSpinnerAdapter
 
         setValuePresets()
     }
@@ -233,6 +251,8 @@ class BoardEditActivity : AppCompatActivity() {
         tricksSpinner!!.setSelection(if(made) tricksList.indexOf(board.tricks - 6)
                                      else tricksList.indexOf(board.relativeTricks()))
 
+        honorsSpinner!!.setSelection(Honors.values().indexOf(board.honors))
+
         updateVulnerableView()
     }
 
@@ -294,6 +314,14 @@ class BoardEditActivity : AppCompatActivity() {
             R.id.rb_made -> return MadeOrDown.made
             R.id.rb_down -> return MadeOrDown.down
             else -> return MadeOrDown.invalid
+        }
+    }
+
+    private fun getHonors(): Honors {
+        if(contractType == ContractBridgeType.rubber) {
+            return Honors.values()[honorsSpinner!!.selectedItemPosition]
+        } else {
+            return Honors.none
         }
     }
 
@@ -384,6 +412,8 @@ class BoardEditActivity : AppCompatActivity() {
             return
         }
 
+        val honors = getHonors()
+
         board.boardNumber = boardNo
         board.mySeat = mySeat
         board.declarer = declarer
@@ -392,7 +422,7 @@ class BoardEditActivity : AppCompatActivity() {
         board.doubled = x
         board.tricks = tricks
         board.boardSetId = boardSetId
-        // TODO honors
+        board.honors = honors
 
         Orm.save(board)
         finish()

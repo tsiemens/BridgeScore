@@ -91,14 +91,19 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
     }
 
     fun addBelowLine(rubber: Boolean) {
+        if(rubber) {
+            addSingleBelowLine(3)
+        }
+        addSingleBelowLine(5)
+    }
+
+    fun addSingleBelowLine(bottomMarginDp: Int) {
         val belowll = view!!.findViewById(R.id.ll_below_line) as LinearLayout
 
         val horizLine = View(activity)
         horizLine.setBackgroundColor(activity.getColor(R.color.colorTextDisabled))
-
-        val height = dpToPx(activity, if(rubber) 3 else 1)
-        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)
-        params.bottomMargin = dpToPx(activity, 5)
+        val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2)
+        params.bottomMargin = dpToPx(activity, bottomMarginDp)
         horizLine.layoutParams = params
 
         belowll.addView(horizLine)

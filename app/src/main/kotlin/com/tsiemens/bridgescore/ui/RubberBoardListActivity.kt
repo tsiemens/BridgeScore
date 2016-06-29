@@ -56,6 +56,8 @@ class RubberBoardListActivity : BoardListActivity() {
 
     override fun boardDisplayScore(board: BridgeBoard): Int? = null
 
+    override  fun getContractType(): ContractBridgeType = ContractBridgeType.rubber
+
     inner class ViewPagerAdapter(mgr: FragmentManager) : FragmentPagerAdapter(mgr) {
         val fragments = ArrayList<BaseBoardListFragment>();
         val fragmentTitles = ArrayList<String>();

@@ -98,7 +98,7 @@ class BoardListFragment : BaseBoardListFragment() {
                         brdActvity.boardsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {
                             override fun onDismissed(snackbar: Snackbar?, event: Int) {
-                                brdActvity.processPendingDeletes(event !=
+                                (activity as BoardListActivity?)?.processPendingDeletes(event !=
                                         Snackbar.Callback.DISMISS_EVENT_ACTION)
                             }
                         })

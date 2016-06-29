@@ -33,6 +33,12 @@
     <string name="compare">Compare Scores</string>
     <string name="clear_board_sets">Clear Imported</string>
 
+    <string name="honors_none">None</string>
+    <string name="honors_all">All</string>
+    <string name="honors_part">Partial</string>
+    <string name="honors_all_def">All (defence)</string>
+    <string name="honors_part_def">Partial (defence)</string>
+
     <!-- Main -->
     <string name="about_title_fmt">About %s</string>
     <string name="about_version_copy_fmt">v%1$s (build %2$d)\n\n%3$s</string>
@@ -79,6 +85,8 @@
     <string name="we_header">WE</string>
     <string name="they_header">THEY</string>
 
+    <string name="contract_honors_fmt">w/ honors: %s</string>
+
     <!-- Board Editor -->
     <string name="board_editor_vul_fmt">Vul: %s</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
@@ -88,6 +96,8 @@
     <string name="board_editor_no_level">Select the contract level</string>
     <string name="board_editor_no_suit">Select the contract suit</string>
     <string name="board_editor_no_tricks">Enter the tricks made</string>
+
+    <string name="honors_header">Honors:</string>
 
     <!-- Duplicate comparisons -->
     <string name="total">Total</string>

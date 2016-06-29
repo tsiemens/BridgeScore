@@ -183,8 +183,8 @@ fun rubberBoardScore(board: BridgeBoard, vul: Boolean): RubberBridgeBoardScore {
 
     val honors = when(board.honors) {
         Honors.none -> 0
-        Honors.allDecl -> 150
-        Honors.partialDecl -> 100
+        Honors.all -> 150
+        Honors.partial -> 100
         Honors.allDef -> -150
         Honors.partialDef -> -100
     }

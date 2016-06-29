@@ -24,14 +24,16 @@ class BridgeScoringTest {
     val XX = Doubled.redoubled
 
     fun board(boardNo: Int, level: Int, suit: Suit, doubled: Doubled, plusOrMinus: Int,
-                        declarer: Seat, mySeat: Seat, id: Long = 0L) : BridgeBoard {
+              declarer: Seat, mySeat: Seat, honors: Honors = Honors.none,
+              id: Long = 0L) : BridgeBoard {
         val board = BridgeBoard(boardNumber = boardNo,
                 level = level,
                 suit = suit,
                 doubled = doubled,
                 tricks = 6 + level + plusOrMinus,
                 declarer = declarer,
-                mySeat = mySeat)
+                mySeat = mySeat,
+                honors = honors)
         board.id = id
         return board
     }
@@ -134,5 +136,112 @@ class BridgeScoringTest {
         assertEquals(matchpoints[1], 1.0f)
         assertEquals(matchpoints[2], 1.0f)
         assertEquals(matchpoints[3], 1.0f)
+    }
+
+    class Rubber(val weAbove: Int, val weBelow: Int, val theyAbove: Int, val theyBelow: Int,
+                 val boards: List<BridgeBoard>) {
+        fun check() {
+            val scores = rubberScoreboard(boards)
+            var weAboveSum = 0
+            var weBelowSum = 0
+            var theyAboveSum = 0
+            var theyBelowSum = 0
+            for(below in scores.below) {
+                if(below.we) {
+                    weBelowSum += below.points
+                } else {
+                    theyBelowSum += below.points
+                }
+            }
+            for(above in scores.weAbove) {
+                weAboveSum += above
+            }
+            for(above in scores.theyAbove) {
+                theyAboveSum += above
+            }
+
+            assertEquals(weAbove, weAboveSum)
+            assertEquals(weBelow, weBelowSum)
+            assertEquals(theyAbove, theyAboveSum)
+            assertEquals(theyBelow, theyBelowSum)
+        }
+    }
+
+    fun rubber(wa: Int, wb: Int, ta: Int, tb: Int, vararg boards: BridgeBoard): Rubber {
+        return Rubber(wa, wb, ta, tb, boards.asList())
+    }
+
+    @Test
+    fun rubberScoreTest() {
+        rubber(0, 0, 0, 0).check()
+
+        rubber(0, 140, 0, 130,
+                board(1, 4, SP, U, 0, N, N),
+                board(2, 3, SP, U, 0, W, N),
+                board(3, 1, NT, U, 0, E, N),
+                board(4, 1, C, U, 0, S, N)
+                ).check()
+
+        rubber(0, 0, 50, 0,
+                board(1, 4, SP, U, -1, N, N)
+        ).check()
+
+        rubber(150, 120, 0, 0,
+                board(1, 4, SP, U, 0, N, N, honors = Honors.all)
+        ).check()
+
+        rubber(0, 120, 150, 0,
+                board(1, 4, SP, U, 0, N, N, honors = Honors.allDef)
+        ).check()
+
+        rubber(100, 120, 0, 0,
+                board(1, 4, SP, U, 0, N, N, honors = Honors.partial)
+        ).check()
+
+        rubber(0, 120, 100, 0,
+                board(1, 4, SP, U, 0, N, N, honors = Honors.partialDef)
+        ).check()
+
+        rubber(0, 210, 0, 0,
+                board(1, 4, SP, U, 0, N, N),
+                board(2, 3, SP, U, 0, N, N)
+        ).check()
+
+        // Make rubber with and without opponent opposition
+        rubber(700, 320, 500, 260,
+                board(1, 4, SP, U, 0, N, N),
+                board(2, 5, D, U, 0, N, N),
+                board(3, 4, D, U, 0, W, N),
+                board(4, 4, D, U, 0, W, N),
+                board(5, 3, NT, U, 0, S, N),
+                board(6, 5, D, U, 0, W, N)
+        ).check()
+
+        // Rubber with partial opposition
+        rubber(700, 220, 0, 60,
+                board(1, 4, SP, U, 0, N, N),
+                board(4, 3, D, U, 0, W, N),
+                board(2, 5, D, U, 0, N, N)
+        ).check()
+
+        // Vuln and non-vuln undertricks
+        rubber(100, 0, 50, 120,
+                board(1, 4, SP, U, -1, N, N),
+                board(4, 4, SP, U, 0, W, N),
+                board(2, 5, D, U, -1, W, N)
+        ).check()
+
+        // Vuln doubled undertricks
+        rubber(1100, 0, 0, 120,
+                board(4, 4, SP, U, 0, W, N),
+                board(2, 5, D, X, -4, W, N)
+        ).check()
+
+        // Vuln gone after rubber
+        rubber(50, 0, 700, 240,
+                board(4, 4, SP, U, 0, W, N),
+                board(4, 4, SP, U, 0, W, N),
+                board(2, 5, D, U, -1, W, N)
+        ).check()
     }
 }
