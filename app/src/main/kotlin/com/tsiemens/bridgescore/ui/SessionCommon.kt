@@ -101,8 +101,8 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 view.findViewById(R.id.ll_boards_per_round).visibility = View.GONE
             } else {
                 bprEt.text.append(session.boardsPerRound.toString())
-                mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
             }
+            mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
         }
     }
 

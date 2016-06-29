@@ -7,6 +7,7 @@ import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.view.*
+import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
@@ -136,7 +137,8 @@ class BoardListFragment : BaseBoardListFragment() {
                                         board.mySeat.clockwiseDistFrom(board.declarer))
                     })
 
-            bindBoardContractViewHolder(holder, board, getString(R.string.made))
+            bindBoardContractViewHolder(holder, board, getString(R.string.made),
+                    brdActvity.boardDisplayScore(board), brdActvity.boardIsVulnerable(board))
 
             onBindViewHolderCommon(holder, board)
         }

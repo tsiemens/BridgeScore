@@ -83,7 +83,8 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
 }
 
 fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBoard,
-                                madeText: String, pointsFmt: String = "%s") {
+                                madeText: String, score: Int?, vuln: Boolean,
+                                pointsFmt: String = "%s") {
     (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
             suitImageResId(board.suit))
     getTextView(holder, R.id.tv_level).text = board.level.toString()
@@ -95,8 +96,7 @@ fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBo
         else -> madeText
     }
 
-    getTextView(holder, R.id.tv_vul).visibility =
-            if(duplicateContractVulnerability(board)) View.VISIBLE else View.GONE
+    getTextView(holder, R.id.tv_vul).visibility = if(vuln) View.VISIBLE else View.GONE
 
     getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
         Doubled.invalid -> throw IllegalStateException("Invalid doubled")
@@ -107,7 +107,10 @@ fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBo
     getTextView(holder, R.id.tv_doubled).visibility = if(board.doubled == Doubled.undoubled)
         View.GONE else View.VISIBLE
 
-    val score = duplicateBoardScore(board)
     val scoreTv = getTextView(holder, R.id.tv_score)
-    setBoardPointsText(scoreTv, score, pointsFmt)
+    if(score != null) {
+        setBoardPointsText(scoreTv, score, pointsFmt)
+    } else {
+        scoreTv.text = ""
+    }
 }

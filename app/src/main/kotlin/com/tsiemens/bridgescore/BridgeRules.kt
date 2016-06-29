@@ -225,6 +225,7 @@ class RubberScoreboard {
     val weAbove = ArrayList<Int>()
     val theyAbove = ArrayList<Int>()
     val below = ArrayList<RubberBelowScore>()
+    val boardVuln = HashMap<Int, Boolean>()
 
     private var weGamesInRubber = 0
     private var theyGamesInRubber = 0
@@ -236,6 +237,7 @@ class RubberScoreboard {
         val weDeclare = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
         val vul = (weDeclare && weGamesInRubber > 0) || (!weDeclare && theyGamesInRubber > 0)
         val scores = rubberBoardScore(board, vul)
+        boardVuln.put(board.boardNumber, vul)
 
         if(scores.weAbove > 0) {
             weAbove.add(scores.weAbove)

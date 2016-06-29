@@ -7,10 +7,13 @@ import android.support.v4.app.FragmentManager
 import android.support.v4.app.FragmentPagerAdapter
 import android.support.v4.view.ViewPager
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
 class RubberBoardListActivity : BoardListActivity() {
     override fun contentLayoutId() = R.layout.activity_rubber_board_list
+
+    var scoreboard: RubberScoreboard? = null
 
     var fragPager: ViewPager? = null
     var pagerAdapter: ViewPagerAdapter? = null
@@ -20,9 +23,8 @@ class RubberBoardListActivity : BoardListActivity() {
 
         fragPager = findViewById(R.id.view_pager) as ViewPager
         pagerAdapter = ViewPagerAdapter(supportFragmentManager)
-        // TODO strings.xml
-        pagerAdapter!!.addFrag(BoardListFragment(), "Boards")
-        pagerAdapter!!.addFrag(RubberScoreboardFragment(), "Scoreboard")
+        pagerAdapter!!.addFrag(BoardListFragment(), getString(R.string.rubber_tab_boards))
+        pagerAdapter!!.addFrag(RubberScoreboardFragment(), getString(R.string.rubber_tab_scoreboard))
         fragPager!!.adapter = pagerAdapter!!
 
         val tabs = findViewById(R.id.tabs) as TabLayout
@@ -38,20 +40,21 @@ class RubberBoardListActivity : BoardListActivity() {
         updateBoardList()
     }
 
-    fun getCurrentFragment(): BaseBoardListFragment {
-        return pagerAdapter!!.fragments[fragPager!!.currentItem]
-    }
-
     fun updateBoardList() {
         boardList.clear()
         boardList.addAll(nonDeletedBoards())
         sortBoardList()
-        val frag = getCurrentFragment()
-        // If frag is not resumed, this will happen automatically when it does
-        if(frag.isResumed) {
-            frag.updateBoardsView()
-        }
+
+        scoreboard = rubberScoreboard(boardList)
+
+        notifyBoardsListChanged()
     }
+
+    override fun boardIsVulnerable(board: BridgeBoard): Boolean {
+        return scoreboard!!.boardVuln[board.boardNumber] ?: false
+    }
+
+    override fun boardDisplayScore(board: BridgeBoard): Int? = null
 
     inner class ViewPagerAdapter(mgr: FragmentManager) : FragmentPagerAdapter(mgr) {
         val fragments = ArrayList<BaseBoardListFragment>();
@@ -80,7 +83,12 @@ class RubberBoardListActivity : BoardListActivity() {
      * Handles deletions of boards from fragments to notify that the boardsList has been modified
      * */
     override fun notifyBoardsListChanged() {
-        getCurrentFragment().updateBoardsView()
+        // If frag is not resumed, this will happen automatically when it does
+        for(frag in pagerAdapter!!.fragments) {
+            if (frag.isResumed) {
+                frag.updateBoardsView()
+            }
+        }
     }
 
     /**

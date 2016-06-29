@@ -9,6 +9,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
 class DuplicateBoardListActivity : BoardListActivity() {
@@ -164,6 +165,14 @@ class DuplicateBoardListActivity : BoardListActivity() {
         }
         sortBoardList()
         getCurrentFragment().updateBoardsView()
+    }
+
+    override fun boardIsVulnerable(board: BridgeBoard): Boolean {
+        return duplicateContractVulnerability(board)
+    }
+
+    override fun boardDisplayScore(board: BridgeBoard): Int? {
+        return duplicateBoardScore(board)
     }
 
     /**

@@ -24,7 +24,7 @@
                 android:layout_weight="0.25"
                 android:textAlignment="textStart"
                 android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="WE"/>
+                android:text="@string/we_header"/>
 
             <TextView
                 android:id="@+id/tv_rubber_we_pts_total"
@@ -56,7 +56,7 @@
                 android:layout_weight="0.25"
                 android:textAlignment="textEnd"
                 android:textAppearance="?android:attr/textAppearanceLarge"
-                android:text="THEY"/>
+                android:text="@string/they_header"/>
 
 
         </LinearLayout>

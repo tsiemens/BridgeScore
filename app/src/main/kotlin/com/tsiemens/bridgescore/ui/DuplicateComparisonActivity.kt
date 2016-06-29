@@ -440,7 +440,9 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             setDirectionText(getTextView(holder, R.id.tv_direction), board.playerIsNorthSouth())
 
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
-            bindBoardContractViewHolder(holder, board, "-", pointsFmt = "(%s)")
+            bindBoardContractViewHolder(holder, board, "-",
+                    duplicateBoardScore(board), duplicateContractVulnerability(board),
+                    pointsFmt = "(%s)")
         }
     }
 

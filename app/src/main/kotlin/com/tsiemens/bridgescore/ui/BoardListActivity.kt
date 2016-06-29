@@ -91,6 +91,10 @@ abstract class BoardListActivity : AppCompatActivity() {
 
     abstract fun updateAllViews()
 
+    abstract fun boardIsVulnerable(board: BridgeBoard): Boolean
+
+    abstract fun boardDisplayScore(board: BridgeBoard): Int?
+
     private fun updateSessionDetails(sessFrag: EditSessionDialogFragment): Boolean {
         val originalSeat = session!!.mySeatDefault
         if(sessFrag.writeToSession(session!!, boards.values)) {
