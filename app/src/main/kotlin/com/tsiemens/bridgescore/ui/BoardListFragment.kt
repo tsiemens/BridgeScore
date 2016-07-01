@@ -126,16 +126,26 @@ class BoardListFragment : BaseBoardListFragment() {
 
             getTextView(holder, R.id.tv_my_position).text = board.mySeat.name
             getTextView(holder, R.id.tv_board_number).text = board.boardNumber.toString()
-            getTextView(holder, R.id.tv_my_position).text =
-                    getString(when(board.mySeat.clockwiseDistFrom(board.declarer)) {
-                        0 -> R.string.declarer
-                        1, 3 -> R.string.defence
-                        2 -> R.string.dummy
-                        else -> throw IllegalStateException(
-                                "Unexpected dist from declarer. My Seat: " + board.mySeat +
-                                        "Decl: " + board.declarer + "dist: " +
-                                        board.mySeat.clockwiseDistFrom(board.declarer))
-                    })
+
+            val myPosTv = getTextView(holder, R.id.tv_my_position)
+            if(board.level == 0) {
+                myPosTv.text = ""
+            } else {
+                myPosTv.text =
+                        getString(when (board.mySeat.clockwiseDistFrom(board.declarer)) {
+                            0 -> R.string.declarer
+                            1, 3 -> R.string.defence
+                            2 -> R.string.dummy
+                            else -> throw IllegalStateException(
+                                    "Unexpected dist from declarer. My Seat: " + board.mySeat +
+                                            "Decl: " + board.declarer + "dist: " +
+                                            board.mySeat.clockwiseDistFrom(board.declarer))
+                        })
+            }
+
+            // This will center the "No Bid" view
+            holder.itemView.findViewById(R.id.ll_tricks_and_position).visibility =
+                if(board.level == 0) View.GONE else View.VISIBLE
 
             bindBoardContractViewHolder(holder, board, getString(R.string.made),
                     brdActvity.boardDisplayScore(board), brdActvity.boardIsVulnerable(board))

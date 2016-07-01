@@ -7,9 +7,6 @@ It is also compatible with [bridgescoreserver](https://bitbucket.org/tsiemens/br
 which is used to sync scores between players to calculate Duplicate matchpoints.
 Though it is not specified, for security reasons, the server must be hosted using HTTPS.
 
-### TODO
-* Rubber Bridge scoring
-
 ### Technical Details
 This app is partly a personal experiment in using the new [Kotlin](https://kotlinlang.org/)
  language, which is meant to interop easily with Java, and offers features like a nicer

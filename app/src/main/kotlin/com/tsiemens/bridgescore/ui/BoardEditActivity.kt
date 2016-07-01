@@ -4,6 +4,7 @@ import android.content.Context
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
+import android.support.v7.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Menu
@@ -80,12 +81,12 @@ class BoardEditActivity : AppCompatActivity() {
 
         })
 
-        val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.invalid.name)
+        val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.none.name)
         val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
 
-        if(initMySeat != Seat.invalid) {
+        if(initMySeat != Seat.none) {
             mySeatRg.check(when (initMySeat) {
-                Seat.invalid -> throw AssertionError()
+                Seat.none -> throw AssertionError()
                 Seat.north -> R.id.rb_north
                 Seat.east -> R.id.rb_east
                 Seat.south -> R.id.rb_south
@@ -100,7 +101,7 @@ class BoardEditActivity : AppCompatActivity() {
 
         mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat) as RadioGroup,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
-        setMySeatControlsVisible(initMySeat == Seat.invalid)
+        setMySeatControlsVisible(initMySeat == Seat.none)
 
         declarerSeatHelper = SeatSelectionHelper(findViewById(R.id.rg_declarer) as RadioGroup,
                 R.id.rb_north2, R.id.rb_east2, R.id.rb_south2, R.id.rb_west2)
@@ -136,14 +137,16 @@ class BoardEditActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
-        inflater.inflate(R.menu.board_edit_menu, menu);
-        return true;
+        inflater.inflate(R.menu.board_edit_menu, menu)
+        menu!!.findItem(R.id.no_bid).isVisible = contractType == ContractBridgeType.duplicate
+        return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.save -> saveAndQuit()
+            R.id.no_bid -> showNoBidDialog()
             else -> return super.onOptionsItemSelected(item)
         }
         return true
@@ -160,7 +163,7 @@ class BoardEditActivity : AppCompatActivity() {
                 val focus = this.currentFocus;
                 if (focus != null) {
                     val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-                    imm.hideSoftInputFromWindow(focus.windowToken, 0);
+                    imm.hideSoftInputFromWindow(focus.windowToken, 0)
                 }
             }, 50)
         }
@@ -201,7 +204,7 @@ class BoardEditActivity : AppCompatActivity() {
         val boardNoEt = findViewById(R.id.et_board) as EditText
         boardNoEt.text.clear()
         if(boardId == null) {
-            val defBoardNo = getIntent().getIntExtra(DEFAULT_BOARD_NUMBER, -1)
+            val defBoardNo = intent.getIntExtra(DEFAULT_BOARD_NUMBER, -1)
             if(defBoardNo != -1) {
                 boardNoEt.text.append(defBoardNo.toString())
             }
@@ -213,6 +216,10 @@ class BoardEditActivity : AppCompatActivity() {
 
         mySeatHelper!!.setSelectedSeat(board.mySeat)
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
+
+        if(board.level == 0) {
+            return
+        }
 
         var rg = findViewById(R.id.rg_level) as RadioGroup
         rg.check(when(board.level) {
@@ -233,7 +240,7 @@ class BoardEditActivity : AppCompatActivity() {
             Suit.hearts -> R.id.rb_hearts
             Suit.spades -> R.id.rb_spades
             Suit.noTrumps -> R.id.rb_nt
-            Suit.invalid -> throw IllegalStateException()
+            Suit.none -> throw IllegalStateException()
         })
 
         rg = findViewById(R.id.rg_doubled) as RadioGroup
@@ -241,7 +248,6 @@ class BoardEditActivity : AppCompatActivity() {
             Doubled.undoubled -> R.id.rb_not_doubled
             Doubled.doubled -> R.id.rb_doubled
             Doubled.redoubled -> R.id.rb_redoubled
-            Doubled.invalid -> throw IllegalStateException()
         })
 
         rg = findViewById(R.id.rg_made) as RadioGroup
@@ -292,7 +298,7 @@ class BoardEditActivity : AppCompatActivity() {
             R.id.rb_hearts -> return Suit.hearts
             R.id.rb_diamonds -> return Suit.diamonds
             R.id.rb_clubs -> return Suit.diamonds
-            else -> return Suit.invalid
+            else -> return Suit.none
         }
     }
 
@@ -302,7 +308,7 @@ class BoardEditActivity : AppCompatActivity() {
             R.id.rb_not_doubled -> return Doubled.undoubled
             R.id.rb_doubled -> return Doubled.doubled
             R.id.rb_redoubled -> return Doubled.redoubled
-            else -> return Doubled.invalid
+            else -> throw IllegalStateException()
         }
     }
 
@@ -364,7 +370,15 @@ class BoardEditActivity : AppCompatActivity() {
         Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()
     }
 
-    fun saveAndQuit() {
+    fun showNoBidDialog() {
+        AlertDialog.Builder(this).setMessage(R.string.no_bid_dialog_msg)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, { dialog, bid ->
+                    saveAndQuit(noBid = true)
+                }).show()
+    }
+
+    fun saveAndQuit(noBid: Boolean = false) {
         val board = if(boardId != null) SugarRecord.findById(BridgeBoard::class.java, boardId)
                     else BridgeBoard()
 
@@ -384,43 +398,52 @@ class BoardEditActivity : AppCompatActivity() {
         }
 
         val mySeat = getMySeat()
-        if(mySeat == Seat.invalid) {
+        if(mySeat == Seat.none) {
             warningToast(R.string.editor_no_my_seat)
             return
         }
-        val declarer = getDeclarerSeat()
-        if(declarer == Seat.invalid) {
-            warningToast(R.string.board_editor_no_decl_seat)
-            return
-        }
-        val level = getContractLevel()
-        if(level == null) {
-            warningToast(R.string.board_editor_no_level)
-            return
-        }
-        val suit = getSuit()
-        if(suit == Suit.invalid) {
-            warningToast(R.string.board_editor_no_suit)
-            return
-        }
-        val x = getDoubled()
-        doAssert(x != Doubled.invalid)
 
-        val tricks = getTricks()
-        if(tricks == null) {
-            warningToast(R.string.board_editor_no_tricks)
-            return
-        }
+        var declarer = Seat.none
+        var level: Int? = 0
+        var suit = Suit.none
+        var x = Doubled.undoubled
+        var tricks: Int? = 0
+        var honors = Honors.none
 
-        val honors = getHonors()
+        if(!noBid) {
+            declarer = getDeclarerSeat()
+            if(declarer == Seat.none) {
+                warningToast(R.string.board_editor_no_decl_seat)
+                return
+            }
+            level = getContractLevel()
+            if(level == null) {
+                warningToast(R.string.board_editor_no_level)
+                return
+            }
+            suit = getSuit()
+            if(suit == Suit.none) {
+                warningToast(R.string.board_editor_no_suit)
+                return
+            }
+            x = getDoubled()
+
+            tricks = getTricks()
+            if(tricks == null) {
+                warningToast(R.string.board_editor_no_tricks)
+                return
+            }
+
+            honors = getHonors()
+        }
 
         board.boardNumber = boardNo
         board.mySeat = mySeat
         board.declarer = declarer
-        board.level = level
+        board.level = level!!
         board.suit = suit
         board.doubled = x
-        board.tricks = tricks
+        board.tricks = tricks!!
         board.boardSetId = boardSetId
         board.honors = honors
 

@@ -9,6 +9,7 @@ import org.json.JSONObject
 import java.util.*
 
 enum class ApiSuit {
+    none,
     noTrumps,
     spades,
     hearts,
@@ -17,6 +18,7 @@ enum class ApiSuit {
 }
 
 enum class ApiDirection {
+    none,
     north,
     south,
     east,
@@ -46,8 +48,7 @@ fun sessionFromJson(json: JSONObject): ApiSession {
     try {
         return ApiSession(
                 id = json.getLong("Id"),
-                // TODO this needs to be renamed once the server code is updated
-                name = json.getString("Group"),
+                name = json.getString("Name"),
                 timestamp = json.getLong("Timestamp")
         )
     } catch(e: KotlinNullPointerException) {

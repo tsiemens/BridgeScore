@@ -150,7 +150,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         }
 
         val mySeat = mySeatHelper!!.getSelectedSeat()
-        if(mySeat == Seat.invalid) {
+        if(mySeat == Seat.none) {
             Toast.makeText(activity, R.string.editor_no_my_seat, Toast.LENGTH_SHORT).show()
             return false
         }

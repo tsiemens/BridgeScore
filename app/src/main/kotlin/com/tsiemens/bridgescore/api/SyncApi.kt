@@ -74,8 +74,7 @@ fun newSession(host: String, serverPassword: String?, session: ApiSession): Long
         json.put("Password", serverPassword)
     }
     val sessionJson = JSONObject()
-    // TODO this needs to be renamed once the server code is updated
-    sessionJson.put("Group", session.name)
+    sessionJson.put("Name", session.name)
     sessionJson.put("Timestamp", session.timestamp)
     json.put("Session", sessionJson)
 

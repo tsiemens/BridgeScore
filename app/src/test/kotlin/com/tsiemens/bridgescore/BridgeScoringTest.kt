@@ -33,15 +33,17 @@ class BridgeScoringTest {
                 tricks = 6 + level + plusOrMinus,
                 declarer = declarer,
                 mySeat = mySeat,
-                honors = honors)
+                honors = honors,
+                boardSetId = 1)
         board.id = id
         return board
     }
 
     @Test
     fun testDuplicateScore() {
-
         val boards = arrayOf(
+                Pair( BridgeBoard(boardNumber = 1, level = 0, mySeat = N, boardSetId = 1), 0 ), // no bid
+
                 Pair( board(1, 4, SP, U, 0, N, N), 420 ), // game
                 Pair( board(2, 4, SP, U, 0, N, N), 620 ), // vul game
                 Pair( board(1, 5, C, X, 0, N, N), 550 ), // game doubled
@@ -80,6 +82,7 @@ class BridgeScoringTest {
 
         for(b in boards) {
             System.out.println("Test Duplicate score for " + b.first.toString())
+            assertTrue(b.first.isValid())
             assertEquals(b.second, duplicateBoardScore(b.first))
         }
     }

@@ -82,29 +82,40 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
 fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBoard,
                                 madeText: String, score: Int?, vuln: Boolean,
                                 pointsFmt: String = "%s") {
-    (holder.itemView.findViewById(R.id.iv_suit) as ImageView).setImageResource(
-            suitImageResId(board.suit))
-    getTextView(holder, R.id.tv_level).text = board.level.toString()
+    val suitIv = holder.itemView.findViewById(R.id.iv_suit) as ImageView
+    val levelTv = getTextView(holder, R.id.tv_level)
+    val tvTricks = getTextView(holder, R.id.tv_tricks)
+    val tvDoubled = getTextView(holder, R.id.tv_doubled)
+    val scoreTv = getTextView(holder, R.id.tv_score)
 
-    val relTricks = board.relativeTricks()
-    getTextView(holder, R.id.tv_tricks).text = when {
-        relTricks > 0 -> "+" + relTricks.toString()
-        relTricks < 0 -> relTricks.toString()
-        else -> madeText
+    if(board.level == 0) {
+        // No bid
+        levelTv.text = holder.itemView.context.getString(R.string.no_bid)
+        suitIv.visibility = View.GONE
+        tvTricks.text = ""
+        tvDoubled.visibility = View.GONE
+    } else {
+        levelTv.text = board.level.toString()
+        suitIv.visibility = View.VISIBLE
+        suitIv.setImageResource(suitImageResId(board.suit))
+
+        val relTricks = board.relativeTricks()
+        tvTricks.text = when {
+            relTricks > 0 -> "+" + relTricks.toString()
+            relTricks < 0 -> relTricks.toString()
+            else -> madeText
+        }
+
+        tvDoubled.text = when(board.doubled) {
+            Doubled.undoubled -> ""
+            Doubled.doubled -> "X"
+            Doubled.redoubled -> "XX"
+        }
+        tvDoubled.visibility = if(board.doubled == Doubled.undoubled) View.GONE else View.VISIBLE
     }
 
     getTextView(holder, R.id.tv_vul).visibility = if(vuln) View.VISIBLE else View.GONE
 
-    getTextView(holder, R.id.tv_doubled).text = when(board.doubled) {
-        Doubled.invalid -> throw IllegalStateException("Invalid doubled")
-        Doubled.undoubled -> ""
-        Doubled.doubled -> "X"
-        Doubled.redoubled -> "XX"
-    }
-    getTextView(holder, R.id.tv_doubled).visibility = if(board.doubled == Doubled.undoubled)
-        View.GONE else View.VISIBLE
-
-    val scoreTv = getTextView(holder, R.id.tv_score)
     if(score != null) {
         setBoardPointsText(scoreTv, score, pointsFmt)
     } else {

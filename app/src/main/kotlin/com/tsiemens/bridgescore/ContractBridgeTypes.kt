@@ -7,7 +7,7 @@ enum class ContractBridgeType {
 }
 
 enum class Suit {
-    invalid,
+    none,
     clubs,
     diamonds,
     hearts,
@@ -16,21 +16,20 @@ enum class Suit {
 }
 
 enum class Doubled {
-    invalid,
     undoubled,
     doubled,
     redoubled
 }
 
 enum class Seat {
-    invalid,
+    none,
     north,
     east,
     south,
     west;
 
     fun clockwiseDistFrom(seat: Seat): Int {
-        doAssert(seat != invalid)
+        doAssert(seat != none)
         return ( (seat.ordinal - north.ordinal) + 4 - (ordinal - north.ordinal) ) % 4
     }
 }

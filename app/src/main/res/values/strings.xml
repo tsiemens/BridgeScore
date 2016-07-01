@@ -31,7 +31,6 @@
     <string name="done">Done</string>
     <string name="next">Next</string>
     <string name="compare">Compare Scores</string>
-    <string name="clear_board_sets">Clear Imported</string>
 
     <string name="honors_none">None</string>
     <string name="honors_all">All</string>
@@ -98,6 +97,9 @@
     <string name="board_editor_no_tricks">Enter the tricks made</string>
 
     <string name="honors_header">Honors:</string>
+
+    <string name="no_bid">No Bid</string>
+    <string name="no_bid_dialog_msg">Set this board as having no bid made?</string>
 
     <!-- Duplicate comparisons -->
     <string name="total">Total</string>

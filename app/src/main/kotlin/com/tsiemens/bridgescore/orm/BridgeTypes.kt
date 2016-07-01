@@ -5,12 +5,12 @@ import com.tsiemens.bridgescore.*
 
 @Table
 class BridgeBoard(var boardNumber: Int = 0,
-                  var suit: Suit = Suit.invalid,
-                  var level: Int = 0,
-                  var doubled: Doubled = Doubled.invalid,
+                  var suit: Suit = Suit.none,
+                  var level: Int = -1,
+                  var doubled: Doubled = Doubled.undoubled,
                   var tricks: Int = 0,
-                  var declarer: Seat = Seat.invalid,
-                  var mySeat: Seat = Seat.invalid,
+                  var declarer: Seat = Seat.none,
+                  var mySeat: Seat = Seat.none,
                   var honors: Honors = Honors.none,
                   var boardSetId: Long? = null) : OrmRecord() {
     var id: Long? = null
@@ -26,10 +26,17 @@ class BridgeBoard(var boardNumber: Int = 0,
     }
 
     override fun isValid(): Boolean {
-        return boardNumber > 0 && suit != Suit.invalid &&
-                level > 0 && level <= 7 && doubled != Doubled.invalid &&
-                tricks <= 13 && declarer != Seat.invalid && mySeat != Seat.invalid &&
-                boardSetId != null
+        if(boardNumber <= 0 || level < 0 || boardSetId == null || mySeat == Seat.none ||
+            tricks < 0) {
+            return false
+        }
+        if(level == 0) {
+            return suit == Suit.none && level == 0 && doubled == Doubled.undoubled &&
+                    tricks == 0 && declarer == Seat.none
+        } else {
+            return suit != Suit.none && level <= 7 &&
+                    tricks <= 13 && declarer != Seat.none
+        }
     }
 
     override fun toString(): String {
@@ -88,7 +95,7 @@ enum class SessionSyncMode {
 
 @Table
 class BridgeSession(var name: String = "", // Used only when a remote session is configured
-                    var mySeatDefault: Seat = Seat.invalid,
+                    var mySeatDefault: Seat = Seat.none,
                     var boardsPerRound: Int = 1,
                     var timestamp: Long = 0,
                     var type: ContractBridgeType = ContractBridgeType.invalid,
@@ -113,7 +120,7 @@ class BridgeSession(var name: String = "", // Used only when a remote session is
     }
 
     override fun isValid(): Boolean {
-        return mySeatDefault != Seat.invalid && boardsPerRound > 0 &&
+        return mySeatDefault != Seat.none && boardsPerRound > 0 &&
                 type != ContractBridgeType.invalid
     }
 }

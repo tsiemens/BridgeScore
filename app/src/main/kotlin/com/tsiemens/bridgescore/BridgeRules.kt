@@ -1,6 +1,5 @@
 package com.tsiemens.bridgescore
 
-import android.util.LongSparseArray
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
@@ -17,7 +16,7 @@ fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
 fun duplicateContractVulnerability(board: BridgeBoard): Boolean {
     val vulTeams = duplicateBoardVulnerability(board.boardNumber)
     return vulTeams == Vulnerability.both || when(board.declarer) {
-        Seat.invalid -> throw IllegalStateException()
+        Seat.none -> false
         Seat.north -> vulTeams == Vulnerability.ns
         Seat.east -> vulTeams == Vulnerability.ew
         Seat.south -> vulTeams == Vulnerability.ns
@@ -29,7 +28,7 @@ fun bridgeContractPoints(board: BridgeBoard): Int {
     val contractTricks = if(board.relativeTricks() >= 0) board.level else 0
 
     var contractTrickPoints =  when(board.suit) {
-        Suit.invalid -> throw IllegalStateException()
+        Suit.none -> throw IllegalStateException()
         Suit.clubs, Suit.diamonds -> 20 * contractTricks
         Suit.hearts, Suit.spades -> 30 * contractTricks
         Suit.noTrumps -> if(contractTricks > 0) ( 30 * contractTricks ) + 10 else 0
@@ -43,8 +42,6 @@ fun bridgeContractPoints(board: BridgeBoard): Int {
 }
 
 fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
-    doAssert(board.doubled != Doubled.invalid)
-
     val relTricks = board.relativeTricks()
     val overTricks = if(relTricks > 0) relTricks else 0
     val underTricks = if(relTricks < 0) -1 * relTricks else 0
@@ -52,7 +49,7 @@ fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
     var overTrickPoints: Int
     if(board.doubled == Doubled.undoubled) {
         overTrickPoints = when(board.suit) {
-            Suit.invalid -> throw IllegalStateException()
+            Suit.none -> throw IllegalStateException()
             Suit.clubs, Suit.diamonds -> 20 * overTricks
             Suit.hearts, Suit.spades, Suit.noTrumps -> 30 * overTricks
         }
@@ -100,7 +97,6 @@ fun bridgeOtherAboveLineScore(board: BridgeBoard, vulnerable: Boolean): Int {
     var insult = 0
     if(underTricks == 0) {
         insult = when(board.doubled) {
-            Doubled.invalid -> throw IllegalStateException()
             Doubled.undoubled -> 0
             Doubled.doubled -> 50
             Doubled.redoubled -> 100
@@ -123,6 +119,8 @@ fun slamBonus(board: BridgeBoard, vul: Boolean): Int {
 }
 
 fun duplicateBoardScore(board: BridgeBoard): Int {
+    if(board.level == 0) return 0 // No bid made
+
     val vul = duplicateContractVulnerability(board)
     val contractPoints = bridgeContractPoints(board)
 

@@ -20,7 +20,7 @@ class SeatSelectionHelper(val group: RadioGroup,
 
     fun getSelectedSeat(): Seat {
         when(group.checkedRadioButtonId) {
-            -1 -> return Seat.invalid
+            -1 -> return Seat.none
             northId -> return Seat.north
             eastId -> return Seat.east
             southId -> return Seat.south
@@ -31,7 +31,7 @@ class SeatSelectionHelper(val group: RadioGroup,
 
     fun setSelectedSeat(seat: Seat) {
         val rbId = when(seat) {
-            Seat.invalid -> null
+            Seat.none -> null
             Seat.north -> northId
             Seat.east -> eastId
             Seat.south -> southId
@@ -91,9 +91,13 @@ fun prettyRoundedFloat(n: Float): String {
 }
 
 fun setBoardPointsText(tv: TextView, score: Int, fmt: String = "%s") {
-    tv.text = String.format(fmt, String.format("%s%d", if(score >= 0) "+" else "", score))
+    tv.text = String.format(fmt, String.format("%s%d", if(score > 0) "+" else "", score))
     // Ignore method deprecation. New version requires api 23
-    val color = tv.context.resources!!.getColor(if(score >= 0) R.color.posGreen else R.color.negRed)
+    val color = tv.context.resources!!.getColor(when {
+        score > 0 -> R.color.posGreen
+        score == 0 -> R.color.colorTextDisabled
+        else -> R.color.negRed
+    })
     tv.setTextColor(color)
 }
 
