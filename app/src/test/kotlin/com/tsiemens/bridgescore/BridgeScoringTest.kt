@@ -141,6 +141,34 @@ class BridgeScoringTest {
         assertEquals(matchpoints[3], 1.0f)
     }
 
+    @Test
+    fun testIMPScores() {
+        assertEquals(0, boardIMP(0, 0))
+        assertEquals(0, boardIMP(0, 10))
+        assertEquals(-1, boardIMP(0, 20))
+        assertEquals(1, boardIMP(30, 0))
+        assertEquals(2, boardIMP(50, 0))
+        assertEquals(2, boardIMP(60, 0))
+        assertEquals(3, boardIMP(90, 0))
+        assertEquals(3, boardIMP(100, 0))
+        assertEquals(4, boardIMP(130, 0))
+        assertEquals(4, boardIMP(140, 0))
+        assertEquals(5, boardIMP(170, 0))
+        assertEquals(5, boardIMP(180, 0))
+        assertEquals(6, boardIMP(220, 0))
+        assertEquals(6, boardIMP(230, 0))
+        assertEquals(11, boardIMP(500, 0))
+        assertEquals(11, boardIMP(510, 0))
+        assertEquals(12, boardIMP(600, 0))
+        assertEquals(12, boardIMP(740, 0))
+        assertEquals(13, boardIMP(750, 0))
+        assertEquals(13, boardIMP(751, 0))
+        assertEquals(23, boardIMP(3500, 0))
+        assertEquals(23, boardIMP(3990, 0))
+        assertEquals(24, boardIMP(4000, 0))
+        assertEquals(24, boardIMP(4100, 0))
+    }
+
     class Rubber(val weAbove: Int, val weBelow: Int, val theyAbove: Int, val theyBelow: Int,
                  val boards: List<BridgeBoard>) {
         fun check() {

@@ -173,6 +173,69 @@ fun boardMatchpoints(boards: List<BridgeBoard>): Map<Long, Float> {
     return boardMatchpoints
 }
 
+/**
+ * Calculate the IMP score for a duplicate score point difference.
+ *
+ * The ranges are based on this table (from http://www.math.cornell.edu/~belk/impmp.htm)
+ *
+ * Diff. in Pts.	    IMPs
+ * 20 - 40  	1
+ * 50 - 80  	2
+ * 90 - 120  	3
+ * 130 - 160  	4
+ * 170 - 210  	5
+ * 220 - 260  	6
+ * 270 - 310  	7
+ * 320 - 360  	8
+ * 370 - 420  	9
+ * 430 - 490  	10
+ * 500 - 590  	11
+ * 600 - 740  	12
+ * 750 - 890 	13
+ * 900 - 1090 	14
+ * 1100 - 1290 	15
+ * 1300 - 1490 	16
+ * 1500 - 1740 	17
+ * 1750 - 1990 	18
+ * 2000 - 2240	19
+ * 2250 - 2490	20
+ * 2500 - 2990	21
+ * 3000 - 3490	22
+ * 3500 - 3990	23
+ * 4000 and up	24
+ *
+ */
+
+private val IMP_RANGE_STARTS = intArrayOf(0, 20, 50, 90, 130, 170, 220, 270, 320, 370, 430,
+        500, 600, 750, 900, 1100, 1300, 1500, 1750, 2000, 2250, 2500, 3000, 3500, 4000)
+
+private fun binSearchInImpRanges(v: Int, arr: IntArray): Int {
+    var upperI = arr.size
+    var lowerI = 0
+
+    var i: Int = lowerI + ((upperI - lowerI) / 2)
+
+    while(true) {
+        if(v < arr[i]) {
+            upperI = i
+        } else {
+            lowerI = i
+        }
+
+        if((upperI - lowerI) == 1) {
+            return lowerI
+        } else {
+            i = lowerI + ((upperI - lowerI) / 2)
+        }
+    }
+}
+
+fun boardIMP(boardScore1: Int, boardScore2: Int): Int {
+    val diff = Math.abs(boardScore1 - boardScore2)
+    val imp = binSearchInImpRanges(diff, IMP_RANGE_STARTS)
+    return if(boardScore1 >= boardScore2) imp else -1 * imp
+}
+
 data class RubberBridgeBoardScore(val weBelow: Int, val weAbove: Int,
                                   val theyBelow: Int, val theyAbove: Int)
 

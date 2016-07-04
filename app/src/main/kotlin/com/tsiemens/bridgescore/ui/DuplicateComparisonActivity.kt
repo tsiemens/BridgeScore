@@ -9,7 +9,6 @@ import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.support.v7.widget.Toolbar
 import android.util.LongSparseArray
-import android.util.SparseIntArray
 import android.view.*
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -35,26 +34,18 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
     var sessionId: Long = -1
     var session: BridgeSession? = null
-    val boardSets = ArrayList<BridgeBoardSet>()
     val boardSetsById = LongSparseArray<BridgeBoardSet>()
     var myBoardSetId: Long? = null
-    val boardNumbers = ArrayList<Int>()
 
     // Used just for recycler data
+    val boardSets = ArrayList<BridgeBoardSet>()
+    val boardSetAdapter = TeamListAdapter(boardSets)
     val roundBoards = ArrayList<BridgeBoard>()
     val roundBoardsAdapter = BoardListAdapter(roundBoards)
 
-    val teamPositions = LongSparseArray<Direction>()
+    val boardsBySetId = HashMap<Long, Map<Int, BridgeBoard>>()
+    val boardAggregator = DuplicateBoardAggregator(boardsBySetId)
 
-    val teamMatchpoints = LongSparseArray<Float>() // Indexed by boardSetId
-    val boardMatchpoints = LongSparseArray<Float>() // Indexed by boardId
-    val maxMatchpointsForBoardNoNS = SparseIntArray()
-    val maxMatchpointsForBoardNoEW = SparseIntArray()
-    val maxMatchpointsForTeam = LongSparseArray<Int>() // Indexed by boardSetId
-
-    val teamDuplicatePoints = LongSparseArray<Int>() // Indexed by boardSetId
-
-    val boardSetAdapter = TeamListAdapter(boardSets)
 
     var boardSpinner: Spinner? = null
     val boardsSpinnerList = ArrayList<String>()
@@ -122,11 +113,11 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
-        inflater.inflate(R.menu.duplicate_comparison_menu, menu);
+        inflater.inflate(R.menu.duplicate_comparison_menu, menu)
 
         menu!!.findItem(R.id.generate).isVisible = BuildConfig.DEBUG
         menu.findItem(R.id.debug).isVisible = TRACE_ENABLED
-        return true;
+        return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
@@ -145,7 +136,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         updatingSpinner = true
         boardsSpinnerList.clear()
         boardsSpinnerList.add(getString(R.string.total))
-        for(n in boardNumbers) {
+        for(n in boardAggregator.boardNumbers) {
             boardsSpinnerList.add(fmtString(this, R.string.board_number_fmt, n))
         }
         boardSpinnerAdapter!!.notifyDataSetChanged()
@@ -158,7 +149,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             recycler!!.adapter = boardSetAdapter
             boardSetAdapter.notifyDataSetChanged()
         } else if (selection > 0) {
-            val boardNumber = boardNumbers[selection - 1]
+            val boardNumber = boardAggregator.boardNumbers[selection - 1]
             roundBoards.clear()
             for(set in boardSets) {
                 val board = set.boardWithNumber(boardNumber)
@@ -166,8 +157,10 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     roundBoards.add(board)
                 }
             }
+
             roundBoards.sortByDescending { b ->
-                matchpointPct(boardMatchpoints[b.id!!], maxBoardMatchpoints(b))
+                val imp = boardAggregator.boardIMPs.get(b.id!!)
+                imp?.toFloat() ?: (boardAggregator.boardMatchpointPct(b) - 100000)
             }
             recycler!!.adapter = roundBoardsAdapter
             roundBoardsAdapter.notifyDataSetChanged()
@@ -179,6 +172,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         boardSets.clear()
         boardSets.addAll(session!!.boardSets())
         boardSetsById.clear()
+        boardsBySetId.clear()
         var mySetIdx: Int? = null
         var idx = 0
         for(set in boardSets) {
@@ -189,6 +183,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     mySetIdx = idx
                 }
             }
+
             idx++
         }
         // In pull only mode, we don't try to compare our local copy
@@ -196,28 +191,19 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             boardSets.removeAt(mySetIdx)
         }
 
-        val boardNumberSet = HashSet<Int>()
         for(set in boardSets) {
-            var nsCnt = 0
-            var ewCnt = 0
+            val boards = HashMap<Int, BridgeBoard>()
             for(board in set.boards()) {
-                boardNumberSet.add(board.boardNumber)
-                if(board.playerIsNorthSouth()) {
-                    nsCnt++
-                } else {
-                    ewCnt++
-                }
+                boards[board.boardNumber] = board
             }
-            // Take the average to get the team's orientation
-            teamPositions.put(set.id!!, if(nsCnt >= ewCnt) Direction.ns else Direction.ew)
+            boardsBySetId.put(set.id!!, boards)
         }
-        boardNumbers.clear()
-        boardNumbers.addAll(boardNumberSet)
-        Collections.sort(boardNumbers)
 
-        repopulateTeamMatchscores()
+        boardAggregator.notifyBoardSetsChanged()
+
         boardSets.sortByDescending { bs ->
-            matchpointPct(teamMatchpoints[bs.id!!], maxMatchpointsForTeam[bs.id!!])
+            val imp = boardAggregator.teamIMPs.get(bs.id!!)
+            imp?.toFloat() ?: (boardAggregator.teamMatchpointPct(bs.id!!) - 10000)
         }
 
         updateBoardsSpinner()
@@ -317,84 +303,23 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         boardSetAdapter.notifyDataSetChanged()
     }
 
-    fun repopulateTeamMatchscores() {
-        maxMatchpointsForBoardNoNS.clear()
-        maxMatchpointsForBoardNoEW.clear()
-        boardMatchpoints.clear()
-        val boardsOfNumberNS = ArrayList<BridgeBoard>(boardNumbers.size)
-        val boardsOfNumberEW = ArrayList<BridgeBoard>(boardNumbers.size)
-        for(boardNo in boardNumbers) {
-            for(set in boardSets) {
-                val board = set.boardWithNumber(boardNo)
-                if(board != null) {
-                    if(board.playerIsNorthSouth()) {
-                        boardsOfNumberNS.add(board)
-                    } else {
-                        boardsOfNumberEW.add(board)
-                    }
-                }
-            }
-            maxMatchpointsForBoardNoNS.put(boardNo, boardsOfNumberNS.size - 1)
-            maxMatchpointsForBoardNoEW.put(boardNo, boardsOfNumberEW.size - 1)
-            val mptsNS = boardMatchpoints(boardsOfNumberNS)
-            val mptsEW = boardMatchpoints(boardsOfNumberEW)
-            doAssert(mptsNS.size == boardsOfNumberNS.size)
-            doAssert(mptsEW.size == boardsOfNumberEW.size)
-            for((bId, mp) in mptsNS) {
-                boardMatchpoints.put(bId, mp)
-            }
-            for((bId, mp) in mptsEW) {
-                boardMatchpoints.put(bId, mp)
-            }
-            boardsOfNumberNS.clear()
-            boardsOfNumberEW.clear()
-        }
-
-        teamMatchpoints.clear()
-        maxMatchpointsForTeam.clear()
-        teamDuplicatePoints.clear()
-        for(set in boardSets) {
-            var teamMpts = 0f
-            var maxTeamMpts = 0
-            var teamDupPoints = 0
-            for(board in set.boards()) {
-                teamMpts += boardMatchpoints[board.id!!]
-                if(board.playerIsNorthSouth()) {
-                    maxTeamMpts += maxMatchpointsForBoardNoNS[board.boardNumber]
-                } else {
-                    maxTeamMpts += maxMatchpointsForBoardNoEW[board.boardNumber]
-                }
-
-                teamDupPoints += duplicateBoardScore(board)
-            }
-            teamMatchpoints.put(set.id!!, teamMpts)
-            maxMatchpointsForTeam.put(set.id!!, maxTeamMpts)
-            teamDuplicatePoints.put(set.id!!, teamDupPoints)
-        }
-    }
-
-    fun matchpointPct(mpts: Float, max: Int): Float {
-        return if(max == 0) 50f else mpts / max * 100f
-    }
-
-    fun maxBoardMatchpoints(board: BridgeBoard): Int {
-        return if(board.playerIsNorthSouth()) maxMatchpointsForBoardNoNS[board.boardNumber]
-            else maxMatchpointsForBoardNoEW[board.boardNumber]
-    }
-
     fun bindViewHolderCommon(holder: ViewHolder?, boardSet: BridgeBoardSet,
-                             mpts: Float, maxMpts: Int) {
+                             mpts: Float, maxMpts: Int, imps: Int?) {
 
         getTextView(holder, R.id.tv_team).text = boardSet.teamName
         // Ignore deprecation. New method is only in api 23
         getTextView(holder, R.id.tv_team).setTextColor( resources.getColor(
                 if(boardSet.isMine()) R.color.colorAccent else android.R.color.white))
 
-        getTextView(holder, R.id.tv_matchpoints).text = String.format("(%s/%d)",
-                prettyRoundedFloat(mpts), maxMpts)
+        val mpsPctStr = String.format("%s%%", prettyRoundedFloat(matchpointPct(mpts, maxMpts)))
+        val mpsFractionStr = String.format("(%s/%d MP)", prettyRoundedFloat(mpts), maxMpts)
 
-        getTextView(holder, R.id.tv_matchpoint_pct).text = String.format("%s%%",
-                prettyRoundedFloat(matchpointPct(mpts, maxMpts)))
+        getTextView(holder, R.id.tv_matchpoints).text =
+            if(imps != null) String.format("%d IMP", imps) else mpsPctStr
+
+        getTextView(holder, R.id.tv_matchpoints_sub).text =
+                if(imps != null) String.format("%s %s", mpsPctStr, mpsFractionStr)
+                else mpsFractionStr
     }
 
     class ViewHolder(iv: View?) : RecyclerView.ViewHolder(iv) {}
@@ -411,12 +336,13 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
             val boardSet = list[position]
 
-            bindViewHolderCommon(holder, boardSet, teamMatchpoints[boardSet.id!!],
-                    maxMatchpointsForTeam[boardSet.id!!])
+            bindViewHolderCommon(holder, boardSet, boardAggregator.teamMatchpoints[boardSet.id!!],
+                    boardAggregator.maxMatchpointsForTeam[boardSet.id!!],
+                    boardAggregator.teamIMPs.get(boardSet.id!!))
             setDirectionText(getTextView(holder, R.id.tv_direction),
-                    teamPositions[boardSet.id!!] == Direction.ns)
+                    boardAggregator.teamPositions[boardSet.id!!] == Direction.ns)
             setBoardPointsText(getTextView(holder, R.id.tv_score),
-                    teamDuplicatePoints[boardSet.id!!], fmt = "(%s)")
+                    boardAggregator.teamDuplicatePoints[boardSet.id!!], fmt = "(%s)")
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.GONE
         }
     }
@@ -434,8 +360,9 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             val board = list[position]
             val boardSet = boardSetsById[board.boardSetId!!]
 
-            bindViewHolderCommon(holder, boardSet, boardMatchpoints[board.id!!],
-                    maxBoardMatchpoints(board))
+            bindViewHolderCommon(holder, boardSet, boardAggregator.boardMatchpoints[board.id!!],
+                    boardAggregator.maxBoardMatchpoints(board),
+                    boardAggregator.boardIMPs.get(board.id!!))
 
             setDirectionText(getTextView(holder, R.id.tv_direction), board.playerIsNorthSouth())
 
