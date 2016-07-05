@@ -1,6 +1,8 @@
 package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
+import android.support.design.widget.CoordinatorLayout
+import android.support.design.widget.FloatingActionButton
 import android.support.design.widget.TabLayout
 import android.support.v4.app.Fragment
 import android.support.v4.app.FragmentManager
@@ -26,6 +28,34 @@ class RubberBoardListActivity : BoardListActivity() {
         pagerAdapter!!.addFrag(BoardListFragment(), getString(R.string.rubber_tab_boards))
         pagerAdapter!!.addFrag(RubberScoreboardFragment(), getString(R.string.rubber_tab_scoreboard))
         fragPager!!.adapter = pagerAdapter!!
+        fragPager!!.addOnPageChangeListener(object: ViewPager.OnPageChangeListener {
+            override fun onPageScrollStateChanged(state: Int) {
+                val fab = (findViewById(R.id.fab) as FloatingActionButton)
+                when(state) {
+                    ViewPager.SCROLL_STATE_DRAGGING -> fab.hide()
+                    ViewPager.SCROLL_STATE_SETTLING -> {}
+                    ViewPager.SCROLL_STATE_IDLE -> {
+                        val lp = fab.layoutParams as CoordinatorLayout.LayoutParams
+                        lp.anchorId = if(fragPager!!.currentItem == 0) R.id.list
+                            else R.id.sv_scoreboard
+                        fab.layoutParams = lp
+                        fab.show()
+                    }
+                    else -> throw IllegalStateException(state.toString())
+                }
+            }
+
+            override fun onPageScrolled(position: Int, positionOffset: Float,
+                                        positionOffsetPixels: Int) {
+                if(positionOffset < 0.9999f && positionOffset > 0.0001f) {
+                    val fab = (findViewById(R.id.fab) as FloatingActionButton)
+                    fab.hide()
+                }
+            }
+
+            override fun onPageSelected(position: Int) {}
+
+        })
 
         val tabs = findViewById(R.id.tabs) as TabLayout
         tabs.setupWithViewPager(fragPager!!)
