@@ -3,6 +3,7 @@ package com.tsiemens.bridgescore.ui
 import android.app.Dialog
 import android.app.DialogFragment
 import android.content.Intent
+import android.net.Uri
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.support.design.widget.FloatingActionButton
@@ -260,6 +261,11 @@ class MainActivity : AppCompatActivity() {
                             packageInfo.versionName, packageInfo.versionCode,
                             resources.getString(R.string.copyright)))
                     .setPositiveButton(android.R.string.ok, null)
+                    .setNeutralButton(R.string.about_update_button, { d, w ->
+                        val intent = Intent(Intent.ACTION_VIEW)
+                        intent.data = Uri.parse(getString(R.string.about_update_url))
+                        startActivity(intent)
+                    })
 
             return builder.create();
         }

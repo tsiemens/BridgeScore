@@ -297,7 +297,7 @@ class BoardEditActivity : AppCompatActivity() {
             R.id.rb_spades -> return Suit.spades
             R.id.rb_hearts -> return Suit.hearts
             R.id.rb_diamonds -> return Suit.diamonds
-            R.id.rb_clubs -> return Suit.diamonds
+            R.id.rb_clubs -> return Suit.clubs
             else -> return Suit.none
         }
     }

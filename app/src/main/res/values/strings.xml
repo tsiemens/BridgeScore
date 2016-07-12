@@ -41,6 +41,9 @@
     <!-- Main -->
     <string name="about_title_fmt">About %s</string>
     <string name="about_version_copy_fmt">v%1$s (build %2$d)\n\n%3$s</string>
+    <string name="about_update_url">http://go.trevr.xyz/bridge-android</string>
+    <string name="about_update_button">Update</string>
+
     <string name="session_board_count_fmt">%d BOARD</string>
     <string name="session_board_count_plural_fmt">%d BOARDS</string>
     <string name="session_type_char_duplicate">D</string>
