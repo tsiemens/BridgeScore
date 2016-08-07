@@ -366,6 +366,14 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
             setDirectionText(getTextView(holder, R.id.tv_direction), board.playerIsNorthSouth())
 
+            getTextView(holder, R.id.tv_declarer).text = when(board.declarer) {
+                Seat.north -> getString(R.string.north_abv)
+                Seat.east -> getString(R.string.east_abv)
+                Seat.south -> getString(R.string.south_abv)
+                Seat.west -> getString(R.string.west_abv)
+                Seat.none -> "???"
+            }
+
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
             bindBoardContractViewHolder(holder, board, "-",
                     duplicateBoardScore(board), duplicateContractVulnerability(board),

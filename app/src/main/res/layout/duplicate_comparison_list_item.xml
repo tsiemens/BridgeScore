@@ -81,6 +81,15 @@
                         android:scaleType="fitCenter"/>
 
                     <TextView
+                        android:id="@+id/tv_declarer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:text="N"
+                        android:textColor="@android:color/white"
+                        android:layout_marginEnd="8dp"/>
+
+                    <TextView
                         android:id="@+id/tv_vul"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
