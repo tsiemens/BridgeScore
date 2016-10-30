@@ -40,7 +40,8 @@
             android:hint="@string/sync_domain_hint"
             android:maxLines="1"
             android:inputType="textUri"
-            android:textAlignment="center"/>
+            android:textAlignment="center"
+            android:gravity="center"/>
 
 
         <EditText
@@ -50,7 +51,8 @@
             android:hint="@string/password_optional"
             android:maxLines="1"
             android:inputType="textPassword"
-            android:textAlignment="center"/>
+            android:textAlignment="center"
+            android:gravity="center"/>
 
         <CheckBox
             android:id="@+id/checkbox_sync_defaults"
@@ -90,6 +92,7 @@
             android:maxLines="1"
             android:inputType="textPersonName"
             android:textAlignment="center"
+            android:gravity="center"
             android:hint="@string/team_name_hint"/>
 
         <CheckBox

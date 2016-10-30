@@ -8,4 +8,5 @@
     <stroke
         android:width="@dimen/list_item_circle_border_width"
         android:color="@color/colorPrimary"/>
+    <solid android:color="@android:color/transparent"/>
 </shape>

@@ -90,6 +90,8 @@
     <string name="contract_honors_fmt">w/ honors: %s</string>
 
     <!-- Board Editor -->
+    <string name="board">Board</string>
+    <string name="my_seat_colon">My Seat:</string>
     <string name="board_editor_vul_fmt">Vul: %s</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
     <string name="board_editor_no_board_num">Enter the board number</string>

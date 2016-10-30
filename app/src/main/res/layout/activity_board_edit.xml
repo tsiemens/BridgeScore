@@ -24,8 +24,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Board"
+                android:text="@string/board"
                 android:paddingEnd="10dp"
+                android:paddingRight="10dp"
                 android:textAppearance="?android:attr/textAppearanceLarge"/>
 
             <EditText
@@ -40,6 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="100dp"
+                android:paddingLeft="100dp"
                 android:text="Vul: None"
                 android:textAppearance="?android:attr/textAppearanceMedium"/>
 
@@ -64,7 +66,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="true"
-                android:text="My Seat:"
+                android:text="@string/my_seat_colon"
                 android:layout_centerInParent="true"
                 android:textAppearance="?android:attr/textAppearanceMedium"/>
 
@@ -79,22 +81,22 @@
                 <RadioButton
                     android:id="@+id/rb_north"
                     style="@style/RadioButtonStyle"
-                    android:text="N"/>
+                    android:text="@string/north_abv"/>
 
                 <RadioButton
                     android:id="@+id/rb_east"
                     style="@style/RadioButtonStyle"
-                    android:text="E"/>
+                    android:text="@string/east_abv"/>
 
                 <RadioButton
                     android:id="@+id/rb_south"
                     style="@style/RadioButtonStyle"
-                    android:text="S"/>
+                    android:text="@string/south_abv"/>
 
                 <RadioButton
                     android:id="@+id/rb_west"
                     style="@style/RadioButtonStyle"
-                    android:text="W"/>
+                    android:text="@string/west_abv"/>
 
             </RadioGroup>
 
@@ -169,27 +171,32 @@
                     <RadioButton
                         android:id="@+id/rb_nt"
                         style="@style/VerticalRadioButtonStyle"
-                        android:drawableEnd="@drawable/ic_no_trumps"/>
+                        android:drawableEnd="@drawable/ic_no_trumps"
+                        android:drawableRight="@drawable/ic_no_trumps"/>
 
                     <RadioButton
                         android:id="@+id/rb_spades"
                         style="@style/VerticalRadioButtonStyle"
-                        android:drawableEnd="@drawable/ic_spades_white"/>
+                        android:drawableEnd="@drawable/ic_spades_white"
+                        android:drawableRight="@drawable/ic_spades_white"/>
 
                     <RadioButton
                         android:id="@+id/rb_hearts"
                         style="@style/VerticalRadioButtonStyle"
-                        android:drawableEnd="@drawable/ic_hearts"/>
+                        android:drawableEnd="@drawable/ic_hearts"
+                        android:drawableRight="@drawable/ic_hearts"/>
 
                     <RadioButton
                         android:id="@+id/rb_diamonds"
                         style="@style/VerticalRadioButtonStyle"
-                        android:drawableEnd="@drawable/ic_diamonds"/>
+                        android:drawableEnd="@drawable/ic_diamonds"
+                        android:drawableRight="@drawable/ic_diamonds"/>
 
                     <RadioButton
                         android:id="@+id/rb_clubs"
                         style="@style/VerticalRadioButtonStyle"
-                        android:drawableEnd="@drawable/ic_clubs_white"/>
+                        android:drawableEnd="@drawable/ic_clubs_white"
+                        android:drawableRight="@drawable/ic_clubs_white"/>
 
                 </RadioGroup>
 
@@ -240,22 +247,22 @@
                     <RadioButton
                         android:id="@+id/rb_north2"
                         style="@style/VerticalRadioButtonStyle"
-                        android:text="N"/>
+                        android:text="@string/north_abv"/>
 
                     <RadioButton
                         android:id="@+id/rb_east2"
                         style="@style/VerticalRadioButtonStyle"
-                        android:text="E"/>
+                        android:text="@string/east_abv"/>
 
                     <RadioButton
                         android:id="@+id/rb_south2"
                         style="@style/VerticalRadioButtonStyle"
-                        android:text="S"/>
+                        android:text="@string/south_abv"/>
 
                     <RadioButton
                         android:id="@+id/rb_west2"
                         style="@style/VerticalRadioButtonStyle"
-                        android:text="W"/>
+                        android:text="@string/west_abv"/>
 
                 </RadioGroup>
 
@@ -305,6 +312,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="5dp"
+                android:layout_marginRight="5dp"
                 android:text="@string/honors_header"
                 android:textAppearance="?android:attr/textAppearanceMedium"/>
 

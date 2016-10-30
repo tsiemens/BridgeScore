@@ -30,6 +30,7 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="15dp"
                 android:layout_alignParentTop="true"
+                android:layout_alignParentStart="true"
                 android:layout_alignParentLeft="true"
                 android:layout_centerVertical="true"
                 android:clickable="true">
@@ -52,17 +53,24 @@
 
             </RelativeLayout>
 
+            <LinearLayout
+                android:id="@+id/ll_texts_left"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_toEndOf="@id/rl_circle_container"
+                android:layout_toRightOf="@id/rl_circle_container"
+                android:layout_centerVertical="true">
+
             <TextView
                 android:id="@+id/tv_board_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_toRightOf="@id/rl_circle_container"
-                android:layout_alignParentTop="true"
                 android:layout_marginBottom="5dp"
                 android:paddingTop="10dp"
                 android:textAlignment="gravity"
                 android:textAppearance="?android:attr/textAppearanceLarge"
-                android:gravity="center_vertical|left"
+                android:gravity="center_vertical|start"
                 android:textColor="@color/secondaryAccent"
                 android:text="4 BOARDS"/>
 
@@ -72,18 +80,28 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:layout_toRightOf="@id/rl_circle_container"
-                android:layout_below="@id/tv_board_count"
                 android:text="Afternoon 20/1/2016"
                 android:textColor="@android:color/white"/>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/ll_texts_right"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_alignParentEnd="true"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:gravity="end"
+                >
 
             <TextView
                 android:id="@+id/tv_sess_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:layout_below="@id/tv_board_count"
-                android:layout_alignParentRight="true"
+                android:layout_marginEnd="20dp"
                 android:layout_marginRight="20dp"
                 android:text="Session name"
                 android:textColor="@android:color/white"/>
@@ -93,11 +111,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:layout_alignBottom="@id/tv_board_count"
-                android:layout_alignParentRight="true"
+                android:layout_marginEnd="20dp"
                 android:layout_marginRight="20dp"
                 android:text="Me and my partner"
                 android:textColor="@android:color/white"/>
+
+            </LinearLayout>
 
         </RelativeLayout>
 
