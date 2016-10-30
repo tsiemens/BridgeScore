@@ -54,7 +54,6 @@ class DuplicateBoardListActivity : BoardListActivity() {
 
     override fun onSaveInstanceState(outState: Bundle?) {
         super.onSaveInstanceState(outState)
-        // Ignore the Kotlin lint warning here for now
         outState!!.putInt(SAVED_SPINNER_SELECTION, roundsSpinner!!.selectedItemPosition)
     }
 

@@ -4,6 +4,7 @@ import android.app.ProgressDialog
 import android.content.Intent
 import android.os.AsyncTask
 import android.os.Bundle
+import android.support.v4.content.ContextCompat
 import android.support.v7.app.AppCompatActivity
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
@@ -307,8 +308,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                              mpts: Float, maxMpts: Int, imps: Int?) {
 
         getTextView(holder, R.id.tv_team).text = boardSet.teamName
-        // Ignore deprecation. New method is only in api 23
-        getTextView(holder, R.id.tv_team).setTextColor( resources.getColor(
+        getTextView(holder, R.id.tv_team).setTextColor( ContextCompat.getColor(this,
                 if(boardSet.isMine()) R.color.colorAccent else android.R.color.white))
 
         val mpsPctStr = String.format("%s%%", prettyRoundedFloat(matchpointPct(mpts, maxMpts)))

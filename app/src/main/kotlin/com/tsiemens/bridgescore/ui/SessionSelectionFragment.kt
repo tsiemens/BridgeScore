@@ -5,6 +5,7 @@ import android.os.AsyncTask
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.support.design.widget.FloatingActionButton
+import android.support.v4.content.ContextCompat
 import android.support.v7.app.AlertDialog
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
@@ -52,7 +53,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
 
         sessListAdapter.onItemLongClick = { v, p ->
-            AlertDialog.Builder(activity).setTitle(R.string.delete_confirm_remote_session_dialog_title)
+            AlertDialog.Builder(activity!!).setTitle(R.string.delete_confirm_remote_session_dialog_title)
                     .setMessage(fmtString(activity!!,
                             R.string.delete_confirm_remote_session_dialog_text_fmt,
                             sessionDateString(activity!!, sessionList[p].timestamp),
@@ -152,9 +153,10 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
             val sessNameTv = getTextView(holder, R.id.tv_sess_name)
             sessNameTv.text = if(sess.name.isNotEmpty()) sess.name else "(????)"
-            // Ignore deprecated getColor
-            sessNameTv.setTextColor( resources.getColor(if(sess.id == session.syncGuid) R.color.colorAccent
-                else R.color.secondaryAccent))
+            sessNameTv.setTextColor(ContextCompat.getColor(
+                    context,
+                    if(sess.id == session.syncGuid) R.color.colorAccent
+                    else R.color.secondaryAccent))
 
             getTextView(holder, R.id.tv_date).text =
                     sessionDateString(activity!!, sess.timestamp)
