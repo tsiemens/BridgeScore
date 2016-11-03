@@ -3,7 +3,8 @@ package com.tsiemens.bridgescore
 enum class ContractBridgeType {
     invalid,
     duplicate,
-    rubber
+    rubber,
+    parScore
 }
 
 enum class Suit {

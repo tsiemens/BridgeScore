@@ -187,6 +187,7 @@ class MainActivity : AppCompatActivity() {
             ContractBridgeType.invalid -> throw IllegalArgumentException()
             ContractBridgeType.duplicate -> DuplicateBoardListActivity::class.java
             ContractBridgeType.rubber -> RubberBoardListActivity::class.java
+            ContractBridgeType.parScore -> throw IllegalArgumentException()
         }
         val intent = Intent(this, clazz)
         intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
@@ -224,6 +225,7 @@ class MainActivity : AppCompatActivity() {
                 ContractBridgeType.invalid -> throw IllegalStateException()
                 ContractBridgeType.duplicate -> R.string.session_type_char_duplicate
                 ContractBridgeType.rubber -> R.string.session_type_char_rubber
+                ContractBridgeType.parScore -> R.string.session_type_char_par_score
             })
 
             val count = myBoardsBySessionId.get(session.id!!).boardCount()

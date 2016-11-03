@@ -39,8 +39,8 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         (contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
                 .setOnCheckedChangeListener { radioGroup, i ->
                     contentView!!.findViewById(R.id.ll_boards_per_round).visibility =
-                        if(getSelectedBridgeType() == ContractBridgeType.rubber) View.GONE
-                        else View.VISIBLE
+                        if(getSelectedBridgeType() == ContractBridgeType.duplicate) View.VISIBLE
+                        else View.GONE
                 }
 
         val seatRg = contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup
@@ -95,9 +95,10 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
             typeRg.check(when(session.type) {
                 ContractBridgeType.duplicate -> R.id.rb_duplicate
                 ContractBridgeType.rubber -> R.id.rb_rubber
+                ContractBridgeType.parScore -> R.id.rb_par_score
                 else -> throw IllegalStateException()
             })
-            if(session.type == ContractBridgeType.rubber) {
+            if(session.type != ContractBridgeType.duplicate) {
                 view.findViewById(R.id.ll_boards_per_round).visibility = View.GONE
             } else {
                 bprEt.text.append(session.boardsPerRound.toString())
@@ -111,6 +112,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 .checkedRadioButtonId) {
             R.id.rb_duplicate -> ContractBridgeType.duplicate
             R.id.rb_rubber -> ContractBridgeType.rubber
+            R.id.rb_par_score -> ContractBridgeType.parScore
             else -> throw IllegalStateException()
         }
     }
@@ -145,7 +147,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                 return false
             }
         } else {
-            // Set as standard for rubber
+            // Set as standard for rubber and parScore
             boardsPerRound = 1
         }
 

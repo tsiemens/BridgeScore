@@ -49,6 +49,7 @@
     <string name="session_board_count_plural_fmt">%d BOARDS</string>
     <string name="session_type_char_duplicate">D</string>
     <string name="session_type_char_rubber">R</string>
+    <string name="session_type_char_par_score">P</string>
     <string name="session_list_deleted_sessions_fmt">Deleted %d sessions</string>
 
     <string name="settings">Settings</string>
@@ -57,6 +58,7 @@
     <string name="session_edit_title_fmt">%s Bridge Session</string>
     <string name="duplicate">Duplicate</string>
     <string name="rubber">Rubber</string>
+    <string name="par_score">Par Score</string>
     <string name="session_name_hint">Session name eg. "Tourney"</string>
     <string name="boards_per_round">Boards Per Round</string>
     <string name="boards_per_round_hint">eg. 2</string>

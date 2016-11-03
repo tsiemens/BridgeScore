@@ -1,0 +1,181 @@
+package com.tsiemens.bridgescore.ui
+
+import android.os.Bundle
+import android.support.design.widget.Snackbar
+import android.support.v4.app.FragmentTransaction
+import android.view.*
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import com.tsiemens.bridgescore.*
+import com.tsiemens.bridgescore.orm.BridgeBoard
+import java.util.*
+
+class ParScoreBoardListActivity : BoardListActivity() {
+    var roundsList: ArrayList<String> = ArrayList(3)
+    var roundsSpinnerAdapter: ArrayAdapter<String>? = null
+    var roundsSpinner: Spinner? = null
+
+    var updatingRoundsSpinner = false
+
+    var isInitialSpinnerUpdate = true
+
+    override fun contentLayoutId() = R.layout.activity_duplicate_board_list
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        supportActionBar!!.setDisplayShowTitleEnabled(false)
+
+        val listFrag = BoardListFragment()
+        supportFragmentManager.beginTransaction().add(R.id.frag_container, listFrag)
+                .setTransition(FragmentTransaction.TRANSIT_NONE)
+                .commit()
+
+        roundsSpinner = findViewById(R.id.spinner_round) as Spinner
+        roundsSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, roundsList)
+        roundsSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
+        roundsSpinner!!.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if(!updatingRoundsSpinner) {
+                    updateBoardList()
+                }
+            }
+        }
+
+        roundsSpinner!!.adapter = roundsSpinnerAdapter
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateRoundsSpinnerAndBoardList(isWaitingForBoardEditor)
+        isWaitingForBoardEditor = false
+    }
+
+    private fun updateRoundsSpinner() {
+        updatingRoundsSpinner = true
+        val roundCnt = numberOfRounds()
+
+        roundsList.clear()
+        roundsList.add(getString(R.string.board_list_all_rounds))
+        for(i in 1 .. roundCnt) {
+            roundsList.add(fmtString(this, R.string.board_list_round_fmt, i ))
+        }
+        roundsSpinnerAdapter!!.notifyDataSetChanged()
+        updatingRoundsSpinner = false
+    }
+
+    override fun updateAllViews() {
+        updateRoundsSpinnerAndBoardList(false)
+    }
+
+    private fun updateRoundsSpinnerAndBoardList(selectLast: Boolean) {
+        updateRoundsSpinner()
+        if(selectLast) {
+            updatingRoundsSpinner = true
+            val prevPos = roundsSpinner!!.selectedItemPosition
+            val nextPos = roundsList.size - 1
+            roundsSpinner!!.setSelection(nextPos)
+            if(!isInitialSpinnerUpdate && prevPos != nextPos && nextPos != 0) {
+                // Changing this selection could be confusing.
+                // Show a hint to try to clear this up.
+                val fab = findViewById(R.id.fab)!!
+                Snackbar.make(fab,
+                        fmtString(this, R.string.board_round_change_hint_fmt, nextPos), 5000)
+                        .setAction(R.string.board_round_change_hint_action, { v ->
+                            roundsSpinner!!.setSelection(0)
+                        })
+                        .show()
+            }
+            updatingRoundsSpinner = false
+        }
+        isInitialSpinnerUpdate = false
+        updateBoardList()
+    }
+
+    private fun numberOfRounds(): Int {
+        val boardCnt = lastBoardNumber()
+        val roundCnt: Int
+        if(boardCnt == null) {
+            roundCnt = 1
+        } else {
+            roundCnt = Math.ceil( boardCnt * 1.0 / session!!.boardsPerRound ).toInt()
+        }
+        return roundCnt
+    }
+
+    fun getCurrentFragment(): BaseBoardListFragment {
+        return supportFragmentManager.findFragmentById(R.id.frag_container) as BaseBoardListFragment
+    }
+
+    fun updateBoardList() {
+        val roundToShow = roundsSpinner!!.selectedItemPosition
+
+        boardList.clear()
+        if(roundToShow == 0) {
+            boardList.addAll(nonDeletedBoards())
+        } else {
+            for(board in nonDeletedBoards()) {
+                if(board.boardNumber > ( roundToShow - 1 ) * session!!.boardsPerRound &&
+                        board.boardNumber <= roundToShow * session!!.boardsPerRound) {
+                    boardList.add(board)
+                }
+            }
+        }
+        sortBoardList()
+        getCurrentFragment().updateBoardsView()
+    }
+
+    override fun boardIsVulnerable(board: BridgeBoard): Boolean {
+        return duplicateContractVulnerability(board)
+    }
+
+    override fun boardDisplayScore(board: BridgeBoard): Int? {
+        return duplicateBoardScore(board)
+    }
+
+    override  fun getContractType(): ContractBridgeType = ContractBridgeType.duplicate
+
+    /**
+     * Handles deletions of boards from fragments to notify that the boardsList has been modified
+     * */
+    override fun notifyBoardsListChanged() {
+        if(roundsSpinner!!.selectedItemPosition == 0) {
+            updateRoundsSpinner()
+        } else if(boardList.isEmpty()) {
+            updateRoundsSpinnerAndBoardList(true)
+        } else {
+            getCurrentFragment().updateBoardsView()
+        }
+    }
+
+    /**
+     * Get the expected next board number to be created.
+     * This will only guess a board in the last round, which is the only one missing.
+     * Otherwise, null is returned.
+     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
+     */
+    override fun predictNextBoardNo(): Int? {
+        val lastRound = numberOfRounds()
+        val boardsInRound = HashSet<Int>()
+        val firstInRound = ((lastRound - 1) * session!!.boardsPerRound) + 1
+        val lastInRound = lastRound * session!!.boardsPerRound
+
+        for((id, board) in boards) {
+            if(board.boardNumber >= firstInRound && board.boardNumber <= lastInRound) {
+                boardsInRound.add(board.boardNumber)
+            }
+        }
+        if(boardsInRound.size == session!!.boardsPerRound - 1) {
+            for(i in firstInRound .. lastInRound) {
+                if(!boardsInRound.contains(i)) {
+                    return i
+                }
+            }
+            throw IllegalStateException()
+        } else {
+            return null
+        }
+    }
+}
