@@ -69,7 +69,7 @@
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textColor="@android:color/white"
             android:checked="true"
-            android:text="Publish Board Scores"/>
+            android:text="@string/sync_enable_publishing"/>
 
         <TextView
             android:layout_width="match_parent"

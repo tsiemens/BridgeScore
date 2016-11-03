@@ -1,5 +1,7 @@
 package com.tsiemens.bridgescore.ui
 
+import android.app.AlertDialog
+import android.app.ProgressDialog
 import android.content.Context
 import android.content.res.Resources
 import android.support.v4.content.ContextCompat
@@ -113,4 +115,20 @@ fun setDirectionText(tv: TextView, northSouth: Boolean) {
 fun dpToPx(ctx: Context, dp: Int): Int {
     val displayMetrics = ctx.getResources().getDisplayMetrics();
     return (dp* displayMetrics.density).toInt()
+}
+
+fun showThemedProgressDialog(ctx: Context, title: String?, msg: String?,
+                             indeterminate: Boolean): ProgressDialog {
+    //val dialog = ProgressDialog(ctx, android.R.style.Theme_Material_Dialog)
+    // This doesn't seem to work on older APIs, so continue to use deprecated theme for convenience
+    val dialog = ProgressDialog(ctx, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+    if (title != null) {
+        dialog.setTitle(title)
+    }
+    if (msg != null) {
+        dialog.setMessage(msg)
+    }
+    dialog.isIndeterminate = indeterminate
+    dialog.show()
+    return dialog
 }

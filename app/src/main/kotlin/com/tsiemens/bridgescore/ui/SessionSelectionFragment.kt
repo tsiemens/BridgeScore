@@ -169,7 +169,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     inner class RequestSessionsTask : AsyncTask<Void, Void, List<ApiSession>?>() {
         var progress: ProgressDialog? = null
         override fun onPreExecute() {
-            progress = ProgressDialog.show(activity, null, fmtString(activity!!,
+            progress = showThemedProgressDialog(activity!!, null, fmtString(activity!!,
                             R.string.loading_remote_sessions_dialog_text_fmt, session.syncServer),
                     true)
         }
@@ -200,7 +200,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         var progress: ProgressDialog? = null
 
         override fun onPreExecute() {
-            progress = ProgressDialog.show(activity, null,
+            progress = showThemedProgressDialog(activity!!, null,
                     getString(R.string.create_remote_session_dialog_text), true)
         }
 
@@ -231,7 +231,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
 
         override fun onPreExecute() {
-            progress = ProgressDialog.show(activity, null,
+            progress = showThemedProgressDialog(activity!!, null,
                     getString(R.string.delete_remote_session_dialog_text), true)
         }
 

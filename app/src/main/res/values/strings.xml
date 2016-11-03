@@ -110,6 +110,7 @@
     <string name="total">Total</string>
     <string name="board_number_fmt">Board %d</string>
 
+    <string name="publish">Publish My Scores</string>
     <string name="sync">Sync</string>
     <string name="sync_settings">Sync Settings</string>
 
@@ -117,7 +118,8 @@
     <string name="sync_config_header">Set up your bridge session to sync scores with other Bridgion users</string>
     <string name="sync_domain_header">Server Details</string>
     <string name="sync_domain_hint">domain eg. score.mybridgeclub.com</string>
-    <string name="sync_view_only_hint">Your scores are automatically published.\nDisable this if your partner is publishing your scores for you.</string>
+    <string name="sync_enable_publishing">Enable Board Score Publishing</string>
+    <string name="sync_view_only_hint">Disable this if your partner is publishing your scores for you.</string>
     <string name="sync_team_header">Team Name</string>
     <string name="team_name_hint">eg. "Alice &amp; Bob"</string>
     <string name="set_as_defaults">Save these as defaults</string>

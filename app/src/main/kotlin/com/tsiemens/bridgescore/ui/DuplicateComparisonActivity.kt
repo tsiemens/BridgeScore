@@ -31,8 +31,6 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         private val SAVED_SPINNER_SELECTION = "spinner_idx"
     }
 
-    var lastSavedInstanceState: Bundle? = null
-
     var sessionId: Long = -1
     var session: BridgeSession? = null
     val boardSetsById = LongSparseArray<BridgeBoardSet>()
@@ -55,8 +53,6 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     var recycler: RecyclerView? = null
 
     var updatingSpinner = false
-
-    var hasDoneInitialPush = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,6 +90,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         super.onResume()
         val isfirstResume = session == null
         session = Orm.findById(BridgeSession::class.java, sessionId)
+        invalidateOptionsMenu()
         if(session!!.syncMode == SessionSyncMode.noSync) {
             if(isfirstResume) {
                 startSyncSettings()
@@ -105,11 +102,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         doAssert(session!!.syncGuid != null)
         doAssert(session!!.syncServer != null)
         updateBoardSets()
-        if(!hasDoneInitialPush && session!!.syncMode == SessionSyncMode.pushPull) {
-            PushBoardsTask().execute()
-        } else {
-            PullBoardsTask().execute()
-        }
+        PullBoardsTask().execute()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -121,9 +114,16 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         return true
     }
 
+    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+        super.onPrepareOptionsMenu(menu)
+        menu!!.findItem(R.id.publish).isVisible = session!!.syncMode == SessionSyncMode.pushPull
+        return true
+    }
+
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
+            R.id.publish -> PushBoardsTask().execute()
             R.id.sync -> PullBoardsTask().execute()
             R.id.sync_settings -> startSyncSettings()
             R.id.generate -> testGenerateOpponents()
@@ -215,8 +215,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         var progress: ProgressDialog? = null
 
         override fun onPreExecute() {
-            progress = ProgressDialog.show(this@DuplicateComparisonActivity, null,
-                    "Pushing boards to ${session!!.syncServer} ...", true)
+            progress = showThemedProgressDialog(this@DuplicateComparisonActivity, null,
+                    "Publishing boards to ${session!!.syncServer} ...", true)
         }
 
         override fun doInBackground(vararg params: Void?): Boolean {
@@ -231,10 +231,10 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             progress = null
 
             if(result) {
-                hasDoneInitialPush = true
                 PullBoardsTask().execute()
             } else {
-                Toast.makeText(this@DuplicateComparisonActivity, "Failed to push scores to server",
+                Toast.makeText(this@DuplicateComparisonActivity,
+                        "Failed to publish scores to server",
                         Toast.LENGTH_SHORT).show()
             }
         }
@@ -244,7 +244,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         var progress: ProgressDialog? = null
 
         override fun onPreExecute() {
-            progress = ProgressDialog.show(this@DuplicateComparisonActivity, null,
+            progress = showThemedProgressDialog(this@DuplicateComparisonActivity, null,
                     "Getting boards from ${session!!.syncServer} ...", true)
         }
 
