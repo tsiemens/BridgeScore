@@ -5,7 +5,9 @@ BridgeScore is an Android app which hopes to track scores for Duplicate Bridge a
 
 It is also compatible with [bridgescoreserver](https://bitbucket.org/tsiemens/bridgescoreserver),
 which is used to sync scores between players to calculate Duplicate matchpoints.
-Though it is not specified, for security reasons, the server must be hosted using HTTPS.
+Though it is not specified, for security reasons, the server should be hosted using HTTPS.
+If necessary, an HTTP fallback may be provided for devices which are incompatible
+with modern versions of TLS.
 
 ### Technical Details
 This app is partly a personal experiment in using the new [Kotlin](https://kotlinlang.org/)

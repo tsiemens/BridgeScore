@@ -5,22 +5,24 @@ import com.tsiemens.bridgescore.funcTag
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.net.HttpURLConnection
 import java.net.URL
 import java.util.*
-import javax.net.ssl.HttpsURLConnection
 
 class Response(val code: Int, val data: String?) {
     fun isOk(): Boolean = code < 400
 }
 
+fun requestData(host: String, path: String, data: String?=null, tls: Boolean=true): Response? {
+    val protocol = if(tls) "https" else "http"
+    Trace.v(funcTag(), "Requesting $protocol://$host$path, $data")
 
-fun requestData(host: String, path: String, data: String?=null): Response? {
-    Trace.v(funcTag(), "Requesting $host$path, $data")
-    var conn: HttpsURLConnection? = null
+    var conn: HttpURLConnection? = null
     try {
         val method = if(data == null) "GET" else "POST"
-        val url = URL("https://" + host + path)
-        conn = url.openConnection() as HttpsURLConnection
+
+        val url = URL(protocol + "://" + host + path)
+        conn = url.openConnection() as HttpURLConnection
         conn.requestMethod = method
         conn.useCaches = false
         conn.doInput = true
@@ -52,8 +54,16 @@ fun requestData(host: String, path: String, data: String?=null): Response? {
     return null
 }
 
+fun requestDataWithFallback(host: String, path: String, data: String?=null): Response? {
+    var resp = requestData(host, path, data, true)
+    if (resp == null) {
+        resp = requestData(host, path, data, false)
+    }
+    return resp
+}
+
 fun getSessions(host: String): List<ApiSession>? {
-    val resp = requestData(host, "/sessions")
+    val resp = requestDataWithFallback(host, "/sessions")
     if(resp == null || !resp.isOk() || resp.data == null) {
         return null
     }
@@ -78,7 +88,7 @@ fun newSession(host: String, serverPassword: String?, session: ApiSession): Long
     sessionJson.put("Timestamp", session.timestamp)
     json.put("Session", sessionJson)
 
-    val resp = requestData(host, "/newsession", data = json.toString())
+    val resp = requestDataWithFallback(host, "/newsession", data = json.toString())
     if(resp == null || !resp.isOk() || resp.data == null) {
         return null
     }
@@ -95,12 +105,12 @@ fun delSession(host: String, serverPassword: String?, sessionId: Long): Boolean 
     }
     json.put("SessionId", sessionId)
 
-    val resp = requestData(host, "/delsession", data = json.toString())
+    val resp = requestDataWithFallback(host, "/delsession", data = json.toString())
     return resp != null && resp.isOk()
 }
 
 fun getBoardsSets(host: String, sessionId: Long): List<ApiBoardSet>? {
-    val resp = requestData(host, "/boards?sessionId=" + sessionId.toString())
+    val resp = requestDataWithFallback(host, "/boards?sessionId=" + sessionId.toString())
     if(resp == null || !resp.isOk() || resp.data == null) {
         return null
     }
@@ -124,6 +134,6 @@ fun updateBoardSet(host: String, serverPassword: String?, sessionId: Long,
     json.put("SessionId", sessionId)
     json.put("BoardSet", boardSetToJson(boardSet.boardSet, pubId, boardSet.boards))
 
-    val resp = requestData(host, "/boards", data = json.toString())
+    val resp = requestDataWithFallback(host, "/boards", data = json.toString())
     return resp != null && resp.isOk()
 }
