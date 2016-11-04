@@ -33,6 +33,14 @@ enum class Seat {
         doAssert(seat != none)
         return ( (seat.ordinal - north.ordinal) + 4 - (ordinal - north.ordinal) ) % 4
     }
+
+    fun direction(): Direction? {
+        return when(this) {
+            north, south -> Direction.ns
+            east, west -> Direction.ew
+            none -> null
+        }
+    }
 }
 
 enum class Direction {

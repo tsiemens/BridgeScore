@@ -399,27 +399,41 @@ private val PAR_TABLE = arrayOf(
  */
 fun parScoreBoardIMPs(board: BridgeBoard): Int {
     doAssert(board.isValid())
-    val iAmDeclarer = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
+
+    val dealerDir = if(board.boardNumber % 2 == 1) Direction.ns else Direction.ew
+
+    // If HCP are equal, the dealer is the Scoring Line Pair
+    val scoringLineDir: Direction
+    if (board.level > 0) {
+        if (board.nsHighCardPoints == 20) {
+            scoringLineDir = dealerDir
+        } else if (board.nsHighCardPoints > 20) {
+            scoringLineDir = Direction.ns
+        } else {
+            scoringLineDir = Direction.ew
+        }
+    } else {
+        scoringLineDir = dealerDir
+    }
 
     val myDupScore = duplicateBoardScore(board)
-    val declrScore = if(iAmDeclarer) myDupScore else -1 * myDupScore
-    val dealerIsNS = board.boardNumber % 2 == 1
-    val scoringLinePairIsDeclarer =
-        if (board.declarerPairHighCardPoints == 20)
-            // If HCP are equal, the dealer is the Scoring Line Pair
-            (board.declarer == Seat.north || board.declarer == Seat.south) == dealerIsNS
-        else
-            board.declarerPairHighCardPoints > 20
+    val declrScore: Int
+    if (board.level > 0) {
+        val iAmDeclarer = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
+        declrScore = if(iAmDeclarer) myDupScore else -1 * myDupScore
+    } else {
+        declrScore = myDupScore
+    }
 
-    val hcp = Math.max(board.declarerPairHighCardPoints, 40 - board.declarerPairHighCardPoints)
-    val parScoreRow = PAR_TABLE[hcp - 20]
-    val parScores = when(board.fitSuit) {
-        Suit.spades, Suit.hearts -> when(board.fitLength) {
+    val scoringLineHcp = Math.max(board.nsHighCardPoints, 40 - board.nsHighCardPoints)
+    val parScoreRow = PAR_TABLE[scoringLineHcp - 20]
+    val parScores = when(board.scoringLineFitSuit) {
+        Suit.spades, Suit.hearts -> when(board.scoringLineFitLength) {
             8 -> parScoreRow.maj8
             9 -> parScoreRow.maj9
             else -> parScoreRow.maj10
         }
-        Suit.diamonds, Suit.clubs -> when(board.fitLength) {
+        Suit.diamonds, Suit.clubs -> when(board.scoringLineFitLength) {
             8 -> parScoreRow.min8
             9 -> parScoreRow.min9
             else -> parScoreRow.min10
@@ -428,11 +442,11 @@ fun parScoreBoardIMPs(board: BridgeBoard): Int {
         else -> throw IllegalStateException()
     }
     val parScore = if(duplicateContractVulnerability(board)) parScores.vul else parScores.nonVul
-    val scoringLinePlusMinus = if(scoringLinePairIsDeclarer) 1 else -1
+    val scoringLinePlusMinus = if(scoringLineDir == board.declarer.direction()) 1 else -1
     val diff = (scoringLinePlusMinus * declrScore) - parScore
 
     val absImp = binSearchInImpRanges(Math.abs(diff), IMP_RANGE_STARTS)
     val diffMult = if(diff > 0) 1 else -1
-    return if(iAmDeclarer == scoringLinePairIsDeclarer) diffMult * absImp
+    return if(scoringLineDir == board.mySeat.direction()) diffMult * absImp
            else -1 * diffMult * absImp
 }

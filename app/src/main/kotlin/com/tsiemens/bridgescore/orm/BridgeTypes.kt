@@ -12,9 +12,9 @@ class BridgeBoard(var boardNumber: Int = 0,
                   var declarer: Seat = Seat.none,
                   var mySeat: Seat = Seat.none,
                   var honors: Honors = Honors.none,
-                  var declarerPairHighCardPoints: Int = 0,
-                  var fitLength: Int = 0,
-                  var fitSuit: Suit = Suit.none,
+                  var nsHighCardPoints: Int = 0,
+                  var scoringLineFitLength: Int = 0,
+                  var scoringLineFitSuit: Suit = Suit.none,
                   var boardSetId: Long? = null) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id
@@ -30,9 +30,9 @@ class BridgeBoard(var boardNumber: Int = 0,
 
     override fun isValid(): Boolean {
         if(boardNumber <= 0 || level < 0 || boardSetId == null || mySeat == Seat.none ||
-                tricks < 0 || declarerPairHighCardPoints > 40 || declarerPairHighCardPoints < 0 ||
-                (fitLength < 0 || fitLength > 13 || (fitLength > 0 && fitLength < 8)) ||
-                fitSuit == Suit.noTrumps) {
+                tricks < 0 || nsHighCardPoints > 40 || nsHighCardPoints < 0 ||
+                scoringLineFitLength < 0 || scoringLineFitLength > 13 || (scoringLineFitLength > 0 && scoringLineFitLength < 8) ||
+                scoringLineFitSuit == Suit.noTrumps) {
             return false
         }
         if(level == 0) {
@@ -50,7 +50,7 @@ class BridgeBoard(var boardNumber: Int = 0,
                 "BridgeBoard(%d, %d %s %s (dclr: %s) - %d tricks made %s- played from %s - " +
                 "HCP: %d, fit: %d %s)",
                 boardNumber, level, suit, doubled, declarer, tricks,
-                honorsStr, mySeat, declarerPairHighCardPoints, fitLength, fitSuit)
+                honorsStr, mySeat, nsHighCardPoints, scoringLineFitLength, scoringLineFitSuit)
     }
 }
 

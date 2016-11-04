@@ -25,7 +25,7 @@ class BridgeScoringTest {
 
     fun board(boardNo: Int, level: Int, suit: Suit, doubled: Doubled, plusOrMinus: Int,
               declarer: Seat, mySeat: Seat, honors: Honors = Honors.none,
-              declrHCP: Int = 0, fitLen: Int = 0, fitSuit: Suit = Suit.none,
+              nsHCP: Int = 0, fitLen: Int = 0, fitSuit: Suit = Suit.none,
               id: Long = 0L) : BridgeBoard {
         val board = BridgeBoard(boardNumber = boardNo,
                 level = level,
@@ -35,9 +35,9 @@ class BridgeScoringTest {
                 declarer = declarer,
                 mySeat = mySeat,
                 honors = honors,
-                declarerPairHighCardPoints = declrHCP,
-                fitLength = fitLen,
-                fitSuit = fitSuit,
+                nsHighCardPoints = nsHCP,
+                scoringLineFitLength = fitLen,
+                scoringLineFitSuit = fitSuit,
                 boardSetId = 1)
         board.id = id
         return board
@@ -282,58 +282,24 @@ class BridgeScoringTest {
 
     @Test
     fun parScoreTest() {
-        val boards = arrayOf(
-                // no bid
-                Pair( BridgeBoard(boardNumber = 1, level = 0, mySeat = N,
-                        declarerPairHighCardPoints = 20), -20),
-                Pair( BridgeBoard(boardNumber = 4, level = 0, mySeat = N,
-                        declarerPairHighCardPoints = 20), 10),
-                Pair( BridgeBoard(boardNumber = 1, level = 0, mySeat = E,
-                        declarerPairHighCardPoints = 20), 20)
-
-                /*
-                Pair( board(1, 4, SP, U, 0, N, N), 420 ), // game
-                Pair( board(2, 4, SP, U, 0, N, N), 620 ), // vul game
-                Pair( board(1, 5, C, X, 0, N, N), 550 ), // game doubled
-                Pair( board(1, 5, C, XX, 2, N, N), 1200 ), // game redoubled with overtricks
-                Pair( board(4, 5, C, XX, 2, N, N), 1800 ), // game redoubled v with overtricks
-
-                Pair( board(1, 1, D, U, 0, N, N), 70 ), // part score minor
-                Pair( board(1, 1, H, U, 0, N, E), -80 ), // part score major
-                Pair( board(1, 1, NT, U, 0, N, N), 90 ), // part score no trumps
-                Pair( board(1, 1, D, U, -2, N, N), -100 ), // part score minor down
-                Pair( board(1, 1, D, X, 0, N, N), 140 ), // part score minor doubled
-                Pair( board(1, 3, D, X, 0, N, N), 470 ), // part score minor doubled into game
-                Pair( board(1, 2, D, XX, 0, N, N), 560 ), // part score minor redoubled into game
-                Pair( board(4, 1, D, XX, 3, N, N), 1430 ), // part score minor redoubled v
-
-                Pair( board(1, 2, H, U, 2, N, S), 170 ), // part score major overtricks
-                Pair( board(4, 2, H, U, 2, N, S), 170 ), // part score major overtricks v
-                Pair( board(1, 2, H, X, 2, N, S), 670 ), // part score major overtricks x
-                Pair( board(4, 2, H, X, 2, N, S), 1070 ), // part score major overtricks v x
-                Pair( board(1, 2, H, XX, 2, N, E), -1040 ), // part score major overtricks xx
-                Pair( board(4, 2, H, XX, 2, N, S), 1640 ), // part score major overtricks v xx
-
-                Pair( board(1, 4, H, U, -1, E, N), 50 ), // -1
-                Pair( board(1, 4, H, U, -4, E, W), -200 ), // -4
-                Pair( board(4, 2, H, U, -1, E, W), -100 ), // -1 v
-                Pair( board(1, 2, H, X, -1, E, W), -100 ), // -1 X
-                Pair( board(4, 2, H, X, -2, E, W), -500 ), // -1 v X
-                Pair( board(1, 2, H, XX, -6, E, W), -2800 ), // -1 XX
-                Pair( board(4, 2, H, XX, -6, E, W), -3400 ), // -1 v XX
-
-                Pair( board(3, 6, NT, U, 0, N, S), 990 ), // small slam
-                Pair( board(3, 6, NT, U, 1, E, W), 1470 ), // small slam vul
-                Pair( board(8, 7, D, U, 0, S, N), 1440 ), // vs grand slam
-                Pair( board(4, 7, D, U, 0, N, E), -2140 ) // vs grand slam vul
-                */
-        )
-
-        for(b in boards) {
-            System.out.println("Test par score IMPs for " + b.first.toString())
-            assertTrue(b.first.isValid())
-            assertEquals(b.second, parScoreBoardIMPs(b.first))
+        val verify = { board: BridgeBoard, imps: Int ->
+            System.out.println("Test par score IMPs for " + board.toString())
+            assertTrue(board.isValid())
+            assertEquals(imps, parScoreBoardIMPs(board))
         }
 
+        // no bid
+        verify( BridgeBoard(boardNumber = 1, level = 0, mySeat = N,
+                nsHighCardPoints = 20, boardSetId = 1), -1 )
+        verify( BridgeBoard(boardNumber = 4, level = 0, mySeat = N,
+                nsHighCardPoints = 20, boardSetId = 1), 0 )
+        verify( BridgeBoard(boardNumber = 1, level = 0, mySeat = E,
+                nsHighCardPoints = 20, boardSetId = 1), 1 )
+
+        // 420 for this contract
+        // Major 8 card fit
+        verify( board(1, 4, SP, U, 0, N, N, nsHCP = 20, fitLen = 8, fitSuit = Suit.spades), 9 )
+        verify( board(1, 4, SP, U, 0, N, N, nsHCP = 40, fitLen = 8, fitSuit = Suit.spades), -15 )
+        verify( board(1, 4, SP, U, 0, E, N, nsHCP = 24, fitLen = 8, fitSuit = Suit.spades), -12 )
     }
 }
