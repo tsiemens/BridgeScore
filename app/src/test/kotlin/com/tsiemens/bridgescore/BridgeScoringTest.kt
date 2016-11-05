@@ -296,10 +296,68 @@ class BridgeScoringTest {
         verify( BridgeBoard(boardNumber = 1, level = 0, mySeat = E,
                 nsHighCardPoints = 20, boardSetId = 1), 1 )
 
-        // 420 for this contract
-        // Major 8 card fit
+        // Major 8 card fit (420 pts for this contract, 620 vuln)
+        // --------------------------------------------
+        // Made non-vuln
         verify( board(1, 4, SP, U, 0, N, N, nsHCP = 20, fitLen = 8, fitSuit = Suit.spades), 9 )
+        verify( board(1, 4, SP, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), 2 )
+        // Down non-vuln
+        verify( board(1, 4, SP, U, -1, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), -9 )
+        // Made non-vuln will way too many pts
         verify( board(1, 4, SP, U, 0, N, N, nsHCP = 40, fitLen = 8, fitSuit = Suit.spades), -15 )
+        // Made non-vuln by other other team
+        verify( board(1, 4, SP, U, 0, E, N, nsHCP = 14, fitLen = 8, fitSuit = Suit.spades), -2 )
         verify( board(1, 4, SP, U, 0, E, N, nsHCP = 24, fitLen = 8, fitSuit = Suit.spades), -12 )
+        verify( board(2, 4, SP, U, 0, E, N, nsHCP = 24, fitLen = 8, fitSuit = Suit.spades), -12 )
+        // Made vuln
+        verify( board(2, 4, SP, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), 3 )
+        verify( board(4, 4, SP, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), 3 )
+        verify( board(5, 4, SP, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), 3 )
+        verify( board(7, 4, SP, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.spades), 3 )
+        verify( board(2, 4, SP, U, 0, N, N, nsHCP = 30, fitLen = 8, fitSuit = Suit.spades), -4 )
+        // Made vuln by other team
+        verify( board(3, 4, SP, U, 0, E, N, nsHCP = 14, fitLen = 8, fitSuit = Suit.spades), -3 )
+        verify( board(4, 4, SP, U, 0, E, N, nsHCP = 14, fitLen = 8, fitSuit = Suit.spades), -3 )
+
+        // Major 9 card fit
+        // Non-vuln
+        verify( board(1, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 9, fitSuit = Suit.hearts), 0 )
+        // Vuln
+        verify( board(2, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 9, fitSuit = Suit.hearts), 0 )
+
+        // Major 10+ card fit
+        // Non-vuln
+        verify( board(1, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 10, fitSuit = Suit.hearts), -1 )
+        verify( board(1, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 13, fitSuit = Suit.hearts), -1 )
+        // Vuln
+        verify( board(2, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 10, fitSuit = Suit.hearts), -1 )
+        verify( board(2, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 13, fitSuit = Suit.hearts), -1 )
+
+
+        // Minor 8 card fit (400 pts for contract, 600 vuln)
+        // Non-vuln
+        verify( board(1, 5, D, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.diamonds), 2 )
+        // Vuln
+        verify( board(2, 5, D, U, 0, N, N, nsHCP = 26, fitLen = 8, fitSuit = Suit.diamonds), 4 )
+
+        // Minor 9 card fit
+        // Non-vuln
+        verify( board(1, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 9, fitSuit = Suit.clubs), 2 )
+        // Vuln
+        verify( board(2, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 9, fitSuit = Suit.clubs), 3 )
+
+        // Minor 10+ card fit
+        // Non-vuln
+        verify( board(1, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 10, fitSuit = Suit.clubs), -1 )
+        verify( board(1, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 13, fitSuit = Suit.clubs), -1 )
+        // Vuln
+        verify( board(2, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 10, fitSuit = Suit.clubs), 1 )
+        verify( board(2, 5, C, U, 0, N, N, nsHCP = 26, fitLen = 13, fitSuit = Suit.clubs), 1 )
+
+        // No fit fit
+        // Non-vuln
+        verify( board(1, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 0, fitSuit = Suit.none), 3 )
+        // Vuln
+        verify( board(2, 4, H, U, 0, N, N, nsHCP = 26, fitLen = 0, fitSuit = Suit.none), 4 )
     }
 }
