@@ -93,6 +93,11 @@
     <string name="board">Board</string>
     <string name="my_seat_colon">My Seat:</string>
     <string name="board_editor_vul_fmt">Vul: %s</string>
+    <string name="undoubled">Undoubled</string>
+    <string name="doubled">Doubled</string>
+    <string name="redoubled">Redoubled</string>
+    <string name="made_caps">Made</string>
+    <string name="down_caps">Down</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
     <string name="board_editor_no_board_num">Enter the board number</string>
     <string name="board_editor_invalid_board_num">Board number is invalid</string>

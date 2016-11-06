@@ -42,6 +42,29 @@
         <item name="android:layout_marginRight">0dp</item>
     </style>
 
+    <attr name="sc_corner_radius" format="dimension" />
+    <attr name="sc_border_width" format="dimension" />
+    <attr name="sc_tint_color" format="color" />
+    <attr name="sc_checked_text_color" format="color" />
+
+    <style name="SegmentedRadioGroupStyle">
+        <item name="sc_border_width">2dp</item>
+        <item name="sc_corner_radius">10dp</item>
+        <item name="sc_tint_color">@color/colorPrimary</item>
+    </style>
+
+    <style name="WeightedSegRadioButtonStyle" parent="RadioButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="SegRadioButtonIconStyle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">5dp</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
     <style name="AppTheme.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>

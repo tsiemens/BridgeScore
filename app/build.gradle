@@ -40,6 +40,7 @@ dependencies {
     compile 'com.android.support:design:25.0.0'
     compile 'com.android.support:support-v4:25.0.0'
     compile 'com.github.satyan:sugar:1.5'
+    compile 'info.hoang8f:android-segmented:1.0.6'
 }
 buildscript {
     ext.kotlin_version = '1.0.4'
