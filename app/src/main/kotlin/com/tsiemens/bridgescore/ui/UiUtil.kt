@@ -3,12 +3,9 @@ package com.tsiemens.bridgescore.ui
 import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
-import android.content.res.Resources
 import android.support.v4.content.ContextCompat
-import android.util.DisplayMetrics
 import android.widget.RadioGroup
 import android.widget.TextView
-import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.Suit
@@ -93,14 +90,17 @@ fun prettyRoundedFloat(n: Float): String {
     }
 }
 
-fun setBoardPointsText(tv: TextView, score: Int, fmt: String = "%s") {
-    tv.text = String.format(fmt, String.format("%s%d", if(score > 0) "+" else "", score))
-    val color = ContextCompat.getColor(tv.context, when {
-        score > 0 -> R.color.posGreen
-        score == 0 -> R.color.colorTextDisabled
+fun getPointsDisplayColor(ctx: Context, pts: Int): Int {
+    return ContextCompat.getColor(ctx, when {
+        pts > 0 -> R.color.posGreen
+        pts == 0 -> R.color.colorTextDisabled
         else -> R.color.negRed
     })
-    tv.setTextColor(color)
+}
+
+fun setBoardPointsText(tv: TextView, score: Int, fmt: String = "%s") {
+    tv.text = String.format(fmt, String.format("%s%d", if(score > 0) "+" else "", score))
+    tv.setTextColor(getPointsDisplayColor(tv.context, score))
 }
 
 fun setDirectionText(tv: TextView, northSouth: Boolean) {

@@ -9,7 +9,9 @@ import android.support.v7.widget.RecyclerView
 import android.view.*
 import com.tsiemens.bridgescore.ContractBridgeType
 import com.tsiemens.bridgescore.R
+import com.tsiemens.bridgescore.duplicateBoardScore
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.parScoreBoardIMPs
 import java.util.*
 
 class BoardListFragment : BaseBoardListFragment() {
@@ -146,6 +148,22 @@ class BoardListFragment : BaseBoardListFragment() {
             holder.itemView.findViewById(R.id.ll_tricks_and_position).visibility =
                 if(board.level == 0) View.GONE else View.VISIBLE
 
+            val isParScoreMode = brdActvity.session!!.type == ContractBridgeType.parScore
+            holder.itemView.findViewById(R.id.ll_par_score).visibility =
+                    if(isParScoreMode) View.VISIBLE else View.GONE
+            holder.itemView.findViewById(R.id.tv_score).visibility =
+                    if(isParScoreMode) View.GONE else View.VISIBLE
+            holder.itemView.findViewById(R.id.ll_scoring_line).visibility =
+                    if(isParScoreMode) View.VISIBLE else View.GONE
+            if(isParScoreMode) {
+                val imps = parScoreBoardIMPs(board)
+                val impsTv = getTextView(holder, R.id.tv_imps)
+                impsTv.text = Math.abs(imps).toString()
+                impsTv.setTextColor(getPointsDisplayColor(context, imps))
+
+                val scoreTv = getTextView(holder, R.id.tv_score_sub)
+                setBoardPointsText(scoreTv, duplicateBoardScore(board), "(%s)")
+            }
             bindBoardContractViewHolder(holder, board, getString(R.string.made),
                     brdActvity.boardDisplayScore(board), brdActvity.boardIsVulnerable(board))
 
