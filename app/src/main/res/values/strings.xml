@@ -6,6 +6,7 @@
     <string name="title_activity_duplicate_comparison">Compare Duplicate Scores</string>
 
     <string name="empty_string"/>
+    <string name="dash">-</string>
     <string name="undo">UNDO</string>
 
     <string name="vul_both">Both</string>
@@ -93,6 +94,7 @@
     <string name="board">Board</string>
     <string name="my_seat_colon">My Seat:</string>
     <string name="board_editor_vul_fmt">Vul: %s</string>
+    <string name="board_editor_dealer_fmt">Dealer: %s</string>
     <string name="undoubled">Undoubled</string>
     <string name="doubled">Doubled</string>
     <string name="redoubled">Redoubled</string>

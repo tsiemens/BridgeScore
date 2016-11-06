@@ -46,6 +46,7 @@ class BoardEditActivity : AppCompatActivity() {
     var tricksSpinner: Spinner? = null
 
     var vulnerableTv: TextView? = null
+    var dealerTv: TextView? = null
 
     var honorsSpinner: Spinner? = null
 
@@ -69,11 +70,13 @@ class BoardEditActivity : AppCompatActivity() {
         vulnerableTv = findViewById(R.id.tv_vul) as TextView
         vulnerableTv!!.visibility = if(contractType == ContractBridgeType.duplicate) View.VISIBLE
             else View.GONE
+        dealerTv = findViewById(R.id.tv_dealer) as TextView
 
         val boardNoEt = findViewById(R.id.et_board) as EditText
         boardNoEt.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 updateVulnerableView()
+                updateDealerView()
             }
 
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -180,9 +183,26 @@ class BoardEditActivity : AppCompatActivity() {
                     Vulnerability.ns -> R.string.vul_ns
                     Vulnerability.ew -> R.string.vul_ew
                     Vulnerability.none -> R.string.vul_none
-                    else -> R.string.empty_string
+                    else -> R.string.dash
                 })
         )
+    }
+
+    private fun updateDealerView() {
+        val boardNo = getBoardNumber()
+        val dealer: String
+        if (boardNo == null) {
+            dealer = "-"
+        } else {
+            dealer = getString(when(boardNo % 4) {
+                1 -> R.string.north_abv
+                2 -> R.string.east_abv
+                3 -> R.string.south_abv
+                0 -> R.string.west_abv
+                else -> throw AssertionError(boardNo)
+            })
+        }
+        dealerTv!!.text = fmtString(this, R.string.board_editor_dealer_fmt, dealer)
     }
 
     private fun setMySeatControlsVisible(vis: Boolean) {
@@ -260,6 +280,7 @@ class BoardEditActivity : AppCompatActivity() {
         honorsSpinner!!.setSelection(Honors.values().indexOf(board.honors))
 
         updateVulnerableView()
+        updateDealerView()
     }
 
     // Returns null if the entry is empty, -1 if the number is invalid
