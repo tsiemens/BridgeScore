@@ -35,6 +35,8 @@
                 android:id="@+id/et_board"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="20dp"
+                android:gravity="center"
                 android:inputType="number"
                 android:cursorVisible="true"/>
 
@@ -367,6 +369,184 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/ll_scoring_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:textAppearanceMedium"
+                        android:textStyle="bold"
+                        android:text="@string/scoring_line_header"/>
+
+                    <TextView
+                        android:id="@+id/tv_scoring_line_pair"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:textAppearanceMedium"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginLeft="10dp"
+                        android:text="@string/dash"/>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="?android:textAppearanceMedium"
+                        android:text="@string/ns_hcp_header"/>
+
+                    <EditText
+                        android:id="@+id/et_ns_hcp"
+                        android:layout_width="40dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginLeft="10dp"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:cursorVisible="true"/>
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?android:textAppearanceMedium"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="5dp"
+                    android:text="@string/scoring_line_fit_header"/>
+
+                <info.hoang8f.android.segmented.SegmentedGroup
+                    android:id="@+id/rg_sl_fit_len"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp"
+                    android:weightSum="7"
+                    style="@style/SegmentedRadioGroupStyle">
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_none"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="@string/none"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_8"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="8"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_9"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="9"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_10"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="10"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_11"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="11"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_12"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="12"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_sl_fit_13"
+                        style="@style/WeightedSegRadioButtonStyle"
+                        android:text="13"/>
+
+                </info.hoang8f.android.segmented.SegmentedGroup>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <info.hoang8f.android.segmented.SegmentedGroup
+                        android:id="@+id/rg_sl_fit_suit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:orientation="horizontal"
+                        android:layout_centerHorizontal="true"
+                        style="@style/SegmentedRadioGroupStyle">
+
+                        <RadioButton
+                            android:id="@+id/rb_sl_fit_clubs"
+                            style="@style/WeightedSegRadioButtonStyle"/>
+
+                        <RadioButton
+                            android:id="@+id/rb_sl_fit_diamonds"
+                            style="@style/WeightedSegRadioButtonStyle"/>
+
+
+                        <RadioButton
+                            android:id="@+id/rb_sl_fit_hearts"
+                            style="@style/WeightedSegRadioButtonStyle"/>
+
+                        <RadioButton
+                            android:id="@+id/rb_sl_fit_spades"
+                            style="@style/WeightedSegRadioButtonStyle"/>
+
+                    </info.hoang8f.android.segmented.SegmentedGroup>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:orientation="horizontal"
+                        android:weightSum="4"
+                        android:layout_alignTop="@id/rg_sl_fit_suit"
+                        android:layout_alignBottom="@id/rg_sl_fit_suit"
+                        android:layout_alignLeft="@id/rg_sl_fit_suit"
+                        android:layout_alignStart="@id/rg_sl_fit_suit"
+                        android:layout_alignRight="@id/rg_sl_fit_suit"
+                        android:layout_alignEnd="@id/rg_sl_fit_suit"
+                        >
+
+                        <ImageView
+                            style="@style/SegRadioButtonIconStyle"
+                            android:src="@drawable/ic_clubs_white"
+                            android:contentDescription="@null"/>
+
+                        <ImageView
+                            style="@style/SegRadioButtonIconStyle"
+                            android:src="@drawable/ic_diamonds"
+                            android:contentDescription="@null"/>
+
+                        <ImageView
+                            style="@style/SegRadioButtonIconStyle"
+                            android:src="@drawable/ic_hearts"
+                            android:contentDescription="@null"/>
+
+                        <ImageView
+                            style="@style/SegRadioButtonIconStyle"
+                            android:src="@drawable/ic_spades_white"
+                            android:contentDescription="@null"/>
+
+                    </LinearLayout>
+
+                </RelativeLayout>
+
             </LinearLayout>
 
         </LinearLayout>

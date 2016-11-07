@@ -356,6 +356,11 @@ fun rubberScoreboard(boards: List<BridgeBoard>): RubberScoreboard {
     return scoreboard
 }
 
+fun dealerDirection(boardNo: Int): Direction {
+    doAssert(boardNo > 0)
+    return if(boardNo % 2 == 1) Direction.ns else Direction.ew
+}
+
 // One-Table Duplicate-Syle Par Score Tally logic
 // http://www.compensationtable.com/One-Table%20Duplicate%20Tally%20Sheet.pdf
 
@@ -400,7 +405,7 @@ private val PAR_TABLE = arrayOf(
 fun parScoreBoardIMPs(board: BridgeBoard): Int {
     doAssert(board.isValid())
 
-    val dealerDir = if(board.boardNumber % 2 == 1) Direction.ns else Direction.ew
+    val dealerDir = dealerDirection(board.boardNumber)
 
     // If HCP are equal, the dealer is the Scoring Line Pair
     val scoringLineDir: Direction

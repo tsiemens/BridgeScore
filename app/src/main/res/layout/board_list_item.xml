@@ -162,7 +162,7 @@
                         android:text="SL:"/>
 
                     <TextView
-                        android:id="@+id/tv_scoring_line_side"
+                        android:id="@+id/tv_scoring_line_pair"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginRight="8dp"

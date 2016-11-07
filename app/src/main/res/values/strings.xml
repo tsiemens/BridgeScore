@@ -12,7 +12,7 @@
     <string name="vul_both">Both</string>
     <string name="vul_ns">N/S</string>
     <string name="vul_ew">E/W</string>
-    <string name="vul_none">None</string>
+    <string name="none">None</string>
 
     <string name="north_abv">N</string>
     <string name="east_abv">E</string>
@@ -102,6 +102,9 @@
     <string name="redoubled">Redoubled</string>
     <string name="made_caps">Made</string>
     <string name="down_caps">Down</string>
+    <string name="scoring_line_header">Scoring Line:</string>
+    <string name="ns_hcp_header">N/S HCP:</string>
+    <string name="scoring_line_fit_header">Scoring Line Fit</string>
     <string name="board_editor_board_no_used_fmt">Board %d already exists</string>
     <string name="board_editor_no_board_num">Enter the board number</string>
     <string name="board_editor_invalid_board_num">Board number is invalid</string>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
+import android.provider.MediaStore
 import android.support.v7.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
@@ -29,6 +30,8 @@ class BoardEditActivity : AppCompatActivity() {
         val CONTRACT_TYPE = "contract_type"
 
         private val MAX_BOARD_NUM = 99
+        private val MAX_HCP = 40
+        private val MIN_HCP = 0
     }
 
     private enum class MadeOrDown {
@@ -77,6 +80,7 @@ class BoardEditActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {
                 updateVulnerableView()
                 updateDealerView()
+                updateScoringLinePair()
             }
 
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -98,8 +102,10 @@ class BoardEditActivity : AppCompatActivity() {
         }
 
         findViewById(R.id.tv_my_seat)!!.setOnClickListener { v -> setMySeatControlsVisible(true) }
-        (findViewById(R.id.rg_my_seat) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
-            setMySeatControlsVisible(false)
+        for (i in 0 .. mySeatRg.childCount - 1) {
+            mySeatRg.getChildAt(i).setOnClickListener { v ->
+                setMySeatControlsVisible(false)
+            }
         }
 
         mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat) as RadioGroup,
@@ -134,6 +140,25 @@ class BoardEditActivity : AppCompatActivity() {
                 honorsList)
         honorsSpinnerAdapter.setDropDownViewResource(R.layout.simple_spinner_item)
         honorsSpinner!!.adapter = honorsSpinnerAdapter
+
+        // Scoring line
+        //findViewById(R.id.ll_scoring_line)!!.visibility =
+        //      if(contractType == ContractBridgeType.parScore) View.VISIBLE else View.GONE
+        (findViewById(R.id.et_ns_hcp) as EditText).addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                updateScoringLinePair()
+            }
+
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        })
+
+        (findViewById(R.id.rg_sl_fit_len) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+            updateFitSuitRg()
+        }
+        (findViewById(R.id.rg_sl_fit_suit) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+            updateFitSuitRg()
+        }
 
         setValuePresets()
     }
@@ -182,7 +207,7 @@ class BoardEditActivity : AppCompatActivity() {
                     Vulnerability.both -> R.string.vul_both
                     Vulnerability.ns -> R.string.vul_ns
                     Vulnerability.ew -> R.string.vul_ew
-                    Vulnerability.none -> R.string.vul_none
+                    Vulnerability.none -> R.string.none
                     else -> R.string.dash
                 })
         )
@@ -191,7 +216,7 @@ class BoardEditActivity : AppCompatActivity() {
     private fun updateDealerView() {
         val boardNo = getBoardNumber()
         val dealer: String
-        if (boardNo == null) {
+        if (boardNo == null || boardNo <= 0) {
             dealer = "-"
         } else {
             dealer = getString(when(boardNo % 4) {
@@ -366,6 +391,31 @@ class BoardEditActivity : AppCompatActivity() {
         }
     }
 
+    private fun getNSHighCardPoints(): Int? {
+        val text = (findViewById(R.id.et_ns_hcp) as EditText).text.toString()
+        if(text.isEmpty()) return null
+        try {
+            val num = text.toString().toInt()
+            return if(num > MAX_HCP || num < MIN_HCP) -1 else num
+        } catch(e: NumberFormatException) {
+            return -1
+        }
+    }
+
+    // Returns null for no selection and 0 for no fit
+    private fun getScoringLineFitLen(): Int? {
+        return when((findViewById(R.id.rg_sl_fit_len) as RadioGroup).checkedRadioButtonId) {
+            R.id.rb_sl_fit_none -> 0
+            R.id.rb_sl_fit_8 -> 8
+            R.id.rb_sl_fit_9 -> 9
+            R.id.rb_sl_fit_10 -> 10
+            R.id.rb_sl_fit_11 -> 11
+            R.id.rb_sl_fit_12 -> 12
+            R.id.rb_sl_fit_13 -> 13
+            else -> null
+        }
+    }
+
     fun updateTricksSpinner() {
         val level = getContractLevel()
         val madeOrDown = getMadeOrDown()
@@ -381,6 +431,36 @@ class BoardEditActivity : AppCompatActivity() {
         }
 
         tricksSpinnerAdapter!!.notifyDataSetChanged()
+    }
+
+    fun updateScoringLinePair() {
+        val nsHcp = getNSHighCardPoints()
+        var pair: Direction? = null
+        if (nsHcp != null && nsHcp >= 0) {
+            if (nsHcp == 20) {
+                // Use dealer to determine SL
+                val boardNo = getBoardNumber()
+                if (boardNo != null && boardNo > 0) {
+                    pair = dealerDirection(boardNo)
+                }
+            } else if (nsHcp > 20) {
+                pair = Direction.ns
+            } else {
+                pair = Direction.ew
+            }
+        }
+        val slPairTv = findViewById(R.id.tv_scoring_line_pair) as TextView
+        slPairTv.text = getString(when(pair) {
+            null -> R.string.dash
+            Direction.ns -> R.string.north_south
+            Direction.ew -> R.string.east_west
+        })
+    }
+
+    fun updateFitSuitRg() {
+        if (getScoringLineFitLen() == 0) {
+            (findViewById(R.id.rg_sl_fit_suit) as RadioGroup).check(0)
+        }
     }
 
     fun warningToast(s: String) {
