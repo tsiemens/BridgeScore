@@ -142,8 +142,8 @@ class BoardEditActivity : AppCompatActivity() {
         honorsSpinner!!.adapter = honorsSpinnerAdapter
 
         // Scoring line
-        //findViewById(R.id.ll_scoring_line)!!.visibility =
-        //      if(contractType == ContractBridgeType.parScore) View.VISIBLE else View.GONE
+        findViewById(R.id.ll_scoring_line)!!.visibility =
+              if(contractType == ContractBridgeType.parScore) View.VISIBLE else View.GONE
         (findViewById(R.id.et_ns_hcp) as EditText).addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 updateScoringLinePair()

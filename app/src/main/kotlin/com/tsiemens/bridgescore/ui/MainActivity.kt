@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
             ContractBridgeType.invalid -> throw IllegalArgumentException()
             ContractBridgeType.duplicate -> DuplicateBoardListActivity::class.java
             ContractBridgeType.rubber -> RubberBoardListActivity::class.java
-            ContractBridgeType.parScore -> throw IllegalArgumentException()
+            ContractBridgeType.parScore -> ParScoreBoardListActivity::class.java
         }
         val intent = Intent(this, clazz)
         intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
