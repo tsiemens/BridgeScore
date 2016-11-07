@@ -112,6 +112,10 @@
     <string name="board_editor_no_level">Select the contract level</string>
     <string name="board_editor_no_suit">Select the contract suit</string>
     <string name="board_editor_no_tricks">Enter the tricks made</string>
+    <string name="board_editor_no_sl_hcp">Enter North/South\'s High Card Points</string>
+    <string name="board_editor_invalid_sl_hcp">Invalid High Card Points</string>
+    <string name="board_editor_no_sl_fit_len">Select the scoring line\'s longest fit length"</string>
+    <string name="board_editor_no_sl_fit_suit">Select the scoring line\'s longest fit suit</string>
 
     <string name="honors_header">Honors:</string>
 

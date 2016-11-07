@@ -416,6 +416,16 @@ class BoardEditActivity : AppCompatActivity() {
         }
     }
 
+    private fun getScoringLineFitSuit(): Suit {
+        return when((findViewById(R.id.rg_sl_fit_len) as RadioGroup).checkedRadioButtonId) {
+            R.id.rb_sl_fit_clubs -> Suit.clubs
+            R.id.rb_sl_fit_diamonds -> Suit.diamonds
+            R.id.rb_sl_fit_hearts -> Suit.hearts
+            R.id.rb_sl_fit_spades -> Suit.spades
+            else -> Suit.none
+        }
+    }
+
     fun updateTricksSpinner() {
         val level = getContractLevel()
         val madeOrDown = getMadeOrDown()
@@ -504,6 +514,32 @@ class BoardEditActivity : AppCompatActivity() {
             return
         }
 
+        var nsHCP: Int? = 0
+        var slFitLen: Int? = 0
+        var slFitSuit = Suit.none
+        if(contractType == ContractBridgeType.parScore) {
+            nsHCP = getNSHighCardPoints()
+            if(nsHCP == null) {
+                warningToast(R.string.board_editor_no_sl_hcp)
+                return
+            } else if(nsHCP < 0) {
+                warningToast(R.string.board_editor_invalid_sl_hcp)
+                return
+            }
+
+            slFitLen = getScoringLineFitLen()
+            if(slFitLen == null) {
+                warningToast(R.string.board_editor_no_sl_fit_len)
+                return
+            }
+
+            slFitSuit = getScoringLineFitSuit()
+            if(slFitSuit == Suit.none && slFitLen > 0) {
+                warningToast(R.string.board_editor_no_sl_fit_suit)
+                return
+            }
+        }
+
         var declarer = Seat.none
         var level: Int? = 0
         var suit = Suit.none
@@ -536,6 +572,7 @@ class BoardEditActivity : AppCompatActivity() {
             }
 
             honors = getHonors()
+
         }
 
         board.boardNumber = boardNo
@@ -547,6 +584,9 @@ class BoardEditActivity : AppCompatActivity() {
         board.tricks = tricks!!
         board.boardSetId = boardSetId
         board.honors = honors
+        board.nsHighCardPoints = nsHCP!!
+        board.scoringLineFitLength = slFitLen!!
+        board.scoringLineFitSuit = slFitSuit
 
         Orm.save(board)
         finish()
