@@ -89,6 +89,9 @@
 
     <string name="hcp_fmt">%d HCP</string>
 
+    <string name="we_imps_total_fmt">WE: %d</string>
+    <string name="they_imps_total_fmt">THEY: %d</string>
+
     <string name="board_round_change_hint_fmt">Now showing round %d</string>
     <string name="board_round_change_hint_action">Show all rounds</string>
 

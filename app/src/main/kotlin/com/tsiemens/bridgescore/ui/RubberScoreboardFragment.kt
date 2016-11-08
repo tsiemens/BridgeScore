@@ -1,6 +1,7 @@
 package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
+import android.support.v4.content.ContextCompat
 import android.view.*
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -101,7 +102,7 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
         val belowll = view!!.findViewById(R.id.ll_below_line) as LinearLayout
 
         val horizLine = View(activity)
-        horizLine.setBackgroundColor(activity.getColor(R.color.colorTextDisabled))
+        horizLine.setBackgroundColor(ContextCompat.getColor(activity, R.color.colorTextDisabled))
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2)
         params.bottomMargin = dpToPx(activity, bottomMarginDp)
         horizLine.layoutParams = params

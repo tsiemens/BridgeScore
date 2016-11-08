@@ -2,6 +2,7 @@ package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
 import android.support.v4.app.FragmentTransaction
+import android.widget.TextView
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 
@@ -20,17 +21,34 @@ class ParScoreBoardListActivity : BoardListActivity() {
 
     override fun onResume() {
         super.onResume()
-        updateBoardList()
+        updateAllViews()
         isWaitingForBoardEditor = false
     }
 
     override fun updateAllViews() {
         updateBoardList()
-        // TODO update IMP totals
+        updateIMPTotals()
     }
 
     fun getCurrentFragment(): BaseBoardListFragment {
         return supportFragmentManager.findFragmentById(R.id.frag_container) as BaseBoardListFragment
+    }
+
+    fun updateIMPTotals() {
+        var myImps = 0
+        var theirImps = 0
+        for (board in boardList) {
+            val imps = parScoreBoardIMPs(board)
+            if (imps > 0) {
+                myImps += imps
+            } else {
+                theirImps -= imps
+            }
+        }
+        (findViewById(R.id.tv_we_imps) as TextView).text =
+                fmtString(this, R.string.we_imps_total_fmt, myImps)
+        (findViewById(R.id.tv_they_imps) as TextView).text =
+                fmtString(this, R.string.they_imps_total_fmt, theirImps)
     }
 
     fun updateBoardList() {
@@ -45,7 +63,11 @@ class ParScoreBoardListActivity : BoardListActivity() {
     }
 
     override fun boardDisplayScore(board: BridgeBoard): Int? {
-        return duplicateBoardScore(board)
+        val dupScore = duplicateBoardScore(board)
+        // Show the duplicate score as the actual contract score. IMPs will be relative
+        // to the user.
+        return if(board.declarer.direction() == board.mySeat.direction()) dupScore
+               else -dupScore
     }
 
     override fun getContractType(): ContractBridgeType = ContractBridgeType.parScore

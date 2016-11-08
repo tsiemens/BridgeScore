@@ -160,7 +160,7 @@ class BoardListFragment : BaseBoardListFragment() {
                 impsTv.setTextColor(getPointsDisplayColor(context, imps))
 
                 val scoreTv = getTextView(holder, R.id.tv_score_sub)
-                setBoardPointsText(scoreTv, duplicateBoardScore(board), "(%s)")
+                setBoardPointsText(scoreTv, brdActvity.boardDisplayScore(board)!!, "(%s)")
 
                 val slPair = scoringLinePair(board.boardNumber, board.nsHighCardPoints,
                                              board.level == 0)!!
