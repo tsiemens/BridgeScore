@@ -71,8 +71,9 @@ class BoardEditActivity : AppCompatActivity() {
         doAssert(contractType != ContractBridgeType.invalid)
 
         vulnerableTv = findViewById(R.id.tv_vul) as TextView
-        vulnerableTv!!.visibility = if(contractType == ContractBridgeType.duplicate) View.VISIBLE
-            else View.GONE
+        vulnerableTv!!.visibility = if(contractType == ContractBridgeType.duplicate ||
+                                       contractType == ContractBridgeType.parScore) View.VISIBLE
+                                    else View.GONE
         dealerTv = findViewById(R.id.tv_dealer) as TextView
 
         val boardNoEt = findViewById(R.id.et_board) as EditText

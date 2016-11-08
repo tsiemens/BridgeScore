@@ -37,7 +37,7 @@ class ParScoreBoardListActivity : BoardListActivity() {
     fun updateIMPTotals() {
         var myImps = 0
         var theirImps = 0
-        for (board in boardList) {
+        for (board in nonDeletedBoards()) {
             val imps = parScoreBoardIMPs(board)
             if (imps > 0) {
                 myImps += imps
@@ -77,6 +77,7 @@ class ParScoreBoardListActivity : BoardListActivity() {
      * */
     override fun notifyBoardsListChanged() {
         getCurrentFragment().updateBoardsView()
+        updateIMPTotals()
     }
 
     /**
