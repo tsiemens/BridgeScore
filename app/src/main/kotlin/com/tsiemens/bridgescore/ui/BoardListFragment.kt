@@ -3,15 +3,14 @@ package com.tsiemens.bridgescore.ui
 import android.os.Bundle
 import android.support.design.widget.CoordinatorLayout
 import android.support.design.widget.Snackbar
+import android.support.v4.content.ContextCompat
 import android.support.v7.view.ActionMode
 import android.support.v7.widget.LinearLayoutManager
 import android.support.v7.widget.RecyclerView
 import android.view.*
-import com.tsiemens.bridgescore.ContractBridgeType
-import com.tsiemens.bridgescore.R
-import com.tsiemens.bridgescore.duplicateBoardScore
+import android.widget.ImageView
+import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
-import com.tsiemens.bridgescore.parScoreBoardIMPs
 import java.util.*
 
 class BoardListFragment : BaseBoardListFragment() {
@@ -128,20 +127,19 @@ class BoardListFragment : BaseBoardListFragment() {
 
             getTextView(holder, R.id.tv_board_number).text = board.boardNumber.toString()
 
-            val myPosTv = getTextView(holder, R.id.tv_my_position)
+            val myPosTv = getTextView(holder, R.id.tv_declarer)
             if(board.level == 0) {
                 myPosTv.text = ""
             } else {
-                myPosTv.text =
-                        getString(when (board.mySeat.clockwiseDistFrom(board.declarer)) {
-                            0 -> R.string.declarer
-                            1, 3 -> R.string.defence
-                            2 -> R.string.dummy
-                            else -> throw IllegalStateException(
-                                    "Unexpected dist from declarer. My Seat: " + board.mySeat +
-                                            "Decl: " + board.declarer + "dist: " +
-                                            board.mySeat.clockwiseDistFrom(board.declarer))
-                        })
+                myPosTv.text = fmtString(activity, R.string.declarer_fmt,
+                        getString(when(board.declarer) {
+                            Seat.north -> R.string.north
+                            Seat.east -> R.string.east
+                            Seat.south -> R.string.south
+                            Seat.west -> R.string.west
+                            Seat.none -> throw IllegalStateException(
+                                    "Unexpected declarer:" + board.declarer)
+                        }))
             }
 
             // This will center the "No Bid" view
@@ -163,6 +161,37 @@ class BoardListFragment : BaseBoardListFragment() {
 
                 val scoreTv = getTextView(holder, R.id.tv_score_sub)
                 setBoardPointsText(scoreTv, duplicateBoardScore(board), "(%s)")
+
+                val slPair = scoringLinePair(board.boardNumber, board.nsHighCardPoints,
+                                             board.level == 0)!!
+                val slPairTv = getTextView(holder, R.id.tv_scoring_line_pair)
+                slPairTv.setTextColor(ContextCompat.getColor(activity, when(slPair) {
+                    Direction.ns -> R.color.colorNS
+                    Direction.ew -> R.color.colorEW
+                }))
+                slPairTv.text = getString(when(slPair) {
+                    Direction.ns -> R.string.north_south
+                    Direction.ew -> R.string.east_west
+                })
+
+                val slHcpTv = getTextView(holder, R.id.tv_scoring_line_hcp)
+                slHcpTv.text = fmtString(activity, R.string.hcp_fmt,
+                        if(slPair == Direction.ns) board.nsHighCardPoints
+                        else 40 - board.nsHighCardPoints)
+
+                val slFitLenTv = getTextView(holder, R.id.tv_fit_len)
+                slFitLenTv.text = when {
+                    board.scoringLineFitLength == 0 -> getString(R.string.none)
+                    else -> board.scoringLineFitLength.toString()
+                }
+                val slFitSuitIv = holder.itemView.findViewById(R.id.iv_fit_suit) as ImageView
+                if (board.scoringLineFitSuit != Suit.none) {
+                    slFitSuitIv.setImageResource(suitImageResId(board.scoringLineFitSuit))
+                    slFitSuitIv.visibility = View.VISIBLE
+                } else {
+                    doAssert(board.scoringLineFitLength == 0)
+                    slFitSuitIv.visibility = View.GONE
+                }
             }
             bindBoardContractViewHolder(holder, board, getString(R.string.made),
                     brdActvity.boardDisplayScore(board), brdActvity.boardIsVulnerable(board))

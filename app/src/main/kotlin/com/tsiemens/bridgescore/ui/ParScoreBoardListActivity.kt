@@ -26,6 +26,7 @@ class ParScoreBoardListActivity : BoardListActivity() {
 
     override fun updateAllViews() {
         updateBoardList()
+        // TODO update IMP totals
     }
 
     fun getCurrentFragment(): BaseBoardListFragment {

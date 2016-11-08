@@ -137,7 +137,7 @@
                         android:textColor="@android:color/white"/>
 
                     <TextView
-                        android:id="@+id/tv_my_position"
+                        android:id="@+id/tv_declarer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:textAppearance="?android:attr/textAppearanceMedium"
@@ -200,7 +200,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_spades_white"
-                        android:scaleType="fitCenter"/>
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@null"/>
                 </LinearLayout>
 
             </LinearLayout>
@@ -226,7 +227,7 @@
                 android:layout_alignParentRight="true"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:layout_margin="5dp">
+                android:padding="5dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"

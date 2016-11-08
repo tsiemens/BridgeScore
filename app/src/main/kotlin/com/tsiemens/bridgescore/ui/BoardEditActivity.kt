@@ -166,7 +166,8 @@ class BoardEditActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_edit_menu, menu)
-        menu!!.findItem(R.id.no_bid).isVisible = contractType == ContractBridgeType.duplicate
+        menu!!.findItem(R.id.no_bid).isVisible = (contractType == ContractBridgeType.duplicate ||
+                                                  contractType == ContractBridgeType.parScore)
         return true
     }
 
@@ -262,11 +263,37 @@ class BoardEditActivity : AppCompatActivity() {
         mySeatHelper!!.setSelectedSeat(board.mySeat)
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
 
+        val hcpEt = findViewById(R.id.et_ns_hcp) as EditText
+        hcpEt.text.clear()
+        hcpEt.text.append(board.nsHighCardPoints.toString())
+
+        var rg = findViewById(R.id.rg_sl_fit_len) as RadioGroup
+        rg.check(when(board.scoringLineFitLength) {
+            0 -> R.id.rb_sl_fit_none
+            8 -> R.id.rb_sl_fit_8
+            9 -> R.id.rb_sl_fit_9
+            10 -> R.id.rb_sl_fit_10
+            11 -> R.id.rb_sl_fit_11
+            12 -> R.id.rb_sl_fit_12
+            13 -> R.id.rb_sl_fit_13
+            else -> throw IllegalStateException()
+        })
+
+        rg = findViewById(R.id.rg_sl_fit_suit) as RadioGroup
+        rg.check(when(board.scoringLineFitSuit) {
+            Suit.clubs -> R.id.rb_sl_fit_clubs
+            Suit.diamonds -> R.id.rb_sl_fit_diamonds
+            Suit.hearts -> R.id.rb_sl_fit_hearts
+            Suit.spades -> R.id.rb_sl_fit_spades
+            Suit.none -> 0
+            Suit.noTrumps -> throw IllegalStateException()
+        })
+
         if(board.level == 0) {
             return
         }
 
-        var rg = findViewById(R.id.rg_level) as RadioGroup
+        rg = findViewById(R.id.rg_level) as RadioGroup
         rg.check(when(board.level) {
             1 -> R.id.rb_level1
             2 -> R.id.rb_level2
@@ -417,7 +444,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getScoringLineFitSuit(): Suit {
-        return when((findViewById(R.id.rg_sl_fit_len) as RadioGroup).checkedRadioButtonId) {
+        return when((findViewById(R.id.rg_sl_fit_suit) as RadioGroup).checkedRadioButtonId) {
             R.id.rb_sl_fit_clubs -> Suit.clubs
             R.id.rb_sl_fit_diamonds -> Suit.diamonds
             R.id.rb_sl_fit_hearts -> Suit.hearts
@@ -447,17 +474,7 @@ class BoardEditActivity : AppCompatActivity() {
         val nsHcp = getNSHighCardPoints()
         var pair: Direction? = null
         if (nsHcp != null && nsHcp >= 0) {
-            if (nsHcp == 20) {
-                // Use dealer to determine SL
-                val boardNo = getBoardNumber()
-                if (boardNo != null && boardNo > 0) {
-                    pair = dealerDirection(boardNo)
-                }
-            } else if (nsHcp > 20) {
-                pair = Direction.ns
-            } else {
-                pair = Direction.ew
-            }
+            pair = scoringLinePair(getBoardNumber(), nsHcp)
         }
         val slPairTv = findViewById(R.id.tv_scoring_line_pair) as TextView
         slPairTv.text = getString(when(pair) {

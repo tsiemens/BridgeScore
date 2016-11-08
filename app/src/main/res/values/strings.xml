@@ -74,12 +74,20 @@
     <string name="board_list_round_fmt">Round %d</string>
     <string name="board_list_deleted_boards_fmt">Deleted %d boards</string>
 
+    <string name="declarer_fmt">Decl\'r: %s</string>
+    <string name="north">North</string>
+    <string name="east">East</string>
+    <string name="south">South</string>
+    <string name="west">West</string>
+
     <string name="declarer">Declarer</string>
     <string name="dummy">Dummy</string>
     <string name="defence">Defence</string>
 
     <string name="vuln_flag">v.</string>
     <string name="made">Made</string>
+
+    <string name="hcp_fmt">%d HCP</string>
 
     <string name="board_round_change_hint_fmt">Now showing round %d</string>
     <string name="board_round_change_hint_action">Show all rounds</string>

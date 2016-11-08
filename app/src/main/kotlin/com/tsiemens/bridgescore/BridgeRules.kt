@@ -364,6 +364,29 @@ fun dealerDirection(boardNo: Int): Direction {
 // One-Table Duplicate-Syle Par Score Tally logic
 // http://www.compensationtable.com/One-Table%20Duplicate%20Tally%20Sheet.pdf
 
+fun scoringLinePair(boardNo: Int?, nsHcp: Int, isNoBid: Boolean = false): Direction? {
+    var pair: Direction? = null
+    var dealerDir: Direction? = null
+    if (boardNo != null && boardNo > 0) {
+        dealerDir = dealerDirection(boardNo)
+    }
+    if (!isNoBid) {
+        if (nsHcp >= 0) {
+            // If HCP are equal, the dealer is the Scoring Line Pair
+            if (nsHcp == 20) {
+                pair = dealerDir
+            } else if (nsHcp > 20) {
+                pair = Direction.ns
+            } else {
+                pair = Direction.ew
+            }
+        }
+    } else {
+        pair = dealerDir
+    }
+    return pair
+}
+
 /** Aka FitPars */
 data class FPs(val nonVul: Int, val vul: Int)
 /** Aka HighCardPointPars */
@@ -405,21 +428,8 @@ private val PAR_TABLE = arrayOf(
 fun parScoreBoardIMPs(board: BridgeBoard): Int {
     doAssert(board.isValid())
 
-    val dealerDir = dealerDirection(board.boardNumber)
-
-    // If HCP are equal, the dealer is the Scoring Line Pair
-    val scoringLineDir: Direction
-    if (board.level > 0) {
-        if (board.nsHighCardPoints == 20) {
-            scoringLineDir = dealerDir
-        } else if (board.nsHighCardPoints > 20) {
-            scoringLineDir = Direction.ns
-        } else {
-            scoringLineDir = Direction.ew
-        }
-    } else {
-        scoringLineDir = dealerDir
-    }
+    val scoringLineDir: Direction =
+            scoringLinePair(board.boardNumber, board.nsHighCardPoints, board.level == 0)!!
 
     val myDupScore = duplicateBoardScore(board)
     val declrScore: Int
