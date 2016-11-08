@@ -7,32 +7,37 @@
     android:padding="10dp"
     android:gravity="center_horizontal">
 
-    <RadioGroup
+    <info.hoang8f.android.segmented.SegmentedGroup
         android:id="@+id/rg_session_type"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:layout_marginTop="20dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginRight="10dp"
         android:layout_marginBottom="10dp"
-        android:layout_marginTop="10dp">
+        android:orientation="horizontal"
+        android:weightSum="3"
+        style="@style/SegmentedRadioGroupStyle">
 
         <RadioButton
             android:id="@+id/rb_duplicate"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:checked="true"
             android:text="@string/duplicate"/>
 
         <RadioButton
             android:id="@+id/rb_rubber"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:text="@string/rubber"/>
 
         <RadioButton
             android:id="@+id/rb_par_score"
-            style="@style/RadioButtonStyle"
-            android:text="@string/par_score"
-            android:autoLink="web"/>
+            style="@style/WeightedSegRadioButtonStyle"
+            android:text="@string/par_score"/>
 
-    </RadioGroup>
+    </info.hoang8f.android.segmented.SegmentedGroup>
 
     <LinearLayout
         android:id="@+id/ll_boards_per_round"
@@ -66,38 +71,46 @@
         android:textColor="@android:color/white"
         android:text="@string/my_seat"/>
 
-    <RadioGroup
+    <info.hoang8f.android.segmented.SegmentedGroup
         android:id="@+id/rg_my_seat"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_marginTop="5dp"
+        android:layout_marginStart="10dp"
+        android:layout_marginLeft="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginRight="10dp"
+        android:orientation="horizontal"
+        android:weightSum="4"
+        style="@style/SegmentedRadioGroupStyle">
 
         <RadioButton
             android:id="@+id/rb_north"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:text="@string/north_abv"/>
 
         <RadioButton
             android:id="@+id/rb_east"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:text="@string/east_abv"/>
 
         <RadioButton
             android:id="@+id/rb_south"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:text="@string/south_abv"/>
 
         <RadioButton
             android:id="@+id/rb_west"
-            style="@style/RadioButtonStyle"
+            style="@style/WeightedSegRadioButtonStyle"
             android:text="@string/west_abv"/>
 
-    </RadioGroup>
+    </info.hoang8f.android.segmented.SegmentedGroup>
 
     <CheckBox
         android:id="@+id/checkbox_update_my_seat"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:textColor="@android:color/white"
         android:text="@string/update_my_seat_on_all_boards"
         android:checked="false"
