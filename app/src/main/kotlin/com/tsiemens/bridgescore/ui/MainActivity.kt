@@ -263,11 +263,6 @@ class MainActivity : AppCompatActivity() {
                             packageInfo.versionName, packageInfo.versionCode,
                             resources.getString(R.string.copyright)))
                     .setPositiveButton(android.R.string.ok, null)
-                    .setNeutralButton(R.string.about_update_button, { d, w ->
-                        val intent = Intent(Intent.ACTION_VIEW)
-                        intent.data = Uri.parse(getString(R.string.about_update_url))
-                        startActivity(intent)
-                    })
 
             return builder.create();
         }
