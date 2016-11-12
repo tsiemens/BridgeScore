@@ -3,6 +3,15 @@
 
     <style name="AppThemeBase" parent="Theme.AppCompat.Light.DarkActionBar">
         <item name="android:windowBackground">@color/colorPrimaryDarker</item>
+        <item name="android:alertDialogTheme">@style/HoloDialogTheme</item>
+    </style>
+
+    <!-- Api < 19 use the old Holo style, and don't look right with normally styled
+     AppCompat themes.
+     As a workaround, allow the dialog to look more like a holo dialog, just try to color it dark.
+     -->
+    <style name="HoloDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 
 </resources>
