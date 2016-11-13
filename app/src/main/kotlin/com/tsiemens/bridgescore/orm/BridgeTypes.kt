@@ -52,6 +52,22 @@ class BridgeBoard(var boardNumber: Int = 0,
                 boardNumber, level, suit, doubled, declarer, tricks,
                 honorsStr, mySeat, nsHighCardPoints, scoringLineFitLength, scoringLineFitSuit)
     }
+
+    fun boardEquals(other: BridgeBoard?): Boolean {
+        if (other == null) return false
+        return (boardNumber == other.boardNumber &&
+                suit == other.suit &&
+                level == other.level &&
+                doubled == other.doubled &&
+                tricks == other.tricks &&
+                declarer == other.declarer &&
+                mySeat == other.mySeat &&
+                honors == other.honors &&
+                nsHighCardPoints == other.nsHighCardPoints &&
+                scoringLineFitLength == other.scoringLineFitLength &&
+                scoringLineFitSuit == other.scoringLineFitSuit
+                )
+    }
 }
 
 @Table

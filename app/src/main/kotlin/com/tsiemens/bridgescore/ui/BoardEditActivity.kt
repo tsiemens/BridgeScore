@@ -4,7 +4,6 @@ import android.content.Context
 import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
-import android.provider.MediaStore
 import android.support.v7.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
@@ -82,6 +81,7 @@ class BoardEditActivity : AppCompatActivity() {
                 updateVulnerableView()
                 updateDealerView()
                 updateScoringLinePair()
+                updateParScore()
             }
 
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -113,8 +113,12 @@ class BoardEditActivity : AppCompatActivity() {
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
         setMySeatControlsVisible(initMySeat == Seat.none)
 
-        declarerSeatHelper = SeatSelectionHelper(findViewById(R.id.rg_declarer) as RadioGroup,
+        val declarerRg = findViewById(R.id.rg_declarer) as RadioGroup
+        declarerSeatHelper = SeatSelectionHelper(declarerRg,
                 R.id.rb_north2, R.id.rb_east2, R.id.rb_south2, R.id.rb_west2)
+        declarerRg.setOnCheckedChangeListener { radioGroup, i ->
+            updateParScore()
+        }
 
         tricksSpinner = findViewById(R.id.spinner_tricks) as Spinner
         tricksSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
@@ -148,6 +152,7 @@ class BoardEditActivity : AppCompatActivity() {
         (findViewById(R.id.et_ns_hcp) as EditText).addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 updateScoringLinePair()
+                updateParScore()
             }
 
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -156,9 +161,11 @@ class BoardEditActivity : AppCompatActivity() {
 
         (findViewById(R.id.rg_sl_fit_len) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
             updateFitSuitRg()
+            updateParScore()
         }
         (findViewById(R.id.rg_sl_fit_suit) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
             updateFitSuitRg()
+            updateParScore()
         }
 
         setValuePresets()
@@ -203,7 +210,6 @@ class BoardEditActivity : AppCompatActivity() {
         val boardNo = getBoardNumber()
         val vul = if(boardNo != null && boardNo > 0)
             duplicateBoardVulnerability(boardNo) else null
-
         vulnerableTv!!.text = fmtString(this, R.string.board_editor_vul_fmt,
                 getString(when(vul) {
                     Vulnerability.both -> R.string.vul_both
@@ -241,7 +247,7 @@ class BoardEditActivity : AppCompatActivity() {
             mySeatRg.visibility = View.VISIBLE
         } else {
             val selectedSeat = getMySeat()
-            mySeatTv.text = "My Seat: " + selectedSeat.name
+            mySeatTv.text = fmtString(this, R.string.my_seat_colon_fmt, selectedSeat.name)
             mySeatTv.visibility = View.VISIBLE
             mySeatRg.visibility = View.INVISIBLE
         }
@@ -471,18 +477,47 @@ class BoardEditActivity : AppCompatActivity() {
         tricksSpinnerAdapter!!.notifyDataSetChanged()
     }
 
-    fun updateScoringLinePair() {
+    fun getScoringLinePair(): Direction? {
         val nsHcp = getNSHighCardPoints()
         var pair: Direction? = null
         if (nsHcp != null && nsHcp >= 0) {
             pair = scoringLinePair(getBoardNumber(), nsHcp)
         }
+        return pair
+    }
+
+    fun updateScoringLinePair() {
+        val pair = getScoringLinePair()
         val slPairTv = findViewById(R.id.tv_scoring_line_pair) as TextView
         slPairTv.text = getString(when(pair) {
             null -> R.string.dash
             Direction.ns -> R.string.north_south
             Direction.ew -> R.string.east_west
         })
+    }
+
+    fun updateParScore() {
+        var parScore: Int? = null
+        val pair = getScoringLinePair()
+        val nsHcp = getNSHighCardPoints()
+        val slFitLen = getScoringLineFitLen()
+        val slFitSuit = getScoringLineFitSuit()
+        val boardNo = getBoardNumber()
+        val declarer = getDeclarerSeat()
+
+        if (declarer != Seat.none && boardNo != null && boardNo > 0) {
+            val vuln = duplicateContractVulnerability(boardNo, declarer)
+            if (pair != null && nsHcp != null && slFitLen != null &&
+                    (slFitLen == 0 || slFitSuit != Suit.none)) {
+                parScore = getParScore(
+                        if (pair == Direction.ns) nsHcp else MAX_HCP - nsHcp,
+                        slFitLen, slFitSuit, vuln)
+            }
+        }
+
+        val parScoreTv = findViewById(R.id.tv_par_score) as TextView
+        parScoreTv.text = fmtString(this, R.string.par_colon_fmt,
+                if (parScore != null) parScore.toString() else getString(R.string.dash))
     }
 
     fun updateFitSuitRg() {

@@ -4,6 +4,7 @@ import android.app.ProgressDialog
 import android.content.Intent
 import android.os.AsyncTask
 import android.os.Bundle
+import android.support.design.widget.Snackbar
 import android.support.v4.content.ContextCompat
 import android.support.v7.app.AppCompatActivity
 import android.support.v7.widget.LinearLayoutManager
@@ -260,6 +261,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 val myDevIdHash = sha1HashHex(getDeviceId(this@DuplicateComparisonActivity))
                         .toLowerCase()
 
+                var showPublishWarning = false
                 Orm.doInTransaction {
                     for(set in boardSets) {
                         if(!set.isMine()) {
@@ -269,6 +271,12 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     for(set in result) {
                         if(set.boardSet.publisherId!!.toLowerCase() == myDevIdHash &&
                                 session!!.syncMode == SessionSyncMode.pushPull) {
+
+                            if (!myRemoteBoardSetIsUpToDate(set)) {
+                                // If our boards remote version is not up to date, warn the user
+                                showPublishWarning = true
+                            }
+
                             // Ignore our board if we are pushing
                             continue
                         }
@@ -281,11 +289,36 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     }
                 }
                 updateBoardSets()
+                if (showPublishWarning) {
+                    showPublishSnackBar()
+                }
             } else {
                 Toast.makeText(this@DuplicateComparisonActivity, "Failed to push scores to server",
                         Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    fun myRemoteBoardSetIsUpToDate(remoteSet: ApiBoardSet): Boolean {
+        val myBoardSet = session!!.myBoardSet()
+        if (remoteSet.boardSet.teamName != myBoardSet.teamName) {
+            return false
+        }
+        val myBoards = myBoardSet.boards().sortedBy { b -> b.boardNumber }
+        val remoteBoards = remoteSet.boards.sortedBy { b -> b.boardNumber }
+
+        if (myBoards.size != remoteBoards.size) {
+            return false
+        }
+
+        return (0..myBoards.size - 1).none { !myBoards[it].boardEquals(remoteBoards[it]) }
+    }
+
+    fun showPublishSnackBar() {
+        Snackbar.make(recycler!!, R.string.unpublished_changes_snackbar, Snackbar.LENGTH_LONG)
+                .setAction(R.string.publish, { v ->
+                    PushBoardsTask().execute()
+                }).show()
     }
 
     fun testGenerateOpponents() {

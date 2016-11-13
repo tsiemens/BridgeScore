@@ -14,15 +14,19 @@ fun duplicateBoardVulnerability(boardNo: Int): Vulnerability {
     }
 }
 
-fun duplicateContractVulnerability(board: BridgeBoard): Boolean {
-    val vulTeams = duplicateBoardVulnerability(board.boardNumber)
-    return vulTeams == Vulnerability.both || when(board.declarer) {
+fun duplicateContractVulnerability(boardNumber: Int, declarer: Seat): Boolean {
+    val vulTeams = duplicateBoardVulnerability(boardNumber)
+    return vulTeams == Vulnerability.both || when(declarer) {
         Seat.none -> false
         Seat.north -> vulTeams == Vulnerability.ns
         Seat.east -> vulTeams == Vulnerability.ew
         Seat.south -> vulTeams == Vulnerability.ns
         Seat.west -> vulTeams == Vulnerability.ew
     }
+}
+
+fun duplicateContractVulnerability(board: BridgeBoard): Boolean {
+    return duplicateContractVulnerability(board.boardNumber, board.declarer)
 }
 
 fun bridgeContractPoints(board: BridgeBoard): Int {
@@ -420,6 +424,26 @@ private val PAR_TABLE = arrayOf(
     /* 40 */ HCPPs(FPs(1610, 2360), FPs(1710, 2510), FPs(1810, 2660), FPs(1540, 2290), FPs(1640, 2440), FPs(1740, 2590), FPs(1520, 2220))
 )
 
+fun getParScore(scoringLineHcp: Int, scoringLineFitLen: Int, scoringLineFitSuit: Suit,
+             vulnerable: Boolean): Int {
+    val parScoreRow = PAR_TABLE[scoringLineHcp - 20]
+    val parScores = when(scoringLineFitSuit) {
+        Suit.spades, Suit.hearts -> when(scoringLineFitLen) {
+            8 -> parScoreRow.maj8
+            9 -> parScoreRow.maj9
+            else -> parScoreRow.maj10
+        }
+        Suit.diamonds, Suit.clubs -> when(scoringLineFitLen) {
+            8 -> parScoreRow.min8
+            9 -> parScoreRow.min9
+            else -> parScoreRow.min10
+        }
+        Suit.none -> parScoreRow.nf
+        else -> throw IllegalStateException()
+    }
+    return if(vulnerable) parScores.vul else parScores.nonVul
+}
+
 /**
  * Get the IMP score for a Par Scored board.
  * IMPs are negative if they are to be awarded to the opposing team.
@@ -441,22 +465,8 @@ fun parScoreBoardIMPs(board: BridgeBoard): Int {
     }
 
     val scoringLineHcp = Math.max(board.nsHighCardPoints, 40 - board.nsHighCardPoints)
-    val parScoreRow = PAR_TABLE[scoringLineHcp - 20]
-    val parScores = when(board.scoringLineFitSuit) {
-        Suit.spades, Suit.hearts -> when(board.scoringLineFitLength) {
-            8 -> parScoreRow.maj8
-            9 -> parScoreRow.maj9
-            else -> parScoreRow.maj10
-        }
-        Suit.diamonds, Suit.clubs -> when(board.scoringLineFitLength) {
-            8 -> parScoreRow.min8
-            9 -> parScoreRow.min9
-            else -> parScoreRow.min10
-        }
-        Suit.none -> parScoreRow.nf
-        else -> throw IllegalStateException()
-    }
-    val parScore = if(duplicateContractVulnerability(board)) parScores.vul else parScores.nonVul
+    val parScore = getParScore(scoringLineHcp, board.scoringLineFitLength, board.scoringLineFitSuit,
+                               duplicateContractVulnerability(board))
     val scoringLinePlusMinus = if(scoringLineDir == board.declarer.direction()) 1 else -1
     val diff = (scoringLinePlusMinus * declrScore) - parScore
 
