@@ -261,6 +261,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 val myDevIdHash = sha1HashHex(getDeviceId(this@DuplicateComparisonActivity))
                         .toLowerCase()
 
+                var foundMyBoardPublished = false
                 var showPublishWarning = false
                 Orm.doInTransaction {
                     for(set in boardSets) {
@@ -272,6 +273,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                         if(set.boardSet.publisherId!!.toLowerCase() == myDevIdHash &&
                                 session!!.syncMode == SessionSyncMode.pushPull) {
 
+                            foundMyBoardPublished = true
                             if (!myRemoteBoardSetIsUpToDate(set)) {
                                 // If our boards remote version is not up to date, warn the user
                                 showPublishWarning = true
@@ -288,6 +290,11 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                         }
                     }
                 }
+
+                if (!foundMyBoardPublished && session!!.myBoardSet().boardCount() > 0) {
+                    showPublishWarning = true
+                }
+
                 updateBoardSets()
                 if (showPublishWarning) {
                     showPublishSnackBar()
