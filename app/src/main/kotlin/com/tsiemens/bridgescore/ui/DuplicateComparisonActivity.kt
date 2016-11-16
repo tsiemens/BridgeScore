@@ -291,7 +291,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                     }
                 }
 
-                if (!foundMyBoardPublished && session!!.myBoardSet().boardCount() > 0) {
+                if (!foundMyBoardPublished && session!!.myBoardSet().boardCount() > 0 &&
+                    session!!.syncMode == SessionSyncMode.pushPull) {
                     showPublishWarning = true
                 }
 
