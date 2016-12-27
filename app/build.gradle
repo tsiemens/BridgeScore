@@ -9,8 +9,8 @@ android {
         applicationId "com.tsiemens.bridgescore"
         minSdkVersion 16
         targetSdkVersion 25
-        versionCode 21
-        versionName "0.5.5"
+        versionCode 22
+        versionName "0.5.6"
 
         testInstrumentationRunner 'android.support.test.runner.AndroidJUnitRunner'
     }

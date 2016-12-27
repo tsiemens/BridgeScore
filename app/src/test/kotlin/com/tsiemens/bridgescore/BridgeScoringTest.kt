@@ -293,6 +293,8 @@ class BridgeScoringTest {
                 nsHighCardPoints = 20, boardSetId = 1), -1 )
         verify( BridgeBoard(boardNumber = 4, level = 0, mySeat = N,
                 nsHighCardPoints = 20, boardSetId = 1), 0 )
+        verify( BridgeBoard(boardNumber = 1, level = 0, mySeat = N,
+                nsHighCardPoints = 19, scoringLineFitLength = 0, boardSetId = 1), 1 )
         verify( BridgeBoard(boardNumber = 1, level = 0, mySeat = E,
                 nsHighCardPoints = 20, boardSetId = 1), 1 )
 

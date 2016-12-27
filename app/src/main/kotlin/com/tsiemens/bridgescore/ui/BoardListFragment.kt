@@ -162,8 +162,7 @@ class BoardListFragment : BaseBoardListFragment() {
                 val scoreTv = getTextView(holder, R.id.tv_score_sub)
                 setBoardPointsText(scoreTv, brdActvity.boardDisplayScore(board)!!, "(%s)")
 
-                val slPair = scoringLinePair(board.boardNumber, board.nsHighCardPoints,
-                                             board.level == 0)!!
+                val slPair = scoringLinePair(board.boardNumber, board.nsHighCardPoints)!!
                 val slPairTv = getTextView(holder, R.id.tv_scoring_line_pair)
                 slPairTv.setTextColor(ContextCompat.getColor(activity, when(slPair) {
                     Direction.ns -> R.color.colorNS
