@@ -7,7 +7,6 @@
           android:title="@string/save"
           app:showAsAction="always"/>
     <item android:id="@+id/no_bid"
-          android:icon="@drawable/ic_do_not_disturb_white_24dp"
           android:title="@string/no_bid"
           app:showAsAction="ifRoom"/>
 </menu>
