@@ -44,8 +44,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     val roundBoardsAdapter = BoardListAdapter(roundBoards)
 
     val boardsBySetId = HashMap<Long, Map<Int, BridgeBoard>>()
-    val boardAggregator = DuplicateBoardAggregator(boardsBySetId)
-
+    var boardAggregator: BoardPointsAggregator? = null
 
     var boardSpinner: Spinner? = null
     val boardsSpinnerList = ArrayList<String>()
@@ -54,6 +53,8 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     var recycler: RecyclerView? = null
 
     var updatingSpinner = false
+
+    var hasResumedPreviously = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,6 +66,18 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
         sessionId = intent.getLongExtra("session_id", -1)
         doAssert(sessionId != -1L)
+
+        session = Orm.findById(BridgeSession::class.java, sessionId)
+        when(session!!.type) {
+            ContractBridgeType.duplicate ->
+                boardAggregator = DuplicateBoardAggregator(boardsBySetId)
+            ContractBridgeType.teams ->
+                boardAggregator = TeamsBoardAggregator(boardsBySetId)
+            ContractBridgeType.rubber,
+            ContractBridgeType.parScore,
+            ContractBridgeType.invalid ->
+                throw IllegalStateException()
+        }
 
         boardSpinner = findViewById(R.id.spinner_board) as Spinner
         boardSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, boardsSpinnerList)
@@ -89,11 +102,17 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val isfirstResume = session == null
-        session = Orm.findById(BridgeSession::class.java, sessionId)
+        val isFirstResume = !hasResumedPreviously
+        hasResumedPreviously = true
+        if (!isFirstResume) {
+            // Before the first resume, this is done in onCreate
+            session = Orm.findById(BridgeSession::class.java, sessionId)
+        } else {
+            doAssert(session != null)
+        }
         invalidateOptionsMenu()
         if(session!!.syncMode == SessionSyncMode.noSync) {
-            if(isfirstResume) {
+            if (isFirstResume) {
                 startSyncSettings()
             } else {
                 finish()
@@ -107,7 +126,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        val inflater = menuInflater;
+        val inflater = menuInflater
         inflater.inflate(R.menu.duplicate_comparison_menu, menu)
 
         menu!!.findItem(R.id.generate).isVisible = BuildConfig.DEBUG
@@ -138,34 +157,63 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         updatingSpinner = true
         boardsSpinnerList.clear()
         boardsSpinnerList.add(getString(R.string.total))
-        for(n in boardAggregator.boardNumbers) {
+        for(n in boardAggregator!!.boardNumbers) {
             boardsSpinnerList.add(fmtString(this, R.string.board_number_fmt, n))
         }
         boardSpinnerAdapter!!.notifyDataSetChanged()
         updatingSpinner = false
     }
 
-    fun updateRecyclerContents() {
-        val selection = boardSpinner!!.selectedItemPosition
-        if(selection == 0) {
-            recycler!!.adapter = boardSetAdapter
-            boardSetAdapter.notifyDataSetChanged()
-        } else if (selection > 0) {
-            val boardNumber = boardAggregator.boardNumbers[selection - 1]
-            roundBoards.clear()
-            for(set in boardSets) {
-                val board = set.boardWithNumber(boardNumber)
-                if(board != null) {
-                    roundBoards.add(board)
-                }
-            }
+    enum class RecyclerItemType {
+        invalid,
+        boardSet,
+        board,
+    }
 
-            roundBoards.sortByDescending { b ->
-                val imp = boardAggregator.boardIMPs.get(b.id!!)
-                imp?.toFloat() ?: (boardAggregator.boardMatchpointPct(b) - 100000)
+    fun recyclerItemType(): RecyclerItemType {
+        val selection = boardSpinner!!.selectedItemPosition
+        return when {
+            selection == 0 -> RecyclerItemType.boardSet
+            selection > 0 -> RecyclerItemType.board
+            else -> RecyclerItemType.invalid
+        }
+    }
+
+    fun updateRecyclerContents() {
+        when (recyclerItemType()) {
+            RecyclerItemType.boardSet -> {
+                recycler!!.adapter = boardSetAdapter;
+                boardSetAdapter.notifyDataSetChanged();
             }
-            recycler!!.adapter = roundBoardsAdapter
-            roundBoardsAdapter.notifyDataSetChanged()
+            RecyclerItemType.board -> {
+                val boardNo = boardSpinner!!.selectedItemPosition - 1
+                val boardNumber = boardAggregator!!.boardNumbers[boardNo]
+                roundBoards.clear()
+                for (set in boardSets) {
+                    val board = set.boardWithNumber(boardNumber)
+                    if (board != null) {
+                        roundBoards.add(board)
+                    }
+                }
+
+                roundBoards.sortByDescending { b ->
+                    val sortVal: Float
+                    val imp = boardAggregator!!.boardIMPs(b.id!!)
+                    if (imp != null) {
+                        sortVal = imp.toFloat()
+                    } else {
+                        if (boardAggregator!!.matchpointsSupported()) {
+                            sortVal = boardAggregator!!.boardMatchpointPct(b) - 10000
+                        } else {
+                            sortVal = b.id!!.toFloat() - 10000000
+                        }
+                    }
+                    sortVal
+                }
+                recycler!!.adapter = roundBoardsAdapter
+                roundBoardsAdapter.notifyDataSetChanged()
+            }
+            RecyclerItemType.invalid -> {}
         }
         // Otherwise, this should react when the spinner selects
     }
@@ -181,8 +229,17 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             boardSetsById.put(set.id!!, set)
             if(set.isMine()) {
                 myBoardSetId = set.id!!
+                if(boardAggregator is TeamsBoardAggregator) {
+                    (boardAggregator!! as TeamsBoardAggregator).myBoardSetId = myBoardSetId
+                }
                 if(session!!.syncMode == SessionSyncMode.pullOnly) {
                     mySetIdx = idx
+                }
+            } else {
+                if(set.publisherId != null && set.publisherId == session!!.teammatePublisherId) {
+                    if(boardAggregator is TeamsBoardAggregator) {
+                        (boardAggregator!! as TeamsBoardAggregator).teammateBoardSetId = set.id!!
+                    }
                 }
             }
 
@@ -201,11 +258,21 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             boardsBySetId.put(set.id!!, boards)
         }
 
-        boardAggregator.notifyBoardSetsChanged()
+        boardAggregator!!.notifyBoardSetsChanged()
 
         boardSets.sortByDescending { bs ->
-            val imp = boardAggregator.teamIMPs.get(bs.id!!)
-            imp?.toFloat() ?: (boardAggregator.teamMatchpointPct(bs.id!!) - 10000)
+            val sortVal: Float
+            val imp = boardAggregator!!.teamIMPs(bs.id!!)
+            if (imp != null) {
+                sortVal = imp.toFloat()
+            } else {
+                if (boardAggregator!!.matchpointsSupported()) {
+                    sortVal = boardAggregator!!.teamMatchpointPct(bs.id!!) - 10000
+                } else {
+                    sortVal = bs.id!!.toFloat() - 10000000
+                }
+            }
+            sortVal
         }
 
         updateBoardsSpinner()
@@ -235,8 +302,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 PullBoardsTask().execute()
             } else {
                 Toast.makeText(this@DuplicateComparisonActivity,
-                        "Failed to publish scores to server",
-                        Toast.LENGTH_SHORT).show()
+                        R.string.failed_to_publish_scores, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -299,9 +365,12 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 updateBoardSets()
                 if (showPublishWarning) {
                     showPublishSnackBar()
+                } else {
+                    maybeShowTeamSelectHint()
                 }
             } else {
-                Toast.makeText(this@DuplicateComparisonActivity, "Failed to push scores to server",
+                Toast.makeText(this@DuplicateComparisonActivity,
+                        R.string.failed_to_get_scores_from_server,
                         Toast.LENGTH_SHORT).show()
             }
         }
@@ -326,7 +395,21 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         Snackbar.make(recycler!!, R.string.unpublished_changes_snackbar, Snackbar.LENGTH_LONG)
                 .setAction(R.string.publish, { v ->
                     PushBoardsTask().execute()
-                }).show()
+                })
+                .setCallback(object : Snackbar.Callback() {
+                    override fun onDismissed(snackbar: Snackbar?, event: Int) {
+                        maybeShowTeamSelectHint()
+                        super.onDismissed(snackbar, event)
+                    }
+                })
+                .show()
+    }
+
+    fun maybeShowTeamSelectHint() {
+        if (session!!.type == ContractBridgeType.teams && session!!.teammatePublisherId == null) {
+            Toast.makeText(this@DuplicateComparisonActivity, R.string.select_team_hint,
+                           Toast.LENGTH_LONG).show()
+        }
     }
 
     fun testGenerateOpponents() {
@@ -346,64 +429,163 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     }
 
     fun bindViewHolderCommon(holder: ViewHolder?, boardSet: BridgeBoardSet,
-                             mpts: Float, maxMpts: Int, imps: Int?) {
+                             mpts: Float?, maxMpts: Int?, imps: Int?) {
 
         getTextView(holder, R.id.tv_team).text = boardSet.teamName
         getTextView(holder, R.id.tv_team).setTextColor( ContextCompat.getColor(this,
-                if(boardSet.isMine()) R.color.colorAccent else android.R.color.white))
+                when {
+                    boardSet.isMine() -> R.color.colorAccent
+                    boardSet.publisherId == session!!.teammatePublisherId -> R.color.secondaryAccent
+                    else -> android.R.color.white
+                }))
 
-        val mpsPctStr = String.format("%s%%", prettyRoundedFloat(matchpointPct(mpts, maxMpts)))
-        val mpsFractionStr = String.format("(%s/%d MP)", prettyRoundedFloat(mpts), maxMpts)
+        val mpsPctStr: String?
+        val mpsFractionStr: String?
+        if (mpts != null) {
+            mpsPctStr = String.format("%s%%", prettyRoundedFloat(matchpointPct(mpts, maxMpts!!)))
+            mpsFractionStr = String.format("(%s/%d MP)", prettyRoundedFloat(mpts), maxMpts)
+        } else {
+            mpsPctStr = null
+            mpsFractionStr = null
+        }
 
-        getTextView(holder, R.id.tv_matchpoints).text =
-            if(imps != null) String.format("%d IMP", imps) else mpsPctStr
+        getTextView(holder, R.id.tv_points_primary).text = when {
+            imps != null -> String.format("%d IMP", imps)
+            mpsPctStr != null -> mpsPctStr
+            else -> ""
+        }
 
-        getTextView(holder, R.id.tv_matchpoints_sub).text =
-                if(imps != null) String.format("%s %s", mpsPctStr, mpsFractionStr)
-                else mpsFractionStr
+        if (mpsPctStr != null) {
+            getTextView(holder, R.id.tv_matchpoints_sub).text =
+                    if (imps != null) String.format("%s %s", mpsPctStr, mpsFractionStr)
+                    else mpsFractionStr
+            getTextView(holder, R.id.tv_matchpoints_sub).visibility = View.VISIBLE
+        } else {
+            getTextView(holder, R.id.tv_matchpoints_sub).visibility = View.GONE
+
+        }
+
+        val itemClickArea = holder!!.itemView.findViewById(R.id.clickable_item_bg)
+        if (session!!.type == ContractBridgeType.teams) {
+            // Long click is to set the other team component
+            itemClickArea.setOnLongClickListener(holder)
+            itemClickArea.isLongClickable = true
+        } else {
+            itemClickArea.isLongClickable = false
+        }
     }
 
-    class ViewHolder(iv: View?) : RecyclerView.ViewHolder(iv) {}
+    class ViewHolder(iv: View?, val adapter: ComparisonListAdapter<*>) : RecyclerView.ViewHolder(iv),
+            View.OnLongClickListener {
+        override fun onLongClick(v: View?): Boolean {
+            adapter.onItemLongClick(v, adapterPosition)
+            return true
+        }
+    }
+
+    abstract inner class ComparisonListAdapter<D>(list: List<D>) :
+            ListAdapter<D, ViewHolder>(list) {
+
+        abstract fun boardSetIdForItemIndex(index: Int): Long
+
+        fun onItemLongClick(v: View?, index: Int) {
+            if (session!!.type != ContractBridgeType.teams) {
+                return
+            }
+            val teamPublishderId: String?
+            val boardSetId = boardSetIdForItemIndex(index)
+
+            teamPublishderId = boardSetsById[boardSetId].publisherId
+
+            if (teamPublishderId == null) {
+                // The board set is ours, and we cannot be our own teammate
+                Toast.makeText(this@DuplicateComparisonActivity,
+                        R.string.cannot_select_self_for_team, Toast.LENGTH_SHORT).show()
+            } else {
+                // The teammatePublisherId will be updated
+                if (teamPublishderId == session!!.teammatePublisherId) {
+                    // Re-selecting the same team. This should unselect the team
+                    session!!.teammatePublisherId = null
+                    (boardAggregator!! as TeamsBoardAggregator).teammateBoardSetId = null
+                    Toast.makeText(this@DuplicateComparisonActivity,
+                            "Teammate reset", Toast.LENGTH_SHORT).show()
+                } else {
+                    if (boardAggregator!!.teamPositions[boardSetId] ==
+                            boardAggregator!!.teamPositions[myBoardSetId!!]) {
+                        Toast.makeText(this@DuplicateComparisonActivity,
+                                "Warning: teammate is playing the same direction as you",
+                                Toast.LENGTH_SHORT).show()
+                    }
+                    session!!.teammatePublisherId = teamPublishderId
+                    (boardAggregator!! as TeamsBoardAggregator).teammateBoardSetId = boardSetId
+                }
+                Orm.save(session!!)
+                updateBoardSets()
+            }
+        }
+    }
 
     inner class TeamListAdapter(list: List<BridgeBoardSet>) :
-            ListAdapter<BridgeBoardSet, ViewHolder>(list) {
+            ComparisonListAdapter<BridgeBoardSet>(list) {
+
+        override fun boardSetIdForItemIndex(index: Int): Long {
+            return list[index].id!!
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
             val view = LayoutInflater.from(parent!!.context)
                     .inflate(R.layout.duplicate_comparison_list_item, null)
-            return ViewHolder(view)
+            return ViewHolder(view, this)
         }
 
         override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
             val boardSet = list[position]
 
-            bindViewHolderCommon(holder, boardSet, boardAggregator.teamMatchpoints[boardSet.id!!],
-                    boardAggregator.maxMatchpointsForTeam[boardSet.id!!],
-                    boardAggregator.teamIMPs.get(boardSet.id!!))
+            var mps: Float? = null
+            var maxMps: Int? = null
+            val imps: Int?
+            if(boardAggregator!!.matchpointsSupported()) {
+                mps = boardAggregator!!.teamMatchpoints(boardSet.id!!)
+                maxMps = boardAggregator!!.maxMatchpointsForTeam(boardSet.id!!)
+            }
+            imps = boardAggregator!!.teamIMPs(boardSet.id!!)
+
+            bindViewHolderCommon(holder, boardSet, mps, maxMps, imps)
             setDirectionText(getTextView(holder, R.id.tv_direction),
-                    boardAggregator.teamPositions[boardSet.id!!] == Direction.ns)
+                    boardAggregator!!.teamPositions[boardSet.id!!] == Direction.ns)
             setBoardPointsText(getTextView(holder, R.id.tv_score),
-                    boardAggregator.teamDuplicatePoints[boardSet.id!!], fmt = "(%s)")
+                    boardAggregator!!.pairContractPoints(boardSet.id!!), fmt = "(%s)")
+
             holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.GONE
         }
     }
 
     inner class BoardListAdapter(list: List<BridgeBoard>) :
-            ListAdapter<BridgeBoard, ViewHolder>(list) {
+            ComparisonListAdapter<BridgeBoard>(list) {
+
+        override fun boardSetIdForItemIndex(index: Int): Long {
+            return list[index].boardSetId!!
+        }
 
         override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
             val view = LayoutInflater.from(parent!!.context)
                     .inflate(R.layout.duplicate_comparison_list_item, null)
-            return ViewHolder(view)
+            return ViewHolder(view, this)
         }
 
         override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
             val board = list[position]
             val boardSet = boardSetsById[board.boardSetId!!]
 
-            bindViewHolderCommon(holder, boardSet, boardAggregator.boardMatchpoints[board.id!!],
-                    boardAggregator.maxBoardMatchpoints(board),
-                    boardAggregator.boardIMPs.get(board.id!!))
+            var mps: Float? = null
+            var maxMps: Int? = null
+            if(boardAggregator!!.matchpointsSupported()) {
+                mps = boardAggregator!!.boardMatchpoints(board.id!!)
+                maxMps = boardAggregator!!.maxBoardMatchpoints(board)
+            }
+            val imps = boardAggregator!!.boardIMPs(board.id!!)
+
+            bindViewHolderCommon(holder, boardSet, mps, maxMps, imps)
 
             setDirectionText(getTextView(holder, R.id.tv_direction), board.playerIsNorthSouth())
 

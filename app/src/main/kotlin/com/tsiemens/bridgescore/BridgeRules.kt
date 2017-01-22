@@ -1,6 +1,5 @@
 package com.tsiemens.bridgescore
 
-import com.tsiemens.bridgescore.api.delSession
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
@@ -235,10 +234,13 @@ private fun binSearchInImpRanges(v: Int, arr: IntArray): Int {
     }
 }
 
+fun scoreToIMPs(score: Int): Int {
+    val imp = binSearchInImpRanges(Math.abs(score), IMP_RANGE_STARTS)
+    return if(score >= 0) imp else -1 * imp
+}
+
 fun boardIMP(boardScore1: Int, boardScore2: Int): Int {
-    val diff = Math.abs(boardScore1 - boardScore2)
-    val imp = binSearchInImpRanges(diff, IMP_RANGE_STARTS)
-    return if(boardScore1 >= boardScore2) imp else -1 * imp
+    return scoreToIMPs(boardScore1 - boardScore2)
 }
 
 data class RubberBridgeBoardScore(val weBelow: Int, val weAbove: Int,
@@ -471,8 +473,6 @@ fun parScoreBoardIMPs(board: BridgeBoard): Int {
     val scoringLinePlusMinus = if(scoringLineDir == board.declarer.direction()) 1 else -1
     val diff = (scoringLinePlusMinus * declrScore) - parScore
 
-    val absImp = binSearchInImpRanges(Math.abs(diff), IMP_RANGE_STARTS)
-    val diffMult = if(diff > 0) 1 else -1
-    return if(scoringLineDir == board.mySeat.direction()) diffMult * absImp
-           else -1 * diffMult * absImp
+    val scoringLineImps = scoreToIMPs(diff)
+    return if(scoringLineDir == board.mySeat.direction()) scoringLineImps else -1 * scoringLineImps
 }

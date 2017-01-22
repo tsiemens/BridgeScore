@@ -124,7 +124,10 @@ class BridgeSession(var name: String = "", // Used only when a remote session is
                     var syncGuid: Long? = null,
                     var syncMode: SessionSyncMode = SessionSyncMode.noSync,
                     var syncServer: String? = null,
-                    var syncServerPassword: String? = null
+                    var syncServerPassword: String? = null,
+                    // used only for teams games. Contains the publisher id of the other pair
+                    // on the team, which will be compared against.
+                    var teammatePublisherId: String? = null
                     ) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id

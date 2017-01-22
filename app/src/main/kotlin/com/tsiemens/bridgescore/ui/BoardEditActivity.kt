@@ -70,9 +70,17 @@ class BoardEditActivity : AppCompatActivity() {
         doAssert(contractType != ContractBridgeType.invalid)
 
         vulnerableTv = findViewById(R.id.tv_vul) as TextView
-        vulnerableTv!!.visibility = if(contractType == ContractBridgeType.duplicate ||
-                                       contractType == ContractBridgeType.parScore) View.VISIBLE
-                                    else View.GONE
+        vulnerableTv!!.visibility = when ( contractType ) {
+            ContractBridgeType.duplicate,
+            ContractBridgeType.teams,
+            ContractBridgeType.parScore
+                -> View.VISIBLE
+            ContractBridgeType.rubber
+                -> View.GONE
+            ContractBridgeType.invalid
+                -> throw IllegalStateException()
+        }
+
         dealerTv = findViewById(R.id.tv_dealer) as TextView
 
         val boardNoEt = findViewById(R.id.et_board) as EditText
@@ -174,8 +182,16 @@ class BoardEditActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_edit_menu, menu)
-        menu!!.findItem(R.id.no_bid).isVisible = (contractType == ContractBridgeType.duplicate ||
-                                                  contractType == ContractBridgeType.parScore)
+        menu!!.findItem(R.id.no_bid).isVisible = when ( contractType ) {
+            ContractBridgeType.duplicate,
+            ContractBridgeType.teams,
+            ContractBridgeType.parScore
+                -> true
+            ContractBridgeType.rubber
+                -> false
+            ContractBridgeType.invalid
+                -> throw IllegalStateException()
+        }
         return true
     }
 

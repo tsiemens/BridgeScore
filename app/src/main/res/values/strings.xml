@@ -46,6 +46,7 @@
     <string name="session_board_count_fmt">%d BOARD</string>
     <string name="session_board_count_plural_fmt">%d BOARDS</string>
     <string name="session_type_char_duplicate">D</string>
+    <string name="session_type_char_teams">T</string>
     <string name="session_type_char_rubber">R</string>
     <string name="session_type_char_par_score">P</string>
     <string name="session_list_deleted_sessions_fmt">Deleted %d sessions</string>
@@ -54,6 +55,7 @@
     <string name="about">About</string>
 
     <string name="session_edit_title_fmt">%s Bridge Session</string>
+    <string name="teams">Teams</string>
     <string name="duplicate">Duplicate</string>
     <string name="rubber">Rubber</string>
     <string name="par_score">Par Score</string>
@@ -141,6 +143,13 @@
     <string name="sync_settings">Sync Settings</string>
     <string name="unpublished_changes_snackbar">Your scores contain unpublished changes</string>
     <string name="publish">Publish</string>
+
+    <string name="failed_to_get_scores_from_server">Failed to get scores from server</string>
+    <string name="failed_to_publish_scores">Failed to publish scores to server</string>
+
+    <string name="select_team_hint">Select/reset the other half of your team by long pressing</string>
+    <string name="cannot_select_self_for_team">Cannot select yourself as a teammate</string>
+    <string name="teammate_reset">Teammate Reset</string>
 
     <!-- Sync config -->
     <string name="sync_config_header">Set up your bridge session to sync scores with other Bridgion users</string>

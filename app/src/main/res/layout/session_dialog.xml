@@ -18,13 +18,18 @@
         android:layout_marginRight="10dp"
         android:layout_marginBottom="10dp"
         android:orientation="horizontal"
-        android:weightSum="3"
+        android:weightSum="4"
         style="@style/SegmentedRadioGroupStyle">
+
+        <RadioButton
+            android:id="@+id/rb_teams"
+            style="@style/WeightedSegRadioButtonStyle"
+            android:checked="true"
+            android:text="Teams"/>
 
         <RadioButton
             android:id="@+id/rb_duplicate"
             style="@style/WeightedSegRadioButtonStyle"
-            android:checked="true"
             android:text="@string/duplicate"/>
 
         <RadioButton

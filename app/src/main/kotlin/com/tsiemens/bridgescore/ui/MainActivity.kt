@@ -185,7 +185,8 @@ class MainActivity : AppCompatActivity() {
     fun startSessionActivity(sessionId: Long, type: ContractBridgeType) {
         val clazz = when(type) {
             ContractBridgeType.invalid -> throw IllegalArgumentException()
-            ContractBridgeType.duplicate -> DuplicateBoardListActivity::class.java
+            ContractBridgeType.duplicate, ContractBridgeType.teams ->
+                DuplicateBoardListActivity::class.java
             ContractBridgeType.rubber -> RubberBoardListActivity::class.java
             ContractBridgeType.parScore -> ParScoreBoardListActivity::class.java
         }
@@ -224,6 +225,7 @@ class MainActivity : AppCompatActivity() {
             getTextView(holder, R.id.tv_session_type).text =  ctx.getString(when(session.type) {
                 ContractBridgeType.invalid -> throw IllegalStateException()
                 ContractBridgeType.duplicate -> R.string.session_type_char_duplicate
+                ContractBridgeType.teams -> R.string.session_type_char_teams
                 ContractBridgeType.rubber -> R.string.session_type_char_rubber
                 ContractBridgeType.parScore -> R.string.session_type_char_par_score
             })

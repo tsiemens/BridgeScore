@@ -39,8 +39,15 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         (contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
                 .setOnCheckedChangeListener { radioGroup, i ->
                     contentView!!.findViewById(R.id.ll_boards_per_round).visibility =
-                        if(getSelectedBridgeType() == ContractBridgeType.duplicate) View.VISIBLE
-                        else View.GONE
+                            when (getSelectedBridgeType()) {
+                                ContractBridgeType.duplicate,
+                                ContractBridgeType.teams ->
+                                    View.VISIBLE
+                                ContractBridgeType.rubber,
+                                ContractBridgeType.parScore ->
+                                    View.GONE
+                                ContractBridgeType.invalid -> throw IllegalStateException()
+                            }
                 }
 
         val seatRg = contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup
@@ -94,14 +101,19 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
             typeRg.visibility = View.GONE
             typeRg.check(when(session.type) {
                 ContractBridgeType.duplicate -> R.id.rb_duplicate
+                ContractBridgeType.teams -> R.id.rb_teams
                 ContractBridgeType.rubber -> R.id.rb_rubber
                 ContractBridgeType.parScore -> R.id.rb_par_score
                 else -> throw IllegalStateException()
             })
-            if(session.type != ContractBridgeType.duplicate) {
-                view.findViewById(R.id.ll_boards_per_round).visibility = View.GONE
-            } else {
-                bprEt.text.append(session.boardsPerRound.toString())
+            when (session.type) {
+                ContractBridgeType.duplicate,
+                ContractBridgeType.teams ->
+                    bprEt.text.append(session.boardsPerRound.toString())
+                ContractBridgeType.rubber,
+                ContractBridgeType.parScore ->
+                    view.findViewById(R.id.ll_boards_per_round).visibility = View.GONE
+                ContractBridgeType.invalid -> throw IllegalStateException()
             }
             mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
         }
@@ -111,6 +123,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         return when((contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
                 .checkedRadioButtonId) {
             R.id.rb_duplicate -> ContractBridgeType.duplicate
+            R.id.rb_teams -> ContractBridgeType.teams
             R.id.rb_rubber -> ContractBridgeType.rubber
             R.id.rb_par_score -> ContractBridgeType.parScore
             else -> throw IllegalStateException()
@@ -131,24 +144,31 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         val type = getSelectedBridgeType()
 
         var boardsPerRound: Int = 0
-        if(type == ContractBridgeType.duplicate) {
-            try {
-                val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
-                        .text.toString()
-                if (bprText.isEmpty()) {
-                    Toast.makeText(activity, R.string.session_editor_no_bpr, Toast.LENGTH_SHORT).show()
+        when(type) {
+            ContractBridgeType.duplicate,
+            ContractBridgeType.teams -> {
+                try {
+                    val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
+                            .text.toString()
+                    if (bprText.isEmpty()) {
+                        Toast.makeText(activity, R.string.session_editor_no_bpr,
+                                Toast.LENGTH_SHORT).show()
+                        return false
+                    }
+                    boardsPerRound = bprText.toInt()
+                } catch(e: NumberFormatException) {}
+
+                if (boardsPerRound == 0) {
+                    Toast.makeText(activity, R.string.session_editor_bpr_error,
+                            Toast.LENGTH_SHORT).show()
                     return false
                 }
-                boardsPerRound = bprText.toInt()
-            } catch(e: NumberFormatException) {}
-
-            if (boardsPerRound == 0) {
-                Toast.makeText(activity, R.string.session_editor_bpr_error, Toast.LENGTH_SHORT).show()
-                return false
             }
-        } else {
-            // Set as standard for rubber and parScore
-            boardsPerRound = 1
+            ContractBridgeType.parScore,
+            ContractBridgeType.rubber ->
+                boardsPerRound = 1
+            ContractBridgeType.invalid ->
+                throw IllegalStateException()
         }
 
         val mySeat = mySeatHelper!!.getSelectedSeat()
