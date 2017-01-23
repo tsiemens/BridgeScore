@@ -24,6 +24,7 @@ abstract class BoardListActivity : AppCompatActivity() {
     val boardList = ArrayList<BridgeBoard>()
     var boardsToDelete = HashSet<Long>()
 
+    var sessionId: Long? = null
     var session: BridgeSession? = null
     var boardSet: BridgeBoardSet? = null
     var boards = HashMap<Long, BridgeBoard>()
@@ -46,18 +47,18 @@ abstract class BoardListActivity : AppCompatActivity() {
             startBoardEditor()
         }
 
-        val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
+        sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
         doAssert(sessionId != 0L)
-
-        session = Orm.findById(BridgeSession::class.java, sessionId)
-        doAssert(session != null)
-        boardSet = session!!.myBoardSet()
-        doAssert(boardSet != null)
-
     }
 
     override fun onResume() {
         super.onResume()
+
+        session = Orm.findById(BridgeSession::class.java, sessionId!!)
+        doAssert(session != null)
+        boardSet = session!!.myBoardSet()
+        doAssert(boardSet != null)
+
         queryBoards()
     }
 
