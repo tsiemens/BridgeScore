@@ -16,6 +16,7 @@ import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
+import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
@@ -27,6 +28,7 @@ class BoardEditActivity : AppCompatActivity() {
         val BOARD_ID = "board_id"
         val DEFAULT_BOARD_NUMBER = "default_board_number"
         val CONTRACT_TYPE = "contract_type"
+        val SESSION_ID = "session_id"
 
         private val MAX_BOARD_NUM = 99
         private val MAX_HCP = 40
@@ -39,6 +41,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     var boardSetId: Long = -1
     var boardId: Long? = null
+    var sessionId: Long = 0
 
     var mySeatHelper: SeatSelectionHelper? = null
     var declarerSeatHelper: SeatSelectionHelper? = null
@@ -65,6 +68,8 @@ class BoardEditActivity : AppCompatActivity() {
 
         boardId = intent.getLongExtra(BOARD_ID, -1)
         boardId = if(boardId == -1L) null else boardId
+
+        sessionId = intent.getLongExtra(SESSION_ID, 0)
 
         contractType = intent.getSerializableExtra(CONTRACT_TYPE) as ContractBridgeType
         doAssert(contractType != ContractBridgeType.invalid)
@@ -658,6 +663,13 @@ class BoardEditActivity : AppCompatActivity() {
         board.scoringLineFitSuit = slFitSuit
 
         Orm.save(board)
+
+        if (boardId != 0L) {
+            var session = Orm.findById(BridgeSession::class.java, sessionId)
+            doAssert(session != null)
+            session!!.lastEditBoard = boardNo
+            Orm.save(session)
+        }
         finish()
     }
 }

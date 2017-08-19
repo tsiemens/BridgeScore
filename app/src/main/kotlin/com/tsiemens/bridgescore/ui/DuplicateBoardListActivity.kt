@@ -109,12 +109,21 @@ class DuplicateBoardListActivity : BoardListActivity() {
         updateRoundsSpinnerAndBoardList(false)
     }
 
+    private fun getBoardRound(boardNum: Int) : Int {
+        return ( ( boardNum - 1 ) / session!!.boardsPerRound ) + 1
+    }
+
     private fun updateRoundsSpinnerAndBoardList(selectLast: Boolean) {
         updateRoundsSpinner()
         if(selectLast) {
             updatingRoundsSpinner = true
             val prevPos = roundsSpinner!!.selectedItemPosition
-            val nextPos = roundsList.size - 1
+            val nextPos:Int
+            if (session!!.lastEditBoard != 0) {
+                nextPos = getBoardRound(session!!.lastEditBoard)
+            } else {
+                nextPos = roundsList.size - 1
+            }
             roundsSpinner!!.setSelection(nextPos)
             if(!isInitialSpinnerUpdate && prevPos != nextPos && nextPos != 0) {
                 // Changing this selection could be confusing.
