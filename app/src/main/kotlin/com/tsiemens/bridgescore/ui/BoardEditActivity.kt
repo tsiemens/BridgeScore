@@ -41,7 +41,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     var boardSetId: Long = -1
     var boardId: Long? = null
-    var sessionId: Long = 0
+    var sessionId: Long? = null
 
     var mySeatHelper: SeatSelectionHelper? = null
     var declarerSeatHelper: SeatSelectionHelper? = null
@@ -69,7 +69,7 @@ class BoardEditActivity : AppCompatActivity() {
         boardId = intent.getLongExtra(BOARD_ID, -1)
         boardId = if(boardId == -1L) null else boardId
 
-        sessionId = intent.getLongExtra(SESSION_ID, 0)
+        sessionId = if(intent.hasExtra(SESSION_ID)) intent.getLongExtra(SESSION_ID, -1) else null
 
         contractType = intent.getSerializableExtra(CONTRACT_TYPE) as ContractBridgeType
         doAssert(contractType != ContractBridgeType.invalid)
@@ -664,8 +664,8 @@ class BoardEditActivity : AppCompatActivity() {
 
         Orm.save(board)
 
-        if (boardId != 0L) {
-            var session = Orm.findById(BridgeSession::class.java, sessionId)
+        if (sessionId != null) {
+            var session = SugarRecord.findById(BridgeSession::class.java, sessionId)
             doAssert(session != null)
             session!!.lastEditBoard = boardNo
             Orm.save(session)

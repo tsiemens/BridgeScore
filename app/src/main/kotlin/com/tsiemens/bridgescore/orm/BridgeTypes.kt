@@ -128,6 +128,7 @@ class BridgeSession(var name: String = "", // Used only when a remote session is
                     // used only for teams games. Contains the publisher id of the other pair
                     // on the team, which will be compared against.
                     var teammatePublisherId: String? = null,
+                    // save the most recently edit board number (BridgeBoard.boardNumber)
                     var lastEditBoard: Int = 0
                     ) : OrmRecord() {
     var id: Long? = null
