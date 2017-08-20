@@ -36,9 +36,9 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
         val builder = AlertDialog.Builder(activity);
         contentView = activity.layoutInflater.inflate(R.layout.session_dialog, null)
 
-        (contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
+        contentView!!.findViewById<RadioGroup>(R.id.rg_session_type)
                 .setOnCheckedChangeListener { radioGroup, i ->
-                    contentView!!.findViewById(R.id.ll_boards_per_round).visibility =
+                    contentView!!.findViewById<View>(R.id.ll_boards_per_round).visibility =
                             when (getSelectedBridgeType()) {
                                 ContractBridgeType.duplicate,
                                 ContractBridgeType.teams ->
@@ -50,11 +50,10 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                             }
                 }
 
-        val seatRg = contentView!!.findViewById(R.id.rg_my_seat) as RadioGroup
+        val seatRg: RadioGroup = contentView!!.findViewById(R.id.rg_my_seat)
         mySeatHelper = SeatSelectionHelper(seatRg,
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
-        mySeatUpdateCheckbox = (contentView!!.findViewById(R.id.checkbox_update_my_seat)
-                as CheckBox)
+        mySeatUpdateCheckbox = contentView!!.findViewById(R.id.checkbox_update_my_seat)
 
         seatRg.setOnCheckedChangeListener { radioGroup, i ->
             if(session != null && session.mySeatDefault != mySeatHelper!!.getSelectedSeat()) {
@@ -85,9 +84,9 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
     }
 
     fun populateFields(view: View) {
-        val bprEt = view.findViewById(R.id.et_boards_per_round) as EditText
+        val bprEt: EditText = view.findViewById(R.id.et_boards_per_round)
         bprEt.text.clear()
-        val typeRg = view.findViewById(R.id.rg_session_type) as RadioGroup
+        val typeRg: RadioGroup = view.findViewById(R.id.rg_session_type)
         if(session == null) {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
 
@@ -112,7 +111,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
                     bprEt.text.append(session.boardsPerRound.toString())
                 ContractBridgeType.rubber,
                 ContractBridgeType.parScore ->
-                    view.findViewById(R.id.ll_boards_per_round).visibility = View.GONE
+                    view.findViewById<View>(R.id.ll_boards_per_round).visibility = View.GONE
                 ContractBridgeType.invalid -> throw IllegalStateException()
             }
             mySeatHelper!!.setSelectedSeat(session.mySeatDefault)
@@ -120,7 +119,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
     }
 
     fun getSelectedBridgeType(): ContractBridgeType {
-        return when((contentView!!.findViewById(R.id.rg_session_type) as RadioGroup)
+        return when((contentView!!.findViewById<RadioGroup>(R.id.rg_session_type))
                 .checkedRadioButtonId) {
             R.id.rb_duplicate -> ContractBridgeType.duplicate
             R.id.rb_teams -> ContractBridgeType.teams
@@ -148,7 +147,7 @@ class EditSessionDialogFragment(val session: BridgeSession? = null,
             ContractBridgeType.duplicate,
             ContractBridgeType.teams -> {
                 try {
-                    val bprText = (contentView!!.findViewById(R.id.et_boards_per_round) as EditText)
+                    val bprText = contentView!!.findViewById<EditText>(R.id.et_boards_per_round)
                             .text.toString()
                     if (bprText.isEmpty()) {
                         Toast.makeText(activity, R.string.session_editor_no_bpr,
@@ -212,7 +211,7 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
 
     fun populateFields(view: View) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-        val sessNameText = (view.findViewById(R.id.et_sess_name) as EditText)
+        val sessNameText: EditText = view.findViewById(R.id.et_sess_name)
         sessNameText.text.clear()
         sessNameText.text.append(prefs.getString(PREF_DEFAULT_SESSION_NAME, ""))
     }
@@ -225,12 +224,12 @@ class NewRemoteSessionDialogFragment(val session: BridgeSession? = null) : Dialo
     }
 
     fun onPositiveButton() {
-        val sessName = (contentView!!.findViewById(R.id.et_sess_name) as EditText).text.toString()
+        val sessName = contentView!!.findViewById<EditText>(R.id.et_sess_name).text.toString()
         if(sessName.isEmpty()) {
             Toast.makeText(activity, R.string.session_name_required, Toast.LENGTH_SHORT).show()
             return
         }
-        val saveAsDefault = (contentView!!.findViewById(R.id.checkbox_session_defaults) as CheckBox)
+        val saveAsDefault = contentView!!.findViewById<CheckBox>(R.id.checkbox_session_defaults)
             .isChecked
         val sess = ApiSession(0, sessName, session!!.timestamp)
         onDoneAction!!(sess, saveAsDefault)

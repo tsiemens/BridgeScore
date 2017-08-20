@@ -29,20 +29,20 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
         var theyPtSum = 0
 
         scores.weAbove.reverse()
-        val weAboveTv = view!!.findViewById(R.id.tv_we_above_pts) as TextView
+        val weAboveTv: TextView = view!!.findViewById(R.id.tv_we_above_pts)
         weAboveTv.text = scores.weAbove.joinToString(separator = "\n")
         for(pt in scores.weAbove) {
             wePtSum += pt
         }
 
         scores.theyAbove.reverse()
-        val theyAboveTv = view!!.findViewById(R.id.tv_they_above_pts) as TextView
+        val theyAboveTv: TextView = view!!.findViewById(R.id.tv_they_above_pts)
         theyAboveTv.text = scores.theyAbove.joinToString(separator = "\n")
         for(pt in scores.theyAbove) {
             theyPtSum += pt
         }
 
-        val belowll = view!!.findViewById(R.id.ll_below_line) as LinearLayout
+        val belowll: LinearLayout = view!!.findViewById(R.id.ll_below_line)
         belowll.removeAllViews()
 
         val weGameLegs = ArrayList<Int>(2)
@@ -74,16 +74,16 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
             addBelowRow(weGameLegs, theyGameLegs)
         }
 
-        (view!!.findViewById(R.id.tv_rubber_we_pts_total) as TextView).text = wePtSum.toString()
-        (view!!.findViewById(R.id.tv_rubber_they_pts_total) as TextView).text = theyPtSum.toString()
+        view!!.findViewById<TextView>(R.id.tv_rubber_we_pts_total).text = wePtSum.toString()
+        view!!.findViewById<TextView>(R.id.tv_rubber_they_pts_total).text = theyPtSum.toString()
     }
 
     fun addBelowRow(wePts: List<Int>, theyPts: List<Int>) {
-        val belowll = view!!.findViewById(R.id.ll_below_line) as LinearLayout
+        val belowll: LinearLayout = view!!.findViewById(R.id.ll_below_line)
         val row = getLayoutInflater(null).inflate(R.layout.rubber_scoreboard_below_row, null)
 
-        val weTv = row.findViewById(R.id.tv_we_below_pts) as TextView
-        val theyTv = row.findViewById(R.id.tv_they_below_pts) as TextView
+        val weTv: TextView = row.findViewById(R.id.tv_we_below_pts)
+        val theyTv: TextView = row.findViewById(R.id.tv_they_below_pts)
 
         weTv.text = wePts.joinToString(separator = "\n")
         theyTv.text = theyPts.joinToString(separator = "\n")
@@ -99,7 +99,7 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
     }
 
     fun addSingleBelowLine(bottomMarginDp: Int) {
-        val belowll = view!!.findViewById(R.id.ll_below_line) as LinearLayout
+        val belowll: LinearLayout = view!!.findViewById(R.id.ll_below_line)
 
         val horizLine = View(activity)
         horizLine.setBackgroundColor(ContextCompat.getColor(activity, R.color.colorTextDisabled))

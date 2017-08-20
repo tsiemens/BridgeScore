@@ -34,10 +34,10 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
-        val fab = v.findViewById(R.id.fab) as FloatingActionButton
+        val fab = v.findViewById<FloatingActionButton>(R.id.fab)
         fab.setOnClickListener { v -> onAddSessionFabClick() }
 
-        val recycler = v.findViewById(R.id.list) as RecyclerView
+        val recycler = v.findViewById<RecyclerView>(R.id.list)
         recycler.setHasFixedSize(true)
         val layoutMgr = LinearLayoutManager(activity)
         recycler.layoutManager = layoutMgr
@@ -161,8 +161,9 @@ class SessionSelectionFragment() : SyncConfigFragment() {
             getTextView(holder, R.id.tv_date).text =
                     sessionDateString(activity!!, sess.timestamp)
 
-            holder!!.itemView.findViewById(R.id.clickable_item_bg).setOnClickListener(holder)
-            holder.itemView.findViewById(R.id.clickable_item_bg).setOnLongClickListener(holder)
+            holder!!.itemView.findViewById<View>(R.id.clickable_item_bg).setOnClickListener(holder)
+            holder.itemView.findViewById<View>(R.id.clickable_item_bg)
+                    .setOnLongClickListener(holder)
         }
     }
 

@@ -84,7 +84,7 @@ class DebugActivity : AppCompatActivity() {
                 TraceLevel.debug -> R.color.logBgDebug
             }
 
-            holder!!.itemView.findViewById(R.id.item_bg).setBackgroundColor(
+            holder!!.itemView.findViewById<View>(R.id.item_bg).setBackgroundColor(
                     ContextCompat.getColor(holder.itemView.context, color)
             )
         }

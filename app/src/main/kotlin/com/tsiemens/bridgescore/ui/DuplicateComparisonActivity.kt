@@ -465,7 +465,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
 
         }
 
-        val itemClickArea = holder!!.itemView.findViewById(R.id.clickable_item_bg)
+        val itemClickArea: View = holder!!.itemView.findViewById(R.id.clickable_item_bg)
         if (session!!.type == ContractBridgeType.teams) {
             // Long click is to set the other team component
             itemClickArea.setOnLongClickListener(holder)
@@ -556,7 +556,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             setBoardPointsText(getTextView(holder, R.id.tv_score),
                     boardAggregator!!.pairContractPoints(boardSet.id!!), fmt = "(%s)")
 
-            holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.GONE
+            holder!!.itemView.findViewById<View>(R.id.ll_contract).visibility = View.GONE
         }
     }
 
@@ -597,7 +597,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 Seat.none -> "???"
             }
 
-            holder!!.itemView.findViewById(R.id.ll_contract).visibility = View.VISIBLE
+            holder!!.itemView.findViewById<View>(R.id.ll_contract).visibility = View.VISIBLE
             bindBoardContractViewHolder(holder, board, "-",
                     duplicateBoardScore(board), duplicateContractVulnerability(board),
                     pointsFmt = "(%s)")
