@@ -26,7 +26,7 @@ class CircleCheckViewHolder<T : OrmRecord>(val adapter: CircleCheckListAdapter<T
 }
 
 fun getTextView(holder: RecyclerView.ViewHolder?, viewId: Int): TextView {
-    return (holder!!.itemView.findViewById(viewId) as TextView)
+    return holder!!.itemView.findViewById(viewId)
 }
 
 abstract class ListAdapter<T, VH: RecyclerView.ViewHolder>(val list: List<T>) :
@@ -53,8 +53,8 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
     fun onBindViewHolderCommon(holder: CircleCheckViewHolder<T>, item: T) {
         setCircleSelectorChecked(holder.itemView, selections.contains(item.getid()))
 
-        holder.itemView.findViewById(R.id.rl_clickable_item_bg).setOnClickListener(holder)
-        holder.itemView.findViewById(R.id.rl_circle_container).setOnClickListener(holder)
+        holder.itemView.findViewById<View>(R.id.rl_clickable_item_bg).setOnClickListener(holder)
+        holder.itemView.findViewById<View>(R.id.rl_circle_container).setOnClickListener(holder)
     }
 
     fun toggleCircleSelectorChecked(container: View, itemIdx: Int) {
@@ -62,7 +62,7 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
     }
 
     fun setCircleSelectorChecked(container: View, selected: Boolean) {
-        val imgView = (container.findViewById(R.id.iv_select_circle) as ImageView)
+        val imgView: ImageView = container.findViewById(R.id.iv_select_circle)
         val numView: View? = if(circleDataViewId != null)
             container.findViewById(circleDataViewId!!) else null
         if (selected) {
@@ -82,7 +82,7 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
 fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBoard,
                                 madeText: String, score: Int?, vuln: Boolean,
                                 pointsFmt: String = "%s") {
-    val suitIv = holder.itemView.findViewById(R.id.iv_suit) as ImageView
+    val suitIv: ImageView = holder.itemView.findViewById(R.id.iv_suit)
     val levelTv = getTextView(holder, R.id.tv_level)
     val tvTricks = getTextView(holder, R.id.tv_tricks)
     val tvDoubled = getTextView(holder, R.id.tv_doubled)
@@ -122,7 +122,7 @@ fun bindBoardContractViewHolder(holder: RecyclerView.ViewHolder, board: BridgeBo
         scoreTv.text = ""
     }
 
-    val honorsTv = holder.itemView!!.findViewById(R.id.tv_honors) as TextView?
+    val honorsTv: TextView? = holder.itemView!!.findViewById(R.id.tv_honors)
     if(honorsTv != null) {
         honorsTv.text = if(board.honors != Honors.none) fmtString(honorsTv.context,
                 R.string.contract_honors_fmt, honorsTv.context.getString(board.honors.strRes))

@@ -24,6 +24,7 @@ abstract class BoardListActivity : AppCompatActivity() {
     val boardList = ArrayList<BridgeBoard>()
     var boardsToDelete = HashSet<Long>()
 
+    var sessionId: Long? = null
     var session: BridgeSession? = null
     var boardSet: BridgeBoardSet? = null
     var boards = HashMap<Long, BridgeBoard>()
@@ -31,6 +32,14 @@ abstract class BoardListActivity : AppCompatActivity() {
     var isWaitingForBoardEditor = false
 
     abstract fun contentLayoutId(): Int
+
+    private fun updateSession() {
+        val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
+        doAssert(sessionId != 0L)
+
+        session = Orm.findById(BridgeSession::class.java, sessionId)
+        doAssert(session != null)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,18 +55,16 @@ abstract class BoardListActivity : AppCompatActivity() {
             startBoardEditor()
         }
 
-        val sessionId = intent.getLongExtra(BRIDGE_SESSION_ID, 0L)
-        doAssert(sessionId != 0L)
-
-        session = Orm.findById(BridgeSession::class.java, sessionId)
-        doAssert(session != null)
-        boardSet = session!!.myBoardSet()
-        doAssert(boardSet != null)
-
+        updateSession()
     }
 
     override fun onResume() {
         super.onResume()
+
+        updateSession()
+        boardSet = session!!.myBoardSet()
+        doAssert(boardSet != null)
+
         queryBoards()
     }
 
@@ -172,6 +179,7 @@ abstract class BoardListActivity : AppCompatActivity() {
         }
         intent.putExtra(BoardEditActivity.CONTRACT_TYPE, getContractType())
         intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
+        intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
         startActivity(intent)
     }
 

@@ -218,7 +218,7 @@ class MainActivity : AppCompatActivity() {
             val session = list[position]
             val ctx = holder!!.itemView.context
 
-            val bufferView = holder.itemView.findViewById(R.id.bottom_buffer_view)
+            val bufferView = holder.itemView.findViewById<View>(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
 

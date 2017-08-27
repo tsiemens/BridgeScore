@@ -109,12 +109,21 @@ class DuplicateBoardListActivity : BoardListActivity() {
         updateRoundsSpinnerAndBoardList(false)
     }
 
+    private fun getBoardRound(boardNum: Int) : Int {
+        return ( ( boardNum - 1 ) / session!!.boardsPerRound ) + 1
+    }
+
     private fun updateRoundsSpinnerAndBoardList(selectLast: Boolean) {
         updateRoundsSpinner()
         if(selectLast) {
             updatingRoundsSpinner = true
             val prevPos = roundsSpinner!!.selectedItemPosition
-            val nextPos = roundsList.size - 1
+            val nextPos:Int
+            if (session!!.lastEditBoard != 0) {
+                nextPos = getBoardRound(session!!.lastEditBoard)
+            } else {
+                nextPos = roundsList.size - 1
+            }
             roundsSpinner!!.setSelection(nextPos)
             if(!isInitialSpinnerUpdate && prevPos != nextPos && nextPos != 0) {
                 // Changing this selection could be confusing.
@@ -191,12 +200,17 @@ class DuplicateBoardListActivity : BoardListActivity() {
 
     /**
      * Get the expected next board number to be created.
-     * This will only guess a board in the last round, which is the only one missing.
+     * This will first guess a board in the last-edited round where it is the only missing board
+     * for the round.
+     * Next attempt will be the last-edited board + 1, if that falls in the current round.
      * Otherwise, null is returned.
      * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
+     * eg. If the last board entered (3 bps) was 22, return 23.  If 22, 23, and 24 was most recently
+     *     entered, then return null (new round).
      */
     override fun predictNextBoardNo(): Int? {
-        val lastRound = numberOfRounds()
+        val lastBoard = session!!.lastEditBoard;
+        val lastRound = getBoardRound(lastBoard)
         val boardsInRound = HashSet<Int>()
         val firstInRound = ((lastRound - 1) * session!!.boardsPerRound) + 1
         val lastInRound = lastRound * session!!.boardsPerRound
@@ -214,6 +228,10 @@ class DuplicateBoardListActivity : BoardListActivity() {
             }
             throw IllegalStateException()
         } else {
+            // Try last-edited + 1, if it falls within the same round
+            if(lastBoard != 0 && (getBoardRound(lastBoard+1) == getBoardRound(lastBoard))) {
+                return lastBoard + 1
+            }
             return null
         }
     }

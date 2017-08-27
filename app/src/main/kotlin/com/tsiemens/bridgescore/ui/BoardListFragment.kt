@@ -32,7 +32,7 @@ class BoardListFragment : BaseBoardListFragment() {
                               savedInstanceState: Bundle?): View? {
         val v = inflater!!.inflate(R.layout.fragment_board_list, container, false)
 
-        val recycler = v.findViewById(R.id.list) as RecyclerView
+        val recycler = v.findViewById<RecyclerView>(R.id.list)
         recycler.setHasFixedSize(true)
         val layoutMgr = LinearLayoutManager(brdActvity)
         recycler.layoutManager = layoutMgr
@@ -122,7 +122,7 @@ class BoardListFragment : BaseBoardListFragment() {
 
         override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeBoard>?, position: Int) {
             val board = list[position]
-            val bufferView = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
+            val bufferView: View = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
             getTextView(holder, R.id.tv_board_number).text = board.boardNumber.toString()
@@ -143,15 +143,15 @@ class BoardListFragment : BaseBoardListFragment() {
             }
 
             // This will center the "No Bid" view
-            holder.itemView.findViewById(R.id.ll_tricks_and_position).visibility =
+            holder.itemView.findViewById<View>(R.id.ll_tricks_and_position).visibility =
                 if(board.level == 0) View.GONE else View.VISIBLE
 
             val isParScoreMode = brdActvity.session!!.type == ContractBridgeType.parScore
-            holder.itemView.findViewById(R.id.ll_par_score).visibility =
+            holder.itemView.findViewById<View>(R.id.ll_par_score).visibility =
                     if(isParScoreMode) View.VISIBLE else View.GONE
-            holder.itemView.findViewById(R.id.tv_score).visibility =
+            holder.itemView.findViewById<View>(R.id.tv_score).visibility =
                     if(isParScoreMode) View.GONE else View.VISIBLE
-            holder.itemView.findViewById(R.id.ll_scoring_line).visibility =
+            holder.itemView.findViewById<View>(R.id.ll_scoring_line).visibility =
                     if(isParScoreMode) View.VISIBLE else View.GONE
             if(isParScoreMode) {
                 val imps = parScoreBoardIMPs(board)
@@ -183,7 +183,7 @@ class BoardListFragment : BaseBoardListFragment() {
                     board.scoringLineFitLength == 0 -> getString(R.string.none)
                     else -> board.scoringLineFitLength.toString()
                 }
-                val slFitSuitIv = holder.itemView.findViewById(R.id.iv_fit_suit) as ImageView
+                val slFitSuitIv = holder.itemView.findViewById<ImageView>(R.id.iv_fit_suit)
                 if (board.scoringLineFitSuit != Suit.none) {
                     slFitSuitIv.setImageResource(suitImageResId(board.scoringLineFitSuit))
                     slFitSuitIv.visibility = View.VISIBLE

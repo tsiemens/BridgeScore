@@ -125,29 +125,29 @@ class SyncConfigActivity : AppCompatActivity() {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_host, container, false)
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
             val session = activity!!.session!!
-            hostText = v.findViewById(R.id.et_sync_domain) as EditText
+            hostText = v.findViewById(R.id.et_sync_domain)
             hostText!!.text.clear()
             hostText!!.text.append(if(session.syncServer != null) session.syncServer
                     else prefs.getString(PREF_DEFAULT_SYNC_SERVER, ""))
 
-            passwordText = v.findViewById(R.id.et_sync_domain_password) as EditText
+            passwordText = v.findViewById(R.id.et_sync_domain_password)
             passwordText!!.text.clear()
             passwordText!!.text.append(
                     if(session.syncServerPassword != null) session.syncServerPassword
                     else prefs.getString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, ""))
 
-            modeSwitch = v.findViewById(R.id.switch_view_only) as Switch
+            modeSwitch = v.findViewById(R.id.switch_view_only)
             modeSwitch!!.isChecked = activity!!.session!!.syncMode != SessionSyncMode.pullOnly
 
-            defaultCheck = v.findViewById(R.id.checkbox_sync_defaults) as CheckBox
+            defaultCheck = v.findViewById(R.id.checkbox_sync_defaults)
 
             val myTeam = activity!!.myBoardSet!!.teamName
-            teamText = v.findViewById(R.id.et_team_name) as EditText
+            teamText = v.findViewById(R.id.et_team_name)
             teamText!!.text.clear()
             teamText!!.text.append(if(!myTeam.isEmpty()) myTeam
                     else prefs.getString(PREF_DEFAULT_TEAM_NAME, ""))
 
-            teamDefaultCheck = v.findViewById(R.id.checkbox_team_defaults) as CheckBox
+            teamDefaultCheck = v.findViewById(R.id.checkbox_team_defaults)
             return v
         }
 

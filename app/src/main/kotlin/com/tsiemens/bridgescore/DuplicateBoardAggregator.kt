@@ -212,8 +212,32 @@ class TeamsBoardAggregator(boardSets: Map<Long, Map<Int, BridgeBoard>>) :
     var myBoardSetId: Long? = null
     var teammateBoardSetId: Long? = null
 
+    private fun updateInferredIMPs(boardNo: Int, boardsOfNumberForDirection: List<BridgeBoard>) {
+        if(boardsOfNumberForDirection.size == 2) {
+            val usingSpecifiedTeam = (myBoardSetId != null && teammateBoardSetId != null)
+
+            val imp = boardIMP(duplicateBoardScore(boardsOfNumberForDirection[0]),
+                    duplicateBoardScore(boardsOfNumberForDirection[1]))
+
+            // Set the inferred score for the given team if they are not us or we do not
+            // have our other team's pair set
+            if (!usingSpecifiedTeam || (
+                    boardsOfNumberForDirection[0].boardSetId!! != myBoardSetId &&
+                    boardsOfNumberForDirection[0].boardSetId!! != teammateBoardSetId)) {
+                _boardIMPs.put(boardsOfNumberForDirection[0].id!!, imp)
+            }
+            if (!usingSpecifiedTeam || (
+                    boardsOfNumberForDirection[1].boardSetId!! != myBoardSetId &&
+                    boardsOfNumberForDirection[1].boardSetId!! != teammateBoardSetId)) {
+                _boardIMPs.put(boardsOfNumberForDirection[1].id!!, imp * -1)
+            }
+        }
+    }
+
     override fun repopulateTeamMatchpointsAndIMPs() {
         clearMatchpointsAndIMPs()
+        val boardsOfNumberNS = ArrayList<BridgeBoard>(boardNumbers.size)
+        val boardsOfNumberEW = ArrayList<BridgeBoard>(boardNumbers.size)
         for(boardNo in boardNumbers) {
             var myBoard: BridgeBoard? = null
             var teamBoard: BridgeBoard? = null
@@ -225,6 +249,12 @@ class TeamsBoardAggregator(boardSets: Map<Long, Map<Int, BridgeBoard>>) :
                     } else if(id == teammateBoardSetId) {
                         teamBoard = board
                     }
+
+                    if(board.playerIsNorthSouth()) {
+                        boardsOfNumberNS.add(board)
+                    } else {
+                        boardsOfNumberEW.add(board)
+                    }
                 }
             }
 
@@ -234,6 +264,12 @@ class TeamsBoardAggregator(boardSets: Map<Long, Map<Int, BridgeBoard>>) :
                 _boardIMPs.put(myBoard.id!!, imp)
                 _boardIMPs.put(teamBoard.id!!, imp)
             }
+
+            updateInferredIMPs(boardNo, boardsOfNumberNS)
+            updateInferredIMPs(boardNo, boardsOfNumberEW)
+
+            boardsOfNumberNS.clear()
+            boardsOfNumberEW.clear()
         }
 
         for((id, boards) in boardSets) {
