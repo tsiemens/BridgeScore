@@ -230,7 +230,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
         } else {
             // Try last-edited + 1, if it falls within the same round
             if(lastBoard != 0 && (getBoardRound(lastBoard+1) == getBoardRound(lastBoard)) &&
-                    !boardsInRound.contains(lastBoard + 1) ) {
+                    !boardsInRound.contains(lastBoard + 1)) {
                 return lastBoard + 1
             }
             return null
