@@ -25,7 +25,7 @@ class DuplicateBoardListActivityTest {
             val prediction = act.predictNextBoardNo()
             System.out.println(prediction.toString() + " for boards " + boardNums.toString() +
                     ", last edit " + session!!.lastEditBoard.toString())
-            assertEquals(exp, act.predictNextBoardNo())
+            assertEquals(exp, prediction)
         }
 
         // Initially, return null
