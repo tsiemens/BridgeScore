@@ -322,6 +322,9 @@ class BoardEditActivity : AppCompatActivity() {
             Suit.noTrumps -> throw IllegalStateException()
         })
 
+        val noteEdit = findViewById(R.id.et_board_notes) as EditText
+        noteEdit.setText(board.notes)
+
         if(board.level == 0) {
             return
         }
@@ -354,9 +357,6 @@ class BoardEditActivity : AppCompatActivity() {
             Doubled.doubled -> R.id.rb_doubled
             Doubled.redoubled -> R.id.rb_redoubled
         })
-
-        val noteEdit = findViewById(R.id.et_board_notes) as EditText
-        noteEdit.setText(board.notes)
 
         rg = findViewById(R.id.rg_made) as RadioGroup
         val made = board.relativeTricks() >= 0
