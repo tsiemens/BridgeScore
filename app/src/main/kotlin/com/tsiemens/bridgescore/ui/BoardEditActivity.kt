@@ -192,16 +192,6 @@ class BoardEditActivity : AppCompatActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_edit_menu, menu)
-        menu!!.findItem(R.id.no_bid).isVisible = when ( contractType ) {
-            ContractBridgeType.duplicate,
-            ContractBridgeType.teams,
-            ContractBridgeType.parScore
-                -> true
-            ContractBridgeType.rubber
-                -> false
-            ContractBridgeType.invalid
-                -> throw IllegalStateException()
-        }
         return true
     }
 
