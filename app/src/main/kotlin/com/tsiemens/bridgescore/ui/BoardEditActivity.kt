@@ -190,10 +190,9 @@ class BoardEditActivity : AppCompatActivity() {
         menu!!.findItem(R.id.no_bid).isVisible = when ( contractType ) {
             ContractBridgeType.duplicate,
             ContractBridgeType.teams,
-            ContractBridgeType.parScore
-                -> true
+            ContractBridgeType.parScore,
             ContractBridgeType.rubber
-                -> false
+                -> true
             ContractBridgeType.invalid
                 -> throw IllegalStateException()
         }

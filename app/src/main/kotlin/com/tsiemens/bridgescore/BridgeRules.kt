@@ -302,6 +302,10 @@ class RubberScoreboard {
     private var theyPtsToGame = PTS_TO_GAME
 
     fun addBoard(board: BridgeBoard) {
+        if (board.declarer == Seat.none) {
+            doAssert( board.level == 0)
+            return
+        }
         val weDeclare = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
         val vul = (weDeclare && weGamesInRubber > 0) || (!weDeclare && theyGamesInRubber > 0)
         val scores = rubberBoardScore(board, vul)
