@@ -281,6 +281,8 @@ class BoardEditActivity : AppCompatActivity() {
             val defBoardNo = intent.getIntExtra(DEFAULT_BOARD_NUMBER, -1)
             if(defBoardNo != -1) {
                 boardNoEt.text.append(defBoardNo.toString())
+            } else {
+                boardNoEt.requestFocus()
             }
             return
         }

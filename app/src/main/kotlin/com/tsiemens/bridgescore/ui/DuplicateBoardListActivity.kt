@@ -212,27 +212,28 @@ class DuplicateBoardListActivity : BoardListActivity() {
         val lastBoard = session!!.lastEditBoard;
         val lastRound = getBoardRound(lastBoard)
         val boardsInRound = HashSet<Int>()
+        val boardsLeft = HashSet<Int>()
         val firstInRound = ((lastRound - 1) * session!!.boardsPerRound) + 1
         val lastInRound = lastRound * session!!.boardsPerRound
+
+        if (lastBoard == 0) {
+            return null
+        }
+        for (i in firstInRound..lastInRound) {
+            boardsLeft.add(i)
+        }
 
         for((id, board) in boards) {
             if(board.boardNumber >= firstInRound && board.boardNumber <= lastInRound) {
                 boardsInRound.add(board.boardNumber)
+                boardsLeft.remove(board.boardNumber)
             }
         }
-        if(boardsInRound.size == session!!.boardsPerRound - 1) {
-            for(i in firstInRound .. lastInRound) {
-                if(!boardsInRound.contains(i)) {
-                    return i
-                }
-            }
-            throw IllegalStateException()
-        } else {
-            // Try last-edited + 1, if it falls within the same round
-            if(lastBoard != 0 && (getBoardRound(lastBoard+1) == getBoardRound(lastBoard))) {
-                return lastBoard + 1
-            }
+
+        if (boardsLeft.isEmpty() or boardsInRound.isEmpty()) {
             return null
+        } else {
+            return boardsLeft.min()
         }
     }
 }
