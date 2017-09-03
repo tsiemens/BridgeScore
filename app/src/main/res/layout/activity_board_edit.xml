@@ -389,7 +389,7 @@
                     android:layout_height="wrap_content"
                     android:ems="10"
                     android:inputType="textShortMessage"
-                    android:hint="Notes"
+                    android:hint="@string/board_editor_notes_hint"
                     android:text="" />
             </LinearLayout>
 
