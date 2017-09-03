@@ -159,6 +159,11 @@ class BoardEditActivity : AppCompatActivity() {
         honorsSpinnerAdapter.setDropDownViewResource(R.layout.simple_spinner_item)
         honorsSpinner!!.adapter = honorsSpinnerAdapter
 
+        // Notes
+        findViewById(R.id.ll_board_notes)!!.visibility =
+                if(contractType == ContractBridgeType.duplicate ||
+                   contractType  == ContractBridgeType.teams) View.VISIBLE else View.GONE
+
         // Scoring line
         findViewById(R.id.ll_scoring_line)!!.visibility =
               if(contractType == ContractBridgeType.parScore) View.VISIBLE else View.GONE
@@ -291,6 +296,8 @@ class BoardEditActivity : AppCompatActivity() {
         boardNoEt.text.append(board.boardNumber.toString())
 
         mySeatHelper!!.setSelectedSeat(board.mySeat)
+        setMySeatControlsVisible(false)
+
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
 
         val hcpEt = findViewById(R.id.et_ns_hcp) as EditText
@@ -318,6 +325,9 @@ class BoardEditActivity : AppCompatActivity() {
             Suit.none -> 0
             Suit.noTrumps -> throw IllegalStateException()
         })
+
+        val noteEdit = findViewById(R.id.et_board_notes) as EditText
+        noteEdit.setText(board.notes)
 
         if(board.level == 0) {
             return
@@ -413,6 +423,12 @@ class BoardEditActivity : AppCompatActivity() {
             R.id.rb_redoubled -> return Doubled.redoubled
             else -> throw IllegalStateException()
         }
+    }
+
+    private fun getNotes(): String? {
+        val cb = findViewById(R.id.et_board_notes) as EditText
+        val notes = cb.text.toString()
+        return if(notes == "") null else notes
     }
 
     private fun getDeclarerSeat() = declarerSeatHelper!!.getSelectedSeat()
@@ -663,6 +679,7 @@ class BoardEditActivity : AppCompatActivity() {
         board.nsHighCardPoints = nsHCP!!
         board.scoringLineFitLength = slFitLen!!
         board.scoringLineFitSuit = slFitSuit
+        board.notes = getNotes()
 
         Orm.save(board)
 
