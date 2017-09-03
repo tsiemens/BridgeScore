@@ -303,7 +303,7 @@ class RubberScoreboard {
 
     fun addBoard(board: BridgeBoard) {
         if (board.declarer == Seat.none) {
-            doAssert( board.level == 0)
+            doAssert(board.level == 0)
             return
         }
         val weDeclare = board.mySeat.clockwiseDistFrom(board.declarer) % 2 == 0
