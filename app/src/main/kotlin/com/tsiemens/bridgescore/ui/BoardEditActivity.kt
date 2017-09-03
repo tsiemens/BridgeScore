@@ -291,6 +291,8 @@ class BoardEditActivity : AppCompatActivity() {
         boardNoEt.text.append(board.boardNumber.toString())
 
         mySeatHelper!!.setSelectedSeat(board.mySeat)
+        setMySeatControlsVisible(false)
+
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
 
         val hcpEt = findViewById(R.id.et_ns_hcp) as EditText
