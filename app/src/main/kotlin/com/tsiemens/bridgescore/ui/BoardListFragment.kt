@@ -125,7 +125,11 @@ class BoardListFragment : BaseBoardListFragment() {
             val bufferView: View = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
 
-            getTextView(holder, R.id.tv_board_number).text = board.boardNumber.toString()
+            val boardNumTv = getTextView(holder, R.id.tv_board_number)
+            boardNumTv.text = board.boardNumber.toString()
+            boardNumTv.setTextColor(
+                    ContextCompat.getColor(activity,
+                            if(board.notes != null) R.color.colorBoardNoteIndicator else R.color.colorPrimary ) )
 
             val myPosTv = getTextView(holder, R.id.tv_declarer)
             if(board.level == 0) {

@@ -15,7 +15,9 @@ class BridgeBoard(var boardNumber: Int = 0,
                   var nsHighCardPoints: Int = 0,
                   var scoringLineFitLength: Int = 0,
                   var scoringLineFitSuit: Suit = Suit.none,
-                  var boardSetId: Long? = null) : OrmRecord() {
+                  var boardSetId: Long? = null,
+                  var notes: String? = null
+                  ) : OrmRecord() {
     var id: Long? = null
     override fun getid(): Long? = id
     override fun setid(v: Long?){ id = v }
