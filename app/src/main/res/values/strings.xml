@@ -128,6 +128,7 @@
     <string name="board_editor_invalid_sl_hcp">Invalid High Card Points</string>
     <string name="board_editor_no_sl_fit_len">Select the scoring line\'s longest fit length"</string>
     <string name="board_editor_no_sl_fit_suit">Select the scoring line\'s longest fit suit</string>
+    <string name="board_editor_notes_hint">Notes</string>
 
     <string name="honors_header">Honors:</string>
 
