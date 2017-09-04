@@ -1,5 +1,7 @@
 package com.tsiemens.bridgescore.ui
 
+import com.tsiemens.bridgescore.Seat
+import com.tsiemens.bridgescore.Seat.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeSession
 import org.junit.Assert.assertEquals
@@ -49,5 +51,66 @@ class DuplicateBoardListActivityTest {
 
         // All boards in the round were deleted, don't care about last-edited in this case
         verify(null, newObj(22, listOf(), 3))
+    }
+
+    private fun newSeatRound(lastEditBoard: Int,
+                             boardInfoList: List<Pair<Int, Seat>>,
+                             boardsPerRound: Int = 4): DuplicateBoardListActivity {
+        val act = DuplicateBoardListActivity()
+
+        act.boards.putAll(boardInfoList.map({ (idx, seat) ->
+            Pair(idx.toLong(), BridgeBoard(boardNumber = idx, mySeat = seat))
+        }))
+        act.session = BridgeSession(boardsPerRound = boardsPerRound,
+                lastEditBoard = lastEditBoard)
+        return act
+    }
+
+    @Test
+    fun predictNextSeat() {
+        val verify = { exp: Seat?,
+                       act: DuplicateBoardListActivity ->
+            val session = act!!.session
+            val boardNums = act.boards.map {
+                Pair(it.value.boardNumber,
+                        it.value.mySeat)
+            }
+            val prediction = act.predictNextSeat()
+            System.out.println(prediction.toString() + " for boards " + boardNums.toString() +
+                    ", last edit " + session!!.lastEditBoard.toString())
+            assertEquals(exp, prediction)
+        }
+
+        // No last-edited board (no current round)
+        verify(null, newSeatRound(0, listOf(Pair(1, north))))
+        // Last edited, but deleted, board
+        verify(null, newSeatRound(1, listOf()))
+        // Inconsistent seat, do not predict
+        verify(null, newSeatRound(3, listOf(
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, south))))
+
+        // Normal cases, consistent seat
+        verify(north, newSeatRound(1, listOf(
+                Pair(1, north))))
+        verify(north, newSeatRound(2, listOf(
+                Pair(1, north),
+                Pair(2, north))))
+        verify(north, newSeatRound(3, listOf(
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north))))
+        verify(north, newSeatRound(3, listOf(
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north))))
+
+        // Finished round, no prediction for new round
+        verify(null, newSeatRound(4, listOf(
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north),
+                Pair(4, north))))
     }
 }

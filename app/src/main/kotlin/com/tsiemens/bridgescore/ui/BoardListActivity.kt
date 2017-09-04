@@ -178,7 +178,8 @@ abstract class BoardListActivity : AppCompatActivity() {
             isWaitingForBoardEditor = true
         }
         intent.putExtra(BoardEditActivity.CONTRACT_TYPE, getContractType())
-        intent.putExtra(BoardEditActivity.MY_SEAT_KEY, session!!.mySeatDefault.toString())
+        val boardSeat = predictNextSeat() ?: session!!.mySeatDefault
+        intent.putExtra(BoardEditActivity.MY_SEAT_KEY, boardSeat.toString())
         intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
         startActivity(intent)
     }
@@ -190,4 +191,12 @@ abstract class BoardListActivity : AppCompatActivity() {
      * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
      */
     abstract fun predictNextBoardNo(): Int?
+
+    /**
+     * Get the expected next seat position to use.
+     * By default, just use the session default seat.
+     */
+    open fun predictNextSeat(): Seat? {
+        return null
+    }
 }
