@@ -127,9 +127,10 @@ class BoardListFragment : BaseBoardListFragment() {
 
             val boardNumTv = getTextView(holder, R.id.tv_board_number)
             boardNumTv.text = board.boardNumber.toString()
-            boardNumTv.setTextColor(
-                    ContextCompat.getColor(activity,
-                            if(board.notes != null) R.color.colorBoardNoteIndicator else R.color.colorPrimary ) )
+
+            // Display the notes indicator
+            holder.itemView.findViewById<View>(R.id.rl_notes_indicator).visibility =
+                    if(board.notes != null) View.VISIBLE else View.GONE
 
             val myPosTv = getTextView(holder, R.id.tv_declarer)
             if(board.level == 0) {

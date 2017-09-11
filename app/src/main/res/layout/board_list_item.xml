@@ -271,6 +271,32 @@
 
         </RelativeLayout>
 
+        <RelativeLayout
+            android:id="@+id/rl_notes_indicator"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_alignParentRight="true"
+            android:layout_alignParentTop="true"
+            >
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/notes_flag_triangle"
+                />
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginRight="1.5dp"
+                android:layout_marginTop="1.5dp"
+                android:layout_alignParentRight="true"
+                android:layout_alignParentTop="true"
+                android:src="@drawable/ic_chat_white_24dp"
+                />
+
+        </RelativeLayout>
+
     </RelativeLayout>
 
     <View
