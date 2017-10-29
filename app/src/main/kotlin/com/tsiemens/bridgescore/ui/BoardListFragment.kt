@@ -54,9 +54,9 @@ class BoardListFragment : BaseBoardListFragment() {
         }
         recycler.adapter = adapter
 
-        val params = brdActvity.findViewById(R.id.fab)!!.layoutParams as CoordinatorLayout.LayoutParams
+        val params = brdActvity.findViewById<View>(R.id.fab)!!.layoutParams as CoordinatorLayout.LayoutParams
         params.anchorId = R.id.list
-        brdActvity.findViewById(R.id.fab)!!.layoutParams = params
+        brdActvity.findViewById<View>(R.id.fab)!!.layoutParams = params
 
         return v
     }
@@ -94,7 +94,7 @@ class BoardListFragment : BaseBoardListFragment() {
                 boardList.removeAll { board -> brdActvity.boardsToDelete.contains(board.id) }
                 brdActvity.notifyBoardsListChanged()
 
-                val fab = brdActvity.findViewById(R.id.fab)!!
+                val fab: View = brdActvity.findViewById(R.id.fab)!!
                 Snackbar.make(fab, fmtString(brdActvity, R.string.board_list_deleted_boards_fmt,
                         brdActvity.boardsToDelete.size), 5000)
                         .setCallback(object: Snackbar.Callback() {

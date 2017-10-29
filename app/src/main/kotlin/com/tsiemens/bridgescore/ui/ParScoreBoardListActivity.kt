@@ -45,9 +45,9 @@ class ParScoreBoardListActivity : BoardListActivity() {
                 theirImps -= imps
             }
         }
-        (findViewById(R.id.tv_we_imps) as TextView).text =
+        (findViewById<TextView>(R.id.tv_we_imps)).text =
                 fmtString(this, R.string.we_imps_total_fmt, myImps)
-        (findViewById(R.id.tv_they_imps) as TextView).text =
+        (findViewById<TextView>(R.id.tv_they_imps)).text =
                 fmtString(this, R.string.they_imps_total_fmt, theirImps)
     }
 

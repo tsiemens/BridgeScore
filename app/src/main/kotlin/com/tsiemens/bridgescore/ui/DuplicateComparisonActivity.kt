@@ -59,7 +59,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_duplicate_comparison)
-        val toolbar = findViewById(R.id.toolbar) as Toolbar?
+        val toolbar: Toolbar? = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         supportActionBar!!.setDisplayShowTitleEnabled(false)
@@ -79,7 +79,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
                 throw IllegalStateException()
         }
 
-        boardSpinner = findViewById(R.id.spinner_board) as Spinner
+        boardSpinner = findViewById(R.id.spinner_board)
         boardSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, boardsSpinnerList)
         boardSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
         boardSpinner!!.adapter = boardSpinnerAdapter
@@ -93,7 +93,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             }
         }
 
-        recycler = findViewById(R.id.list) as RecyclerView
+        recycler = findViewById(R.id.list)
         recycler!!.setHasFixedSize(true)
         val layoutMgr = LinearLayoutManager(this)
         recycler!!.layoutManager = layoutMgr

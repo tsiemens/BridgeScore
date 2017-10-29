@@ -46,11 +46,11 @@ abstract class BoardListActivity : AppCompatActivity() {
         lastSavedInstanceState = savedInstanceState
 
         setContentView(contentLayoutId())
-        val toolbar = findViewById(R.id.toolbar) as Toolbar
+        val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
-        val fab = findViewById(R.id.fab) as FloatingActionButton
+        val fab: FloatingActionButton = findViewById(R.id.fab)
         fab.setOnClickListener { view ->
             startBoardEditor()
         }
@@ -158,7 +158,7 @@ abstract class BoardListActivity : AppCompatActivity() {
     abstract fun notifyBoardsListChanged()
 
     fun sortBoardList() {
-        Collections.sort(boardList, { s1, s2 -> Integer.compare(s1.boardNumber, s2.boardNumber) })
+        Collections.sort(boardList, { s1, s2 -> s1.boardNumber.compareTo(s2.boardNumber) })
     }
 
     abstract fun getContractType(): ContractBridgeType

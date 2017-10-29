@@ -22,7 +22,7 @@ class DuplicateBoardListActivityTest {
     fun predictNextBoardNo() {
         val verify = { exp: Int?,
                        act: DuplicateBoardListActivity ->
-            val session = act!!.session
+            val session = act.session
             val boardNums = act.boards.map { it.value.boardNumber }
             val prediction = act.predictNextBoardNo()
             System.out.println(prediction.toString() + " for boards " + boardNums.toString() +
@@ -70,7 +70,7 @@ class DuplicateBoardListActivityTest {
     fun predictNextSeat() {
         val verify = { exp: Seat?,
                        act: DuplicateBoardListActivity ->
-            val session = act!!.session
+            val session = act.session
             val boardNums = act.boards.map {
                 Pair(it.value.boardNumber,
                         it.value.mySeat)

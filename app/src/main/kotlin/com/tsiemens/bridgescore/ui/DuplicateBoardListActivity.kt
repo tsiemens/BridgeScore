@@ -36,7 +36,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
                 .setTransition(FragmentTransaction.TRANSIT_NONE)
                 .commit()
 
-        roundsSpinner = findViewById(R.id.spinner_round) as Spinner
+        roundsSpinner = findViewById(R.id.spinner_round)
         roundsSpinnerAdapter = ArrayAdapter(this, R.layout.appbar_spinner_item, roundsList)
         roundsSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
         roundsSpinner!!.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
@@ -128,7 +128,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
             if(!isInitialSpinnerUpdate && prevPos != nextPos && nextPos != 0) {
                 // Changing this selection could be confusing.
                 // Show a hint to try to clear this up.
-                val fab = findViewById(R.id.fab)!!
+                val fab: View = findViewById(R.id.fab)!!
                 Snackbar.make(fab,
                         fmtString(this, R.string.board_round_change_hint_fmt, nextPos), 5000)
                         .setAction(R.string.board_round_change_hint_action, { v ->

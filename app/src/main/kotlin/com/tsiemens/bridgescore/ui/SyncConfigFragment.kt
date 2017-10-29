@@ -11,9 +11,9 @@ abstract class SyncConfigFragment() : Fragment() {
     override fun onStart() {
         super.onStart()
         activity!!.supportActionBar!!.setTitle(getTitle())
-        activity!!.findViewById(R.id.btn_back)!!.visibility =
+        activity!!.findViewById<View>(R.id.btn_back)!!.visibility =
                 if(prevButtonEnabled()) View.VISIBLE else View.GONE
-        (activity!!.findViewById(R.id.btn_next)!! as Button).text =
+        (activity!!.findViewById<Button>(R.id.btn_next)!!).text =
                 getString(nextButtonTextId())
 
         activity!!.invalidateOptionsMenu()

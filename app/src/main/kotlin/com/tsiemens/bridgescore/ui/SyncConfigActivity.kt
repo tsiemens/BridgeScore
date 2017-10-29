@@ -45,10 +45,10 @@ class SyncConfigActivity : AppCompatActivity() {
                 .setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                 .commit()
 
-        val backButton = findViewById(R.id.btn_back) as Button
+        val backButton: Button = findViewById(R.id.btn_back)
         backButton.setOnClickListener { view -> supportFragmentManager.popBackStack() }
 
-        val nextButton = findViewById(R.id.btn_next) as Button
+        val nextButton: Button = findViewById(R.id.btn_next)
         nextButton.setOnClickListener { view -> onNextButtonPressed() }
 
         supportFragmentManager.addOnBackStackChangedListener { ->

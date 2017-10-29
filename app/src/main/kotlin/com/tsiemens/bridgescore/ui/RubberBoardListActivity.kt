@@ -23,14 +23,14 @@ class RubberBoardListActivity : BoardListActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        fragPager = findViewById(R.id.view_pager) as ViewPager
+        fragPager = findViewById(R.id.view_pager)
         pagerAdapter = ViewPagerAdapter(supportFragmentManager)
         pagerAdapter!!.addFrag(BoardListFragment(), getString(R.string.rubber_tab_boards))
         pagerAdapter!!.addFrag(RubberScoreboardFragment(), getString(R.string.rubber_tab_scoreboard))
         fragPager!!.adapter = pagerAdapter!!
         fragPager!!.addOnPageChangeListener(object: ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {
-                val fab = (findViewById(R.id.fab) as FloatingActionButton)
+                val fab: FloatingActionButton = findViewById(R.id.fab)
                 when(state) {
                     ViewPager.SCROLL_STATE_DRAGGING -> fab.hide()
                     ViewPager.SCROLL_STATE_SETTLING -> {}
@@ -48,7 +48,7 @@ class RubberBoardListActivity : BoardListActivity() {
             override fun onPageScrolled(position: Int, positionOffset: Float,
                                         positionOffsetPixels: Int) {
                 if(positionOffset < 0.9999f && positionOffset > 0.0001f) {
-                    val fab = (findViewById(R.id.fab) as FloatingActionButton)
+                    val fab: FloatingActionButton = findViewById(R.id.fab)
                     fab.hide()
                 }
             }
@@ -57,7 +57,7 @@ class RubberBoardListActivity : BoardListActivity() {
 
         })
 
-        val tabs = findViewById(R.id.tabs) as TabLayout
+        val tabs: TabLayout = findViewById(R.id.tabs)
         tabs.setupWithViewPager(fragPager!!)
     }
 

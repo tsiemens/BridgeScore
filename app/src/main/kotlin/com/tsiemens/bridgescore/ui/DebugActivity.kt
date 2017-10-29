@@ -29,7 +29,7 @@ class DebugActivity : AppCompatActivity() {
 
         supportActionBar!!.setDisplayHomeAsUpEnabled(true)
 
-        recycler = findViewById(R.id.list) as RecyclerView
+        recycler = findViewById(R.id.list)
         recycler!!.setHasFixedSize(true)
         val layoutMgr = LinearLayoutManager(this)
         recycler!!.layoutManager = layoutMgr

@@ -74,7 +74,7 @@ class BoardEditActivity : AppCompatActivity() {
         contractType = intent.getSerializableExtra(CONTRACT_TYPE) as ContractBridgeType
         doAssert(contractType != ContractBridgeType.invalid)
 
-        vulnerableTv = findViewById(R.id.tv_vul) as TextView
+        vulnerableTv = findViewById(R.id.tv_vul)
         vulnerableTv!!.visibility = when ( contractType ) {
             ContractBridgeType.duplicate,
             ContractBridgeType.teams,
@@ -86,9 +86,9 @@ class BoardEditActivity : AppCompatActivity() {
                 -> throw IllegalStateException()
         }
 
-        dealerTv = findViewById(R.id.tv_dealer) as TextView
+        dealerTv = findViewById(R.id.tv_dealer)
 
-        val boardNoEt = findViewById(R.id.et_board) as EditText
+        val boardNoEt: EditText = findViewById(R.id.et_board)
         boardNoEt.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 updateVulnerableView()
@@ -103,7 +103,7 @@ class BoardEditActivity : AppCompatActivity() {
         })
 
         val initMySeat = Seat.valueOf(intent.getStringExtra(MY_SEAT_KEY) ?: Seat.none.name)
-        val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
+        val mySeatRg: RadioGroup = findViewById(R.id.rg_my_seat)
 
         if(initMySeat != Seat.none) {
             mySeatRg.check(when (initMySeat) {
@@ -115,25 +115,25 @@ class BoardEditActivity : AppCompatActivity() {
             })
         }
 
-        findViewById(R.id.tv_my_seat)!!.setOnClickListener { v -> setMySeatControlsVisible(true) }
+        findViewById<TextView>(R.id.tv_my_seat)!!.setOnClickListener { v -> setMySeatControlsVisible(true) }
         for (i in 0 .. mySeatRg.childCount - 1) {
             mySeatRg.getChildAt(i).setOnClickListener { v ->
                 setMySeatControlsVisible(false)
             }
         }
 
-        mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat) as RadioGroup,
+        mySeatHelper = SeatSelectionHelper(findViewById(R.id.rg_my_seat),
                 R.id.rb_north, R.id.rb_east, R.id.rb_south, R.id.rb_west)
         setMySeatControlsVisible(initMySeat == Seat.none)
 
-        val declarerRg = findViewById(R.id.rg_declarer) as RadioGroup
+        val declarerRg: RadioGroup = findViewById(R.id.rg_declarer)
         declarerSeatHelper = SeatSelectionHelper(declarerRg,
                 R.id.rb_north2, R.id.rb_east2, R.id.rb_south2, R.id.rb_west2)
         declarerRg.setOnCheckedChangeListener { radioGroup, i ->
             updateParScore()
         }
 
-        tricksSpinner = findViewById(R.id.spinner_tricks) as Spinner
+        tricksSpinner = findViewById(R.id.spinner_tricks)
         tricksSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
                 tricksList)
         tricksSpinnerAdapter!!.setDropDownViewResource(R.layout.simple_spinner_item)
@@ -141,18 +141,18 @@ class BoardEditActivity : AppCompatActivity() {
         tricksSpinner!!.adapter = tricksSpinnerAdapter
         updateTricksSpinner()
 
-        (findViewById(R.id.rg_level) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+        findViewById<RadioGroup>(R.id.rg_level).setOnCheckedChangeListener { radioGroup, i ->
             updateTricksSpinner()
         }
-        (findViewById(R.id.rg_made) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+        findViewById<RadioGroup>(R.id.rg_made).setOnCheckedChangeListener { radioGroup, i ->
             updateTricksSpinner()
         }
 
         // Honors
-        findViewById(R.id.ll_honors)!!.visibility =
+        findViewById<View>(R.id.ll_honors)!!.visibility =
                 if(contractType == ContractBridgeType.rubber) View.VISIBLE else View.GONE
 
-        honorsSpinner = findViewById(R.id.spinner_honors) as Spinner
+        honorsSpinner = findViewById(R.id.spinner_honors)
         val honorsList = Honors.values().map { honors -> getString(honors.strRes) }
         val honorsSpinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
                 honorsList)
@@ -160,14 +160,14 @@ class BoardEditActivity : AppCompatActivity() {
         honorsSpinner!!.adapter = honorsSpinnerAdapter
 
         // Notes
-        findViewById(R.id.ll_board_notes)!!.visibility =
+        findViewById<View>(R.id.ll_board_notes)!!.visibility =
                 if(contractType == ContractBridgeType.duplicate ||
                    contractType  == ContractBridgeType.teams) View.VISIBLE else View.GONE
 
         // Scoring line
-        findViewById(R.id.ll_scoring_line)!!.visibility =
+        findViewById<View>(R.id.ll_scoring_line)!!.visibility =
               if(contractType == ContractBridgeType.parScore) View.VISIBLE else View.GONE
-        (findViewById(R.id.et_ns_hcp) as EditText).addTextChangedListener(object : TextWatcher {
+        findViewById<EditText>(R.id.et_ns_hcp).addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {
                 updateScoringLinePair()
                 updateParScore()
@@ -177,11 +177,11 @@ class BoardEditActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
 
-        (findViewById(R.id.rg_sl_fit_len) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+        findViewById<RadioGroup>(R.id.rg_sl_fit_len).setOnCheckedChangeListener { radioGroup, i ->
             updateFitSuitRg()
             updateParScore()
         }
-        (findViewById(R.id.rg_sl_fit_suit) as RadioGroup).setOnCheckedChangeListener { radioGroup, i ->
+        findViewById<RadioGroup>(R.id.rg_sl_fit_suit).setOnCheckedChangeListener { radioGroup, i ->
             updateFitSuitRg()
             updateParScore()
         }
@@ -209,7 +209,7 @@ class BoardEditActivity : AppCompatActivity() {
         super.onResume()
 
         // The board number has been populated, so don't open the keyboard by default
-        if(!(findViewById(R.id.et_board) as EditText).text.isEmpty()) {
+        if(!(findViewById<EditText>(R.id.et_board)).text.isEmpty()) {
             // Hide the keyboard (hacky, yes, but it works)
             val handler = Handler()
             handler.postDelayed({ ->
@@ -255,8 +255,8 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun setMySeatControlsVisible(vis: Boolean) {
-        val mySeatTv = findViewById(R.id.tv_my_seat) as TextView
-        val mySeatRg = findViewById(R.id.rg_my_seat) as RadioGroup
+        val mySeatTv: TextView = findViewById(R.id.tv_my_seat)
+        val mySeatRg: RadioGroup = findViewById(R.id.rg_my_seat)
 
         if(vis) {
             mySeatTv.visibility = View.INVISIBLE
@@ -270,7 +270,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun setValuePresets() {
-        val boardNoEt = findViewById(R.id.et_board) as EditText
+        val boardNoEt: EditText = findViewById(R.id.et_board)
         boardNoEt.text.clear()
         if(boardId == null) {
             val defBoardNo = intent.getIntExtra(DEFAULT_BOARD_NUMBER, -1)
@@ -290,11 +290,11 @@ class BoardEditActivity : AppCompatActivity() {
 
         declarerSeatHelper!!.setSelectedSeat(board.declarer)
 
-        val hcpEt = findViewById(R.id.et_ns_hcp) as EditText
+        val hcpEt: EditText = findViewById(R.id.et_ns_hcp)
         hcpEt.text.clear()
         hcpEt.text.append(board.nsHighCardPoints.toString())
 
-        var rg = findViewById(R.id.rg_sl_fit_len) as RadioGroup
+        var rg: RadioGroup = findViewById(R.id.rg_sl_fit_len)
         rg.check(when(board.scoringLineFitLength) {
             0 -> R.id.rb_sl_fit_none
             8 -> R.id.rb_sl_fit_8
@@ -306,7 +306,7 @@ class BoardEditActivity : AppCompatActivity() {
             else -> throw IllegalStateException()
         })
 
-        rg = findViewById(R.id.rg_sl_fit_suit) as RadioGroup
+        rg = findViewById(R.id.rg_sl_fit_suit)
         rg.check(when(board.scoringLineFitSuit) {
             Suit.clubs -> R.id.rb_sl_fit_clubs
             Suit.diamonds -> R.id.rb_sl_fit_diamonds
@@ -316,14 +316,14 @@ class BoardEditActivity : AppCompatActivity() {
             Suit.noTrumps -> throw IllegalStateException()
         })
 
-        val noteEdit = findViewById(R.id.et_board_notes) as EditText
+        val noteEdit: EditText = findViewById(R.id.et_board_notes)
         noteEdit.setText(board.notes)
 
         if(board.level == 0) {
             return
         }
 
-        rg = findViewById(R.id.rg_level) as RadioGroup
+        rg = findViewById(R.id.rg_level)
         rg.check(when(board.level) {
             1 -> R.id.rb_level1
             2 -> R.id.rb_level2
@@ -335,7 +335,7 @@ class BoardEditActivity : AppCompatActivity() {
             else -> throw IllegalStateException()
         })
 
-        rg = findViewById(R.id.rg_suit) as RadioGroup
+        rg = findViewById(R.id.rg_suit)
         rg.check(when(board.suit) {
             Suit.clubs -> R.id.rb_clubs
             Suit.diamonds -> R.id.rb_diamonds
@@ -345,14 +345,14 @@ class BoardEditActivity : AppCompatActivity() {
             Suit.none -> throw IllegalStateException()
         })
 
-        rg = findViewById(R.id.rg_doubled) as RadioGroup
+        rg = findViewById(R.id.rg_doubled)
         rg.check(when(board.doubled) {
             Doubled.undoubled -> R.id.rb_not_doubled
             Doubled.doubled -> R.id.rb_doubled
             Doubled.redoubled -> R.id.rb_redoubled
         })
 
-        rg = findViewById(R.id.rg_made) as RadioGroup
+        rg = findViewById(R.id.rg_made)
         val made = board.relativeTricks() >= 0
         rg.check(if(made) R.id.rb_made else R.id.rb_down)
 
@@ -367,7 +367,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     // Returns null if the entry is empty, -1 if the number is invalid
     private fun getBoardNumber(): Int? {
-        val text = (findViewById(R.id.et_board) as EditText).text.toString()
+        val text = (findViewById<EditText>(R.id.et_board)).text.toString()
         if(text.isEmpty()) return null
         try {
             val num = text.toString().toInt()
@@ -380,7 +380,7 @@ class BoardEditActivity : AppCompatActivity() {
     private fun getMySeat() = mySeatHelper!!.getSelectedSeat()
 
     private fun getContractLevel(): Int? {
-        val levelRadioGroup = findViewById(R.id.rg_level) as RadioGroup
+        val levelRadioGroup: RadioGroup = findViewById(R.id.rg_level)
         when(levelRadioGroup.checkedRadioButtonId) {
             R.id.rb_level1 -> return 1
             R.id.rb_level2 -> return 2
@@ -394,7 +394,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getSuit(): Suit {
-        val rg = findViewById(R.id.rg_suit) as RadioGroup
+        val rg: RadioGroup = findViewById(R.id.rg_suit)
         when(rg.checkedRadioButtonId) {
             R.id.rb_nt -> return Suit.noTrumps
             R.id.rb_spades -> return Suit.spades
@@ -406,7 +406,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getDoubled(): Doubled {
-        val rg = findViewById(R.id.rg_doubled) as RadioGroup
+        val rg: RadioGroup = findViewById(R.id.rg_doubled)
         when(rg.checkedRadioButtonId) {
             R.id.rb_not_doubled -> return Doubled.undoubled
             R.id.rb_doubled -> return Doubled.doubled
@@ -416,7 +416,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getNotes(): String? {
-        val cb = findViewById(R.id.et_board_notes) as EditText
+        val cb: EditText = findViewById(R.id.et_board_notes)
         val notes = cb.text.toString()
         return if(notes == "") null else notes
     }
@@ -424,7 +424,7 @@ class BoardEditActivity : AppCompatActivity() {
     private fun getDeclarerSeat() = declarerSeatHelper!!.getSelectedSeat()
 
     private fun getMadeOrDown(): MadeOrDown {
-        val rg = findViewById(R.id.rg_made) as RadioGroup
+        val rg: RadioGroup = findViewById(R.id.rg_made)
         when(rg.checkedRadioButtonId) {
             R.id.rb_made -> return MadeOrDown.made
             R.id.rb_down -> return MadeOrDown.down
@@ -455,7 +455,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getNSHighCardPoints(): Int? {
-        val text = (findViewById(R.id.et_ns_hcp) as EditText).text.toString()
+        val text = (findViewById<EditText>(R.id.et_ns_hcp)).text.toString()
         if(text.isEmpty()) return null
         try {
             val num = text.toString().toInt()
@@ -467,7 +467,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     // Returns null for no selection and 0 for no fit
     private fun getScoringLineFitLen(): Int? {
-        return when((findViewById(R.id.rg_sl_fit_len) as RadioGroup).checkedRadioButtonId) {
+        return when(findViewById<RadioGroup>(R.id.rg_sl_fit_len).checkedRadioButtonId) {
             R.id.rb_sl_fit_none -> 0
             R.id.rb_sl_fit_8 -> 8
             R.id.rb_sl_fit_9 -> 9
@@ -480,7 +480,7 @@ class BoardEditActivity : AppCompatActivity() {
     }
 
     private fun getScoringLineFitSuit(): Suit {
-        return when((findViewById(R.id.rg_sl_fit_suit) as RadioGroup).checkedRadioButtonId) {
+        return when(findViewById<RadioGroup>(R.id.rg_sl_fit_suit).checkedRadioButtonId) {
             R.id.rb_sl_fit_clubs -> Suit.clubs
             R.id.rb_sl_fit_diamonds -> Suit.diamonds
             R.id.rb_sl_fit_hearts -> Suit.hearts
@@ -517,7 +517,7 @@ class BoardEditActivity : AppCompatActivity() {
 
     fun updateScoringLinePair() {
         val pair = getScoringLinePair()
-        val slPairTv = findViewById(R.id.tv_scoring_line_pair) as TextView
+        val slPairTv: TextView = findViewById(R.id.tv_scoring_line_pair)
         slPairTv.text = getString(when(pair) {
             null -> R.string.dash
             Direction.ns -> R.string.north_south
@@ -544,14 +544,14 @@ class BoardEditActivity : AppCompatActivity() {
             }
         }
 
-        val parScoreTv = findViewById(R.id.tv_par_score) as TextView
+        val parScoreTv: TextView = findViewById(R.id.tv_par_score)
         parScoreTv.text = fmtString(this, R.string.par_colon_fmt,
                 if (parScore != null) parScore.toString() else getString(R.string.dash))
     }
 
     fun updateFitSuitRg() {
         if (getScoringLineFitLen() == 0) {
-            (findViewById(R.id.rg_sl_fit_suit) as RadioGroup).check(0)
+            findViewById<RadioGroup>(R.id.rg_sl_fit_suit).check(0)
         }
     }
 

@@ -36,10 +36,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main);
-        val toolbar = findViewById(R.id.toolbar) as Toolbar
+        val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
 
-        val fab = findViewById(R.id.fab) as FloatingActionButton
+        val fab: FloatingActionButton = findViewById(R.id.fab)
         fab.setOnClickListener { view ->
             val sessionDialog = EditSessionDialogFragment()
             sessionDialog.onSaveButtonAction = { f -> createNewBridgeSession(f) }
@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
 
         SugarContext.init(this)
 
-        val recycler = findViewById(R.id.list) as RecyclerView
+        val recycler: RecyclerView = findViewById(R.id.list)
         recycler.setHasFixedSize(true)
 
         val layoutMgr = LinearLayoutManager(this)
@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
                 sessionList.removeAll(sessionsToDelete)
                 adapter.notifyDataSetChanged()
 
-                val fab = activity.findViewById(R.id.fab)!!
+                val fab: View = activity.findViewById(R.id.fab)
 
                 Snackbar.make(fab, fmtString(this@MainActivity,
                         R.string.session_list_deleted_sessions_fmt, sessionsToDelete.size), 5000)
@@ -179,7 +179,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun sortSessionList() {
-        Collections.sort(sessionList, { s1, s2 -> java.lang.Long.compare(s2.id!!, s1.id!!) })
+        Collections.sort(sessionList, { s1, s2 -> s2.id!!.compareTo(s1.id!!) })
     }
 
     fun startSessionActivity(sessionId: Long, type: ContractBridgeType) {
