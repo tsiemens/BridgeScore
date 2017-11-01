@@ -49,8 +49,19 @@ git diff-index --check --cached $against -- || exit 1
 
 # Do not commit if we find this comment marker
 NOCOMMIT_RE='GITNOCOMMIT'
-if grep -n $NOCOMMIT_RE $(git status --porcelain | sed 's/^\S\+\s\+//')
+if grep -n $NOCOMMIT_RE $(git status --porcelain | sed 's/^\S\+\s\+//' | grep -v pre-commit)
 then
    echo Found text matching \'$NOCOMMIT_RE\' marked as no-commit
    exit 1
 fi
+
+# Reminder to run tests
+# Get stdin from keyboard
+exec < /dev/tty
+
+read -p "Have you run the unit test suite (make check)?" yn
+case $yn in
+  [Yy]* ) break;;
+  [Nn]* ) exit 1;;
+  * ) exit 1;;
+esac
