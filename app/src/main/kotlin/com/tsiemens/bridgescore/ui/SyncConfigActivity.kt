@@ -51,16 +51,22 @@ class SyncConfigActivity : AppCompatActivity() {
         val nextButton: Button = findViewById(R.id.btn_next)
         nextButton.setOnClickListener { view -> onNextButtonPressed() }
 
-        supportFragmentManager.addOnBackStackChangedListener { ->
+        supportFragmentManager.addOnBackStackChangedListener {
             if(supportFragmentManager.backStackEntryCount == 0) {
                 finish()
+            } else {
+                invalidateOptionsMenu()
             }
         }
     }
 
-    fun getCurrentFragment(): SyncConfigFragment {
+    fun getCurrentFragment(): SyncConfigFragment? {
         val frags = supportFragmentManager.fragments
-        return frags[supportFragmentManager.backStackEntryCount - 1] as SyncConfigFragment
+        if (frags.size == 0) {
+            return null
+        } else {
+            return frags[frags.size - 1] as SyncConfigFragment
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -80,7 +86,7 @@ class SyncConfigActivity : AppCompatActivity() {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.sync -> {
-                val frag = getCurrentFragment()
+                val frag = getCurrentFragment()!!
                 if(frag is SessionSelectionFragment) {
                     frag.updateSessionList()
                 }
@@ -92,7 +98,7 @@ class SyncConfigActivity : AppCompatActivity() {
     }
 
     fun onNextButtonPressed() {
-        val nextFragCls = getCurrentFragment().onNextPressed()
+        val nextFragCls = getCurrentFragment()!!.onNextPressed()
         if(nextFragCls != null) {
             val nextFrag = nextFragCls.getConstructor().newInstance()
             nextFrag.activity = this@SyncConfigActivity
@@ -111,7 +117,7 @@ class SyncConfigActivity : AppCompatActivity() {
         finish()
     }
 
-    class HostSelectionFragment() : SyncConfigFragment() {
+    class HostSelectionFragment : SyncConfigFragment() {
         var hostText: EditText? = null
         var passwordText: EditText? = null
         var modeSwitch: Switch? = null
