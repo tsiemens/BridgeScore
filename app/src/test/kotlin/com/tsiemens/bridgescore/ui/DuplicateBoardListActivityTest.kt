@@ -11,9 +11,15 @@ import org.junit.Test
 class DuplicateBoardListActivityTest {
     private fun newObj(lastEditBoard: Int,
                        boardNumList: List<Int>,
-                       boardsPerRound: Int = 4): DuplicateBoardListActivity {
+                       boardsPerRound: Int = 4,
+                       boardsToDelete: List<Int> = emptyList()): DuplicateBoardListActivity {
         val act = DuplicateBoardListActivity()
-        act.boards.putAll(boardNumList.map({ Pair(it.toLong(), BridgeBoard(boardNumber = it)) }))
+        boardNumList.forEach { it ->
+            val board = BridgeBoard(boardNumber = it)
+            board.setid(it.toLong())
+            act.boards.put(it.toLong(), board)
+        }
+        act.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
         act.session = BridgeSession(boardsPerRound = boardsPerRound, lastEditBoard = lastEditBoard)
         return act
     }
@@ -25,7 +31,9 @@ class DuplicateBoardListActivityTest {
             val session = act.session
             val boardNums = act.boards.map { it.value.boardNumber }
             val prediction = act.predictNextBoardNo()
-            System.out.println(prediction.toString() + " for boards " + boardNums.toString() +
+            System.out.println(prediction.toString() +
+                    " for boards " + boardNums.toString() +
+                    ", to delete " + act.boardsToDelete.toString() +
                     ", last edit " + session!!.lastEditBoard.toString())
             assertEquals(exp, prediction)
         }
@@ -51,18 +59,29 @@ class DuplicateBoardListActivityTest {
 
         // All boards in the round were deleted, don't care about last-edited in this case
         verify(null, newObj(22, listOf(), 3))
+
+        // Deleted the last board in the round, we should re-enter it
+        verify(4, newObj(4, listOf(1,2,3,4), boardsToDelete = listOf(4)))
+
+        // Deleted two boards in the round, re-enter the lowest
+        verify(3, newObj(4, listOf(1,2,3,4), boardsToDelete = listOf(3,4)))
     }
 
     private fun newSeatRound(lastEditBoard: Int,
                              boardInfoList: List<Pair<Int, Seat>>,
-                             boardsPerRound: Int = 4): DuplicateBoardListActivity {
+                             boardsPerRound: Int = 4,
+                             boardsToDelete: List<Int> = emptyList()): DuplicateBoardListActivity {
         val act = DuplicateBoardListActivity()
 
-        act.boards.putAll(boardInfoList.map({ (idx, seat) ->
-            Pair(idx.toLong(), BridgeBoard(boardNumber = idx, mySeat = seat))
-        }))
+        act.boards.putAll(boardInfoList.map { (idx, seat) ->
+            val board = BridgeBoard(boardNumber = idx, mySeat = seat)
+            board.setid(idx.toLong())
+            Pair(idx.toLong(), board)
+        })
+        act.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
         act.session = BridgeSession(boardsPerRound = boardsPerRound,
-                lastEditBoard = lastEditBoard)
+                lastEditBoard = lastEditBoard,
+                mySeatDefault = west)
         return act
     }
 
@@ -76,7 +95,9 @@ class DuplicateBoardListActivityTest {
                         it.value.mySeat)
             }
             val prediction = act.predictNextSeat()
-            System.out.println(prediction.toString() + " for boards " + boardNums.toString() +
+            System.out.println(prediction.toString() +
+                    " for boards " + boardNums.toString() +
+                    ", to delete " + act.boardsToDelete.toString() +
                     ", last edit " + session!!.lastEditBoard.toString())
             assertEquals(exp, prediction)
         }
@@ -106,11 +127,54 @@ class DuplicateBoardListActivityTest {
                 Pair(2, north),
                 Pair(3, north))))
 
+        verify(east, newSeatRound(5, listOf(
+                Pair(5, east))))
+
         // Finished round, no prediction for new round
         verify(null, newSeatRound(4, listOf(
                 Pair(1, north),
                 Pair(2, north),
                 Pair(3, north),
                 Pair(4, north))))
+
+        // New round with boards for other rounds, get a prediction
+        verify(east, newSeatRound(5, listOf(
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north),
+                Pair(4, north),
+                Pair(5, east)
+                )))
+
+        // Deleted board and boards for other rounds, get a prediction
+        verify(east, newSeatRound(5, listOf(
+                // round 1
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north),
+                Pair(4, north),
+                // round 2
+                Pair(5, north), // deleted
+                Pair(6, east),
+                Pair(7, east),
+                Pair(8, east)
+                ),
+                boardsToDelete = listOf(2, 3, 5)
+        ))
+
+        // Deleted board and boards for other rounds, get a prediction
+        verify(north, newSeatRound(1, listOf(
+                // round 1
+                Pair(1, north),
+                Pair(2, north),
+                Pair(3, north),
+                Pair(4, north),
+                // round 2
+                Pair(5, north), // deleted
+                Pair(6, east),
+                Pair(7, east),
+                Pair(8, east)),
+                boardsToDelete = listOf(2, 3, 5)
+        ))
     }
 }

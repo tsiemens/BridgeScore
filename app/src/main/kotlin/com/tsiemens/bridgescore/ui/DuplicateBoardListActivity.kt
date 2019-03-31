@@ -75,7 +75,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         super.onCreateOptionsMenu(menu)
         menu!!.findItem(R.id.compare).isVisible = true
-        return true;
+        return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem?): Boolean {
@@ -202,7 +202,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
         val currentRound: Int? =
                 if (session!!.lastEditBoard == 0) null
                 else getBoardRound(session!!.lastEditBoard)
-        return RoundInfoHelper(currentRound, session!!.boardsPerRound, boards)
+        return RoundInfoHelper(currentRound, session!!.boardsPerRound, nonDeletedBoards())
     }
 
     /**
@@ -241,7 +241,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
             return null
         }
         var prediction: Seat? = null
-        for ((id, board) in boards) {
+        for(board in info.activeBoardList.filter { it.boardNumber in info.boardsInRound }) {
             if (prediction == null) {
                 prediction = board.mySeat
             } else if (prediction != board.mySeat) {
@@ -256,9 +256,10 @@ class DuplicateBoardListActivity : BoardListActivity() {
 
 class RoundInfoHelper(currentRound: Int?,
                       boardsPerRound: Int,
-                      boards: HashMap<Long, BridgeBoard>) {
+                      nonDeletedBoards : List<BridgeBoard>) {
     val boardsInRound = HashSet<Int>()
     val boardsLeft = HashSet<Int>()
+    val activeBoardList = nonDeletedBoards
 
     init {
         if (currentRound != null) {
@@ -269,7 +270,7 @@ class RoundInfoHelper(currentRound: Int?,
                 boardsLeft.add(i)
             }
 
-            for ((id, board) in boards) {
+            for (board in nonDeletedBoards) {
                 if (board.boardNumber >= firstInRound && board.boardNumber <= lastInRound) {
                     boardsInRound.add(board.boardNumber)
                     boardsLeft.remove(board.boardNumber)
