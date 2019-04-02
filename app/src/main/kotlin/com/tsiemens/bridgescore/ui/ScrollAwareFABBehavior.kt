@@ -29,10 +29,20 @@ class ScrollAwareFABBehavior(ctx: Context? = null, attrSet: AttributeSet? = null
                                 type: Int) {
         super.onNestedScroll(coordinatorLayout, fab, target, dxConsumed, dyConsumed,
                 dxUnconsumed, dyUnconsumed, type)
-        if(dyConsumed > 5 && fab.visibility == View.VISIBLE) {
-            fab.hide()
-        } else if(dyConsumed < -5 && fab.visibility != View.VISIBLE) {
+        if (dyConsumed > 0 && fab.getVisibility() === View.VISIBLE) {
+            fab.hide(object : FloatingActionButton.OnVisibilityChangedListener() {
+                override fun onShown(fab: FloatingActionButton?) {
+                    super.onShown(fab)
+                }
+
+                override fun onHidden(fab: FloatingActionButton?) {
+                    super.onHidden(fab)
+                    fab!!.visibility = View.INVISIBLE
+                }
+            })
+        } else if (dyConsumed <= 0 && fab.getVisibility() !== View.VISIBLE) {
             fab.show()
         }
+
     }
 }
