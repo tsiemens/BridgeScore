@@ -1,8 +1,8 @@
 package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
-import android.support.v4.app.FragmentTransaction
 import android.widget.TextView
+import androidx.fragment.app.FragmentTransaction
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 

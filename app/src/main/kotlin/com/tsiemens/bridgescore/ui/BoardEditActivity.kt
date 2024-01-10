@@ -1,10 +1,8 @@
 package com.tsiemens.bridgescore.ui
 
 import android.content.Context
-import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
-import android.support.v7.app.AlertDialog
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Menu
@@ -12,6 +10,8 @@ import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import com.orm.SugarRecord
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
@@ -189,13 +189,13 @@ class BoardEditActivity : AppCompatActivity() {
         setValuePresets()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_edit_menu, menu)
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.save -> saveAndQuit()

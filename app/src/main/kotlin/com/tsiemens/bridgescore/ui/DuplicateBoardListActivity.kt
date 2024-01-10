@@ -2,12 +2,12 @@ package com.tsiemens.bridgescore.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.support.design.widget.Snackbar
-import android.support.v4.app.FragmentTransaction
 import android.view.*
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
+import androidx.fragment.app.FragmentTransaction
+import com.google.android.material.snackbar.Snackbar
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
@@ -52,7 +52,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
         roundsSpinner!!.adapter = roundsSpinnerAdapter
     }
 
-    override fun onSaveInstanceState(outState: Bundle?) {
+    override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState!!.putInt(SAVED_SPINNER_SELECTION, roundsSpinner!!.selectedItemPosition)
     }
@@ -72,13 +72,13 @@ class DuplicateBoardListActivity : BoardListActivity() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         super.onCreateOptionsMenu(menu)
         menu!!.findItem(R.id.compare).isVisible = true
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when(item!!.itemId) {
             R.id.compare -> startDuplicateComparisonActivity()
             else -> return super.onOptionsItemSelected(item)

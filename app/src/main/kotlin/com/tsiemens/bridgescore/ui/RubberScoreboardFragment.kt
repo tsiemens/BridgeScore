@@ -1,17 +1,17 @@
 package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
-import android.support.v4.content.ContextCompat
 import android.view.*
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.rubberScoreboard
 import java.util.*
 
 class RubberScoreboardFragment : BaseBoardListFragment() {
 
-    override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         val v = inflater!!.inflate(R.layout.fragment_rubber_scoreboard, container, false)
 
@@ -80,7 +80,7 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
 
     fun addBelowRow(wePts: List<Int>, theyPts: List<Int>) {
         val belowll: LinearLayout = view!!.findViewById(R.id.ll_below_line)
-        val row = getLayoutInflater(null).inflate(R.layout.rubber_scoreboard_below_row, null)
+        val row = getLayoutInflater().inflate(R.layout.rubber_scoreboard_below_row, null)
 
         val weTv: TextView = row.findViewById(R.id.tv_we_below_pts)
         val theyTv: TextView = row.findViewById(R.id.tv_they_below_pts)
@@ -102,9 +102,9 @@ class RubberScoreboardFragment : BaseBoardListFragment() {
         val belowll: LinearLayout = view!!.findViewById(R.id.ll_below_line)
 
         val horizLine = View(activity)
-        horizLine.setBackgroundColor(ContextCompat.getColor(activity, R.color.colorTextDisabled))
+        horizLine.setBackgroundColor(ContextCompat.getColor(context!!, R.color.colorTextDisabled))
         val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2)
-        params.bottomMargin = dpToPx(activity, bottomMarginDp)
+        params.bottomMargin = dpToPx(context!!, bottomMarginDp)
         horizLine.layoutParams = params
 
         belowll.addView(horizLine)

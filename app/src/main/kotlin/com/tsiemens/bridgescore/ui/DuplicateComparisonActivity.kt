@@ -4,18 +4,19 @@ import android.app.ProgressDialog
 import android.content.Intent
 import android.os.AsyncTask
 import android.os.Bundle
-import android.support.design.widget.Snackbar
-import android.support.v4.content.ContextCompat
-import android.support.v7.app.AppCompatActivity
-import android.support.v7.widget.LinearLayoutManager
-import android.support.v7.widget.RecyclerView
-import android.support.v7.widget.Toolbar
 import android.util.LongSparseArray
 import android.view.*
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
+import com.orm.dsl.BuildConfig
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.api.ApiBoardSet
 import com.tsiemens.bridgescore.api.getBoardsSets
@@ -125,7 +126,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         PullBoardsTask().execute()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val inflater = menuInflater
         inflater.inflate(R.menu.duplicate_comparison_menu, menu)
 
@@ -134,13 +135,13 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         return true
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         super.onPrepareOptionsMenu(menu)
         menu!!.findItem(R.id.publish).isVisible = session!!.syncMode == SessionSyncMode.pushPull
         return true
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.publish -> PushBoardsTask().execute()
@@ -475,7 +476,7 @@ class DuplicateComparisonActivity : AppCompatActivity() {
         }
     }
 
-    class ViewHolder(iv: View?, val adapter: ComparisonListAdapter<*>) : RecyclerView.ViewHolder(iv),
+    class ViewHolder(iv: View, val adapter: ComparisonListAdapter<*>) : RecyclerView.ViewHolder(iv),
             View.OnLongClickListener {
         override fun onLongClick(v: View?): Boolean {
             adapter.onItemLongClick(v, adapterPosition)
@@ -532,13 +533,13 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             return list[index].id!!
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val view = LayoutInflater.from(parent!!.context)
                     .inflate(R.layout.duplicate_comparison_list_item, null)
             return ViewHolder(view, this)
         }
 
-        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val boardSet = list[position]
 
             var mps: Float? = null
@@ -567,13 +568,13 @@ class DuplicateComparisonActivity : AppCompatActivity() {
             return list[index].boardSetId!!
         }
 
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val view = LayoutInflater.from(parent!!.context)
                     .inflate(R.layout.duplicate_comparison_list_item, null)
             return ViewHolder(view, this)
         }
 
-        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val board = list[position]
             val boardSet = boardSetsById[board.boardSetId!!]
 

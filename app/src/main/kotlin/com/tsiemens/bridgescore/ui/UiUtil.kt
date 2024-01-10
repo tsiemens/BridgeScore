@@ -3,9 +3,9 @@ package com.tsiemens.bridgescore.ui
 import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
-import android.support.v4.content.ContextCompat
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.Seat
 import com.tsiemens.bridgescore.Suit

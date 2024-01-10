@@ -2,10 +2,10 @@ package com.tsiemens.bridgescore.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.support.design.widget.FloatingActionButton
-import android.support.v7.app.AppCompatActivity
-import android.support.v7.widget.Toolbar
 import android.view.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
@@ -73,14 +73,14 @@ abstract class BoardListActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.board_list_menu, menu);
         menu!!.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.edit -> showSessionEditor()

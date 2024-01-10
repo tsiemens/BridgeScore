@@ -1,12 +1,12 @@
 package com.tsiemens.bridgescore.ui
 
 import android.content.Intent
-import android.support.v7.app.AppCompatActivity
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.support.v4.app.FragmentTransaction
 import android.view.*
 import android.widget.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.FragmentTransaction
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.TRACE_ENABLED
 import com.tsiemens.bridgescore.doAssert
@@ -69,20 +69,20 @@ class SyncConfigActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
         val inflater = menuInflater;
         inflater.inflate(R.menu.sync_config_menu, menu);
         menu!!.findItem(R.id.debug).isVisible = TRACE_ENABLED
         return true;
     }
 
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         val syncItem = menu!!.findItem(R.id.sync)
         syncItem.isVisible = getCurrentFragment() is SessionSelectionFragment
         return super.onPrepareOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?): Boolean {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when(item!!.itemId) {
             android.R.id.home -> finish()
             R.id.sync -> {
@@ -126,11 +126,15 @@ class SyncConfigActivity : AppCompatActivity() {
         var teamText: EditText? = null
         var teamDefaultCheck: CheckBox? = null
 
-        override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
+        fun myActivity(): SyncConfigActivity {
+            return requireActivity() as SyncConfigActivity
+        }
+
+        override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                                   savedInstanceState: Bundle?): View? {
             val v = inflater!!.inflate(R.layout.fragment_sync_config_host, container, false)
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
-            val session = activity!!.session!!
+            val session = myActivity().session!!
             hostText = v.findViewById(R.id.et_sync_domain)
             hostText!!.text.clear()
             hostText!!.text.append(if(session.syncServer != null) session.syncServer
@@ -143,11 +147,11 @@ class SyncConfigActivity : AppCompatActivity() {
                     else prefs.getString(PREF_DEFAULT_SYNC_SERVER_PASSWORD, ""))
 
             modeSwitch = v.findViewById(R.id.switch_view_only)
-            modeSwitch!!.isChecked = activity!!.session!!.syncMode != SessionSyncMode.pullOnly
+            modeSwitch!!.isChecked = myActivity().session!!.syncMode != SessionSyncMode.pullOnly
 
             defaultCheck = v.findViewById(R.id.checkbox_sync_defaults)
 
-            val myTeam = activity!!.myBoardSet!!.teamName
+            val myTeam = myActivity().myBoardSet!!.teamName
             teamText = v.findViewById(R.id.et_team_name)
             teamText!!.text.clear()
             teamText!!.text.append(if(!myTeam.isEmpty()) myTeam
@@ -169,14 +173,14 @@ class SyncConfigActivity : AppCompatActivity() {
                 return null
             }
 
-            activity!!.session!!.syncServer = host
+            myActivity().session!!.syncServer = host
             val password = passwordText!!.text.toString()
-            activity!!.session!!.syncServerPassword = if(password.isEmpty()) null else password
+            myActivity().session!!.syncServerPassword = if(password.isEmpty()) null else password
 
-            activity!!.session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pushPull
+            myActivity().session!!.syncMode = if(modeSwitch!!.isChecked) SessionSyncMode.pushPull
                 else SessionSyncMode.pullOnly
 
-            activity!!.myBoardSet!!.teamName = team
+            myActivity().myBoardSet!!.teamName = team
 
             if(defaultCheck!!.isChecked) {
                 val prefs = PreferenceManager.getDefaultSharedPreferences(activity)

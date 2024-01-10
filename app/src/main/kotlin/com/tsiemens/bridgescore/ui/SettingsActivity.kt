@@ -144,14 +144,14 @@ class SettingsActivity : AppCompatPreferenceActivity() {
 
             // Trigger the listener immediately with the preference's
             // current value.
-            val newVal: Any
             if(preference is IntEditTextPreference) {
-                newVal = PreferenceManager.getDefaultSharedPreferences(preference.context).getInt(preference.key, -1)
+                val newVal = PreferenceManager.getDefaultSharedPreferences(preference.context).getInt(preference.key, -1)
+                bindPreferenceSummaryToValueListener.onPreferenceChange(preference, newVal)
             } else {
-                newVal = PreferenceManager.getDefaultSharedPreferences(preference.context).getString(preference.key, "")
+                val newVal = PreferenceManager.getDefaultSharedPreferences(preference.context).getString(preference.key, "")
+                bindPreferenceSummaryToValueListener.onPreferenceChange(preference, newVal)
             }
 
-            bindPreferenceSummaryToValueListener.onPreferenceChange(preference, newVal)
         }
     }
 }

@@ -1,18 +1,18 @@
 package com.tsiemens.bridgescore.ui
 
-import android.support.v7.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.OrmRecord
 
 
 class CircleCheckViewHolder<T : OrmRecord>(val adapter: CircleCheckListAdapter<T>,
-                                           itemView: View?) :
+                                           itemView: View) :
         RecyclerView.ViewHolder(itemView), View.OnClickListener {
 
     override fun onClick(v: View?) {
@@ -45,7 +45,7 @@ abstract class CircleCheckListAdapter<T : OrmRecord>(
 
     var circleDataViewId: Int? = null
 
-    override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): CircleCheckViewHolder<T>? {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CircleCheckViewHolder<T> {
         val view = LayoutInflater.from(parent!!.context).inflate(itemLayoutResId, null)
         return CircleCheckViewHolder(this, view)
     }

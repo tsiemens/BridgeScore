@@ -5,6 +5,7 @@
 .idea/markdown*
 /.idea/modules.xml
 /.idea/libraries
+/.idea/caches
 .DS_Store
 /build
 /captures

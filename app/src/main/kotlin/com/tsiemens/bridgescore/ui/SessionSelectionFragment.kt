@@ -1,18 +1,19 @@
 package com.tsiemens.bridgescore.ui
 
 import android.app.ProgressDialog
+import android.content.Context
 import android.os.AsyncTask
 import android.os.Bundle
 import android.preference.PreferenceManager
-import android.support.design.widget.FloatingActionButton
-import android.support.v4.content.ContextCompat
-import android.support.v7.app.AlertDialog
-import android.support.v7.widget.LinearLayoutManager
-import android.support.v7.widget.RecyclerView
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.tsiemens.bridgescore.R
 import com.tsiemens.bridgescore.api.ApiSession
 import com.tsiemens.bridgescore.api.delSession
@@ -31,7 +32,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
     val session: BridgeSession
         get() = activity!!.session!!
 
-    override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         val v = inflater!!.inflate(R.layout.fragment_sync_config_list, container, false)
         val fab = v.findViewById<FloatingActionButton>(R.id.fab)
@@ -39,7 +40,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
 
         val recycler = v.findViewById<RecyclerView>(R.id.list)
         recycler.setHasFixedSize(true)
-        val layoutMgr = LinearLayoutManager(activity)
+        val layoutMgr = LinearLayoutManager(activity as Context)
         recycler.layoutManager = layoutMgr
 
         sessListAdapter.onItemClick = { v, p ->
@@ -53,10 +54,10 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         }
 
         sessListAdapter.onItemLongClick = { v, p ->
-            AlertDialog.Builder(activity!!).setTitle(R.string.delete_confirm_remote_session_dialog_title)
-                    .setMessage(fmtString(activity!!,
+            AlertDialog.Builder(activity!! as Context).setTitle(R.string.delete_confirm_remote_session_dialog_title)
+                    .setMessage(fmtString(activity!! as Context,
                             R.string.delete_confirm_remote_session_dialog_text_fmt,
-                            sessionDateString(activity!!, sessionList[p].timestamp),
+                            sessionDateString(activity!! as Context, sessionList[p].timestamp),
                             sessionList[p].name))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, { dialog, which ->
@@ -76,7 +77,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         if(session.syncGuid != null) {
             activity!!.notifyDoneConfig()
         } else {
-            Toast.makeText(activity, R.string.session_sync_session_required,
+            Toast.makeText(activity as Context, R.string.session_sync_session_required,
                     Toast.LENGTH_SHORT).show()
         }
         return null
@@ -89,7 +90,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         val dialog = NewRemoteSessionDialogFragment(activity!!.session)
         dialog.onDoneAction = { sess, saveDefault ->
             if(saveDefault) {
-                val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
+                val prefs = PreferenceManager.getDefaultSharedPreferences(activity as Context)
                 prefs.edit()
                         .putString(PREF_DEFAULT_SESSION_NAME, sess.name)
                         .apply()
@@ -125,7 +126,7 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         })
     }
 
-    class ViewHolder(val adapter: SessionListAdapter, iv: View?) : RecyclerView.ViewHolder(iv),
+    class ViewHolder(val adapter: SessionListAdapter, iv: View) : RecyclerView.ViewHolder(iv),
             View.OnClickListener, View.OnLongClickListener {
         override fun onLongClick(v: View?): Boolean {
             adapter.onItemLongClick!!(v, adapterPosition)
@@ -142,19 +143,20 @@ class SessionSelectionFragment() : SyncConfigFragment() {
         var onItemClick: ((v: View?, index: Int) -> Unit)? = null
         var onItemLongClick: ((v: View?, index: Int) -> Unit)? = null
 
-        override fun onCreateViewHolder(parent: ViewGroup?, viewType: Int): ViewHolder? {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val view = LayoutInflater.from(parent!!.context)
                     .inflate(R.layout.remote_session_list_item, null)
             return ViewHolder(this, view)
         }
 
-        override fun onBindViewHolder(holder: ViewHolder?, position: Int) {
+        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val sess = list[position]
 
             val sessNameTv = getTextView(holder, R.id.tv_sess_name)
             sessNameTv.text = if(sess.name.isNotEmpty()) sess.name else "(????)"
-            sessNameTv.setTextColor(ContextCompat.getColor(
-                    context,
+            sessNameTv.setTextColor(
+                ContextCompat.getColor(
+                    context!!,
                     if(sess.id == session.syncGuid) R.color.colorAccent
                     else R.color.secondaryAccent))
 

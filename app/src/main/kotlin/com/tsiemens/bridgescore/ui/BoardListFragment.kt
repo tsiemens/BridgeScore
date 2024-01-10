@@ -1,14 +1,19 @@
 package com.tsiemens.bridgescore.ui
 
 import android.os.Bundle
-import android.support.design.widget.CoordinatorLayout
-import android.support.design.widget.Snackbar
-import android.support.v4.content.ContextCompat
-import android.support.v7.view.ActionMode
-import android.support.v7.widget.LinearLayoutManager
-import android.support.v7.widget.RecyclerView
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.appcompat.view.ActionMode
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
@@ -28,7 +33,7 @@ class BoardListFragment : BaseBoardListFragment() {
         mAdapter = BoardListAdapter(brdActvity.boardList, selectedBoards)
     }
 
-    override fun onCreateView(inflater: LayoutInflater?, container: ViewGroup?,
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         val v = inflater!!.inflate(R.layout.fragment_board_list, container, false)
 
@@ -120,7 +125,7 @@ class BoardListFragment : BaseBoardListFragment() {
     inner class BoardListAdapter(list: List<BridgeBoard>, selections: Set<Long>) :
             CircleCheckListAdapter<BridgeBoard>(list, selections, R.layout.board_list_item) {
 
-        override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeBoard>?, position: Int) {
+        override fun onBindViewHolder(holder: CircleCheckViewHolder<BridgeBoard>, position: Int) {
             val board = list[position]
             val bufferView: View = holder!!.itemView.findViewById(R.id.bottom_buffer_view)
             bufferView.visibility = if(position == list.size - 1) View.VISIBLE else View.GONE
@@ -136,7 +141,7 @@ class BoardListFragment : BaseBoardListFragment() {
             if(board.level == 0) {
                 myPosTv.text = ""
             } else {
-                myPosTv.text = fmtString(activity, R.string.declarer_fmt,
+                myPosTv.text = fmtString(context!!, R.string.declarer_fmt,
                         getString(when(board.declarer) {
                             Seat.north -> R.string.north
                             Seat.east -> R.string.east
@@ -162,14 +167,15 @@ class BoardListFragment : BaseBoardListFragment() {
                 val imps = parScoreBoardIMPs(board)
                 val impsTv = getTextView(holder, R.id.tv_imps)
                 impsTv.text = Math.abs(imps).toString()
-                impsTv.setTextColor(getPointsDisplayColor(context, imps))
+                impsTv.setTextColor(getPointsDisplayColor(context!!, imps))
 
                 val scoreTv = getTextView(holder, R.id.tv_score_sub)
                 setBoardPointsText(scoreTv, brdActvity.boardDisplayScore(board)!!, "(%s)")
 
                 val slPair = scoringLinePair(board.boardNumber, board.nsHighCardPoints)!!
                 val slPairTv = getTextView(holder, R.id.tv_scoring_line_pair)
-                slPairTv.setTextColor(ContextCompat.getColor(activity, when(slPair) {
+                slPairTv.setTextColor(
+                    ContextCompat.getColor(context!!, when(slPair) {
                     Direction.ns -> R.color.colorNS
                     Direction.ew -> R.color.colorEW
                 }))
@@ -179,7 +185,7 @@ class BoardListFragment : BaseBoardListFragment() {
                 })
 
                 val slHcpTv = getTextView(holder, R.id.tv_scoring_line_hcp)
-                slHcpTv.text = fmtString(activity, R.string.hcp_fmt,
+                slHcpTv.text = fmtString(context!!, R.string.hcp_fmt,
                         if(slPair == Direction.ns) board.nsHighCardPoints
                         else 40 - board.nsHighCardPoints)
 

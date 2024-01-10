@@ -1,8 +1,8 @@
 package com.tsiemens.bridgescore.ui
 
-import android.support.v4.app.Fragment
 import android.view.View
 import android.widget.Button
+import androidx.fragment.app.Fragment
 import com.tsiemens.bridgescore.R
 
 abstract class SyncConfigFragment() : Fragment() {
