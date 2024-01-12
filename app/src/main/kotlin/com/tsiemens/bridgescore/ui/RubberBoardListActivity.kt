@@ -12,7 +12,27 @@ import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import java.util.*
 
+class RubberBoardListUiState : BoardListUiState() {
+    /**
+     * Get the expected next board number to be created.
+     * In rubber, we can assume it is just the last board + 1
+     */
+    override fun predictNextBoardNo(): Int? {
+        val lastBoard = lastBoardNumber()
+        if(lastBoard != null) {
+            return lastBoard + 1
+        } else {
+            return 1
+        }
+    }
+}
+
 class RubberBoardListActivity : BoardListActivity() {
+
+    override fun makeUiState(): BoardListUiState {
+        return RubberBoardListUiState()
+    }
+
     override fun contentLayoutId() = R.layout.activity_rubber_board_list
 
     var scoreboard: RubberScoreboard? = null
@@ -72,7 +92,7 @@ class RubberBoardListActivity : BoardListActivity() {
 
     fun updateBoardList() {
         boardList.clear()
-        boardList.addAll(nonDeletedBoards())
+        boardList.addAll(uiState.nonDeletedBoards())
         sortBoardList()
 
         scoreboard = rubberScoreboard(boardList)
@@ -120,19 +140,6 @@ class RubberBoardListActivity : BoardListActivity() {
             if (frag.isResumed) {
                 frag.updateBoardsView()
             }
-        }
-    }
-
-    /**
-     * Get the expected next board number to be created.
-     * In rubber, we can assume it is just the last board + 1
-     */
-    override fun predictNextBoardNo(): Int? {
-        val lastBoard = lastBoardNumber()
-        if(lastBoard != null) {
-            return lastBoard + 1
-        } else {
-            return 1
         }
     }
 }

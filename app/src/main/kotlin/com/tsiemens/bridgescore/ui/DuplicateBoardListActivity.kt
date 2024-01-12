@@ -10,20 +10,92 @@ import androidx.fragment.app.FragmentTransaction
 import com.google.android.material.snackbar.Snackbar
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
+import com.tsiemens.bridgescore.orm.BridgeBoardSet
+import com.tsiemens.bridgescore.orm.BridgeSession
 import java.util.*
+
+class DuplicateBoardListUiState : BoardListUiState() {
+    val roundsList: ArrayList<String> = ArrayList(3)
+
+    fun getBoardRound(boardNum: Int) : Int {
+        return ( ( boardNum - 1 ) / session!!.boardsPerRound ) + 1
+    }
+
+    private fun getRoundInfo(): RoundInfoHelper {
+        val currentRound: Int? =
+            if (session!!.lastEditBoard == 0) null
+            else getBoardRound(session!!.lastEditBoard)
+        return RoundInfoHelper(currentRound, session!!.boardsPerRound, nonDeletedBoards())
+    }
+
+    /**
+     * Get the expected next board number to be created.
+     * This will first guess a board in the last-edited round where it is the only missing board
+     * for the round.
+     * Next attempt will be the last-edited board + 1, if that falls in the current round.
+     * Otherwise, null is returned.
+     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
+     * eg. If the last board entered (3 bps) was 22, return 23.  If 22, 23, and 24 was most recently
+     *     entered, then return null (new round).
+     */
+    override fun predictNextBoardNo(): Int? {
+        val info = getRoundInfo()
+        if (info.virgin()) {
+            return null
+        } else {
+            return info.boardsLeft.min()
+        }
+    }
+
+    /**
+     * Get the expected next seat position to use.
+     * For duplicate, if a round is active, use the majority seat position for
+     * boards that have already been entered.
+     *
+     * In the case of a Howell movement[1], the seat of a player will vary per-round,
+     * but stay consistent within a given round.
+     *
+     * [1] https://en.wikipedia.org/wiki/Duplicate_bridge_movements#Howell_movements
+     */
+    override fun predictNextSeat(): Seat? {
+        val info = getRoundInfo()
+        if (info.virgin()) {
+            return null
+        }
+        var prediction: Seat? = null
+        for(board in info.activeBoardList.filter { it.boardNumber in info.boardsInRound }) {
+            if (prediction == null) {
+                prediction = board.mySeat
+            } else if (prediction != board.mySeat) {
+                return null
+            } else {
+                // nothing to do
+            }
+        }
+        return prediction
+    }
+}
 
 class DuplicateBoardListActivity : BoardListActivity() {
     companion object {
         private val SAVED_SPINNER_SELECTION = "round_spinner_idx"
     }
 
-    var roundsList: ArrayList<String> = ArrayList(3)
+    val dupUiState: DuplicateBoardListUiState
+        get() = uiState as DuplicateBoardListUiState
+
+    val roundsList get() = dupUiState.roundsList
+
     var roundsSpinnerAdapter: ArrayAdapter<String>? = null
     var roundsSpinner: Spinner? = null
 
     var updatingRoundsSpinner = false
 
     var isInitialSpinnerUpdate = true
+
+    override fun makeUiState(): BoardListUiState {
+        return DuplicateBoardListUiState()
+    }
 
     override fun contentLayoutId() = R.layout.activity_duplicate_board_list
 
@@ -109,10 +181,6 @@ class DuplicateBoardListActivity : BoardListActivity() {
         updateRoundsSpinnerAndBoardList(false)
     }
 
-    private fun getBoardRound(boardNum: Int) : Int {
-        return ( ( boardNum - 1 ) / session!!.boardsPerRound ) + 1
-    }
-
     private fun updateRoundsSpinnerAndBoardList(selectLast: Boolean) {
         updateRoundsSpinner()
         if(selectLast) {
@@ -120,7 +188,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
             val prevPos = roundsSpinner!!.selectedItemPosition
             val nextPos:Int
             if (session!!.lastEditBoard != 0) {
-                nextPos = getBoardRound(session!!.lastEditBoard)
+                nextPos = dupUiState.getBoardRound(session!!.lastEditBoard)
             } else {
                 nextPos = roundsList.size - 1
             }
@@ -143,7 +211,7 @@ class DuplicateBoardListActivity : BoardListActivity() {
     }
 
     private fun numberOfRounds(): Int {
-        val boardCnt = lastBoardNumber()
+        val boardCnt = uiState.lastBoardNumber()
         val roundCnt: Int
         if(boardCnt == null) {
             roundCnt = 1
@@ -162,9 +230,9 @@ class DuplicateBoardListActivity : BoardListActivity() {
 
         boardList.clear()
         if(roundToShow == 0) {
-            boardList.addAll(nonDeletedBoards())
+            boardList.addAll(uiState.nonDeletedBoards())
         } else {
-            for(board in nonDeletedBoards()) {
+            for(board in uiState.nonDeletedBoards()) {
                 if(board.boardNumber > ( roundToShow - 1 ) * session!!.boardsPerRound &&
                         board.boardNumber <= roundToShow * session!!.boardsPerRound) {
                     boardList.add(board)
@@ -196,61 +264,6 @@ class DuplicateBoardListActivity : BoardListActivity() {
         } else {
             getCurrentFragment().updateBoardsView()
         }
-    }
-
-    private fun getRoundInfo(): RoundInfoHelper {
-        val currentRound: Int? =
-                if (session!!.lastEditBoard == 0) null
-                else getBoardRound(session!!.lastEditBoard)
-        return RoundInfoHelper(currentRound, session!!.boardsPerRound, nonDeletedBoards())
-    }
-
-    /**
-     * Get the expected next board number to be created.
-     * This will first guess a board in the last-edited round where it is the only missing board
-     * for the round.
-     * Next attempt will be the last-edited board + 1, if that falls in the current round.
-     * Otherwise, null is returned.
-     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
-     * eg. If the last board entered (3 bps) was 22, return 23.  If 22, 23, and 24 was most recently
-     *     entered, then return null (new round).
-     */
-    override fun predictNextBoardNo(): Int? {
-        val info = getRoundInfo()
-        if (info.virgin()) {
-            return null
-        } else {
-            return info.boardsLeft.min()
-        }
-    }
-
-    /**
-     * Get the expected next seat position to use.
-     * For duplicate, if a round is active, use the majority seat position for
-     * boards that have already been entered.
-     *
-     * In the case of a Howell movement[1], the seat of a player will vary per-round,
-     * but stay consistent within a given round.
-     *
-     * [1] https://en.wikipedia.org/wiki/Duplicate_bridge_movements#Howell_movements
-     */
-
-    override fun predictNextSeat(): Seat? {
-        val info = getRoundInfo()
-        if (info.virgin()) {
-            return null
-        }
-        var prediction: Seat? = null
-        for(board in info.activeBoardList.filter { it.boardNumber in info.boardsInRound }) {
-            if (prediction == null) {
-                prediction = board.mySeat
-            } else if (prediction != board.mySeat) {
-                return null
-            } else {
-                // nothing to do
-            }
-        }
-        return prediction
     }
 }
 

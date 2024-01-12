@@ -6,7 +6,26 @@ import androidx.fragment.app.FragmentTransaction
 import com.tsiemens.bridgescore.*
 import com.tsiemens.bridgescore.orm.BridgeBoard
 
+class ParScoreBoardListUiState : BoardListUiState() {
+    /**
+     * Get the expected next board number to be created.
+     * In par-score duplicate, we can assume it is just the last board + 1
+     */
+    override fun predictNextBoardNo(): Int? {
+        val lastBoard = lastBoardNumber()
+        if(lastBoard != null) {
+            return lastBoard + 1
+        } else {
+            return 1
+        }
+    }
+}
+
 class ParScoreBoardListActivity : BoardListActivity() {
+
+    override fun makeUiState(): BoardListUiState {
+        return ParScoreBoardListUiState()
+    }
 
     override fun contentLayoutId() = R.layout.activity_parscore_board_list
 
@@ -37,7 +56,7 @@ class ParScoreBoardListActivity : BoardListActivity() {
     fun updateIMPTotals() {
         var myImps = 0
         var theirImps = 0
-        for (board in nonDeletedBoards()) {
+        for (board in uiState.nonDeletedBoards()) {
             val imps = parScoreBoardIMPs(board)
             if (imps > 0) {
                 myImps += imps
@@ -53,7 +72,7 @@ class ParScoreBoardListActivity : BoardListActivity() {
 
     fun updateBoardList() {
         boardList.clear()
-        boardList.addAll(nonDeletedBoards())
+        boardList.addAll(uiState.nonDeletedBoards())
         sortBoardList()
         getCurrentFragment().updateBoardsView()
     }
@@ -78,18 +97,5 @@ class ParScoreBoardListActivity : BoardListActivity() {
     override fun notifyBoardsListChanged() {
         getCurrentFragment().updateBoardsView()
         updateIMPTotals()
-    }
-
-    /**
-     * Get the expected next board number to be created.
-     * In par-score duplicate, we can assume it is just the last board + 1
-     */
-    override fun predictNextBoardNo(): Int? {
-        val lastBoard = lastBoardNumber()
-        if(lastBoard != null) {
-            return lastBoard + 1
-        } else {
-            return 1
-        }
     }
 }

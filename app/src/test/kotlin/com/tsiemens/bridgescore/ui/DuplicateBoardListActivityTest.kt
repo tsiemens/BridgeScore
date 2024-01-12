@@ -6,28 +6,32 @@ import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeSession
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.JUnit4
 
+@RunWith(JUnit4::class)
 
 class DuplicateBoardListActivityTest {
     private fun newObj(lastEditBoard: Int,
                        boardNumList: List<Int>,
                        boardsPerRound: Int = 4,
-                       boardsToDelete: List<Int> = emptyList()): DuplicateBoardListActivity {
-        val act = DuplicateBoardListActivity()
+                       boardsToDelete: List<Int> = emptyList()): DuplicateBoardListUiState {
+        val uiState = DuplicateBoardListUiState()
         boardNumList.forEach { it ->
             val board = BridgeBoard(boardNumber = it)
             board.setid(it.toLong())
-            act.boards.put(it.toLong(), board)
+            uiState.boards.put(it.toLong(), board)
         }
-        act.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
-        act.session = BridgeSession(boardsPerRound = boardsPerRound, lastEditBoard = lastEditBoard)
-        return act
+        uiState.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
+        uiState.session = BridgeSession(boardsPerRound = boardsPerRound, lastEditBoard = lastEditBoard)
+
+        return uiState
     }
 
     @Test
     fun predictNextBoardNo() {
         val verify = { exp: Int?,
-                       act: DuplicateBoardListActivity ->
+                       act: DuplicateBoardListUiState ->
             val session = act.session
             val boardNums = act.boards.map { it.value.boardNumber }
             val prediction = act.predictNextBoardNo()
@@ -70,25 +74,25 @@ class DuplicateBoardListActivityTest {
     private fun newSeatRound(lastEditBoard: Int,
                              boardInfoList: List<Pair<Int, Seat>>,
                              boardsPerRound: Int = 4,
-                             boardsToDelete: List<Int> = emptyList()): DuplicateBoardListActivity {
-        val act = DuplicateBoardListActivity()
+                             boardsToDelete: List<Int> = emptyList()): DuplicateBoardListUiState {
+        val uiState = DuplicateBoardListUiState()
 
-        act.boards.putAll(boardInfoList.map { (idx, seat) ->
+        uiState.boards.putAll(boardInfoList.map { (idx, seat) ->
             val board = BridgeBoard(boardNumber = idx, mySeat = seat)
             board.setid(idx.toLong())
             Pair(idx.toLong(), board)
         })
-        act.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
-        act.session = BridgeSession(boardsPerRound = boardsPerRound,
+        uiState.boardsToDelete.addAll(boardsToDelete.map({ it.toLong() }))
+        uiState.session = BridgeSession(boardsPerRound = boardsPerRound,
                 lastEditBoard = lastEditBoard,
                 mySeatDefault = west)
-        return act
+        return uiState
     }
 
     @Test
     fun predictNextSeat() {
         val verify = { exp: Seat?,
-                       act: DuplicateBoardListActivity ->
+                       act: DuplicateBoardListUiState ->
             val session = act.session
             val boardNums = act.boards.map {
                 Pair(it.value.boardNumber,

@@ -7,6 +7,7 @@
 /.idea/libraries
 /.idea/caches
 /.idea/deploymentTargetDropDown.xml
+/.idea/androidTestResultsUserPreferences.xml
 /.idea/migrations.xml
 .DS_Store
 /build

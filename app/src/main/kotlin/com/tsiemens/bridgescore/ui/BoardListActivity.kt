@@ -13,6 +13,44 @@ import com.tsiemens.bridgescore.orm.BridgeSession
 import com.tsiemens.bridgescore.orm.Orm
 import java.util.*
 
+abstract class BoardListUiState {
+    val boardList = ArrayList<BridgeBoard>()
+    val boardsToDelete = HashSet<Long>()
+
+    var sessionId: Long? = null
+    var session: BridgeSession? = null
+    var boardSet: BridgeBoardSet? = null
+    val boards = HashMap<Long, BridgeBoard>()
+
+    fun nonDeletedBoards(): List<BridgeBoard> {
+        return boards.values.filter { board -> !boardsToDelete.contains(board.id) }
+    }
+
+    fun lastBoardNumber(): Int? {
+        var max = 0
+        for(board in nonDeletedBoards()) {
+            max = if(board.boardNumber > max) board.boardNumber else max
+        }
+        return if(max == 0) null else max
+    }
+
+    /**
+     * Get the expected next board number to be created.
+     * This will only guess a board in the last round, which is the only one missing.
+     * Otherwise, null is returned.
+     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
+     */
+    abstract fun predictNextBoardNo(): Int?
+
+    /**
+     * Get the expected next seat position to use.
+     * By default, just use the session default seat.
+     */
+    open fun predictNextSeat(): Seat? {
+        return null
+    }
+}
+
 abstract class BoardListActivity : AppCompatActivity() {
 
     companion object {
@@ -21,15 +59,26 @@ abstract class BoardListActivity : AppCompatActivity() {
 
     var lastSavedInstanceState: Bundle? = null
 
-    val boardList = ArrayList<BridgeBoard>()
-    var boardsToDelete = HashSet<Long>()
+    // TODO new class of BoardListUiState with most of this shit below
 
-    var sessionId: Long? = null
-    var session: BridgeSession? = null
-    var boardSet: BridgeBoardSet? = null
-    var boards = HashMap<Long, BridgeBoard>()
+    val uiState = makeUiState()
+
+    val boardList get() = uiState.boardList
+    val boardsToDelete get() = uiState.boardsToDelete
+
+    var sessionId get() = uiState.sessionId
+        set(v) { uiState.sessionId = v }
+    var session get() = uiState.session
+        set(v) { uiState.session = v }
+    var boardSet get() = uiState.boardSet
+        set(v) { uiState.boardSet = v }
+    val boards get() = uiState.boards
+
+    // TODO Until here I think.
 
     var isWaitingForBoardEditor = false
+
+    abstract fun makeUiState(): BoardListUiState
 
     abstract fun contentLayoutId(): Int
 
@@ -135,18 +184,6 @@ abstract class BoardListActivity : AppCompatActivity() {
         }
     }
 
-    fun nonDeletedBoards(): List<BridgeBoard> {
-        return boards.values.filter { board -> !boardsToDelete.contains(board.id) }
-    }
-
-    fun lastBoardNumber(): Int? {
-        var max = 0
-        for(board in nonDeletedBoards()) {
-            max = if(board.boardNumber > max) board.boardNumber else max
-        }
-        return if(max == 0) null else max
-    }
-
     fun queryBoards() {
         boards.clear()
         boards.putAll( boardSet!!.boards().map { board -> Pair( board.id!!, board ) } )
@@ -169,7 +206,7 @@ abstract class BoardListActivity : AppCompatActivity() {
         if(boardId != null) {
             intent.putExtra(BoardEditActivity.BOARD_ID, boardId)
         } else {
-            val boardNo: Int? = predictNextBoardNo()
+            val boardNo: Int? = uiState.predictNextBoardNo()
             if(boardNo != null) {
                 intent.putExtra(BoardEditActivity.DEFAULT_BOARD_NUMBER, boardNo)
             }
@@ -178,25 +215,9 @@ abstract class BoardListActivity : AppCompatActivity() {
             isWaitingForBoardEditor = true
         }
         intent.putExtra(BoardEditActivity.CONTRACT_TYPE, getContractType())
-        val boardSeat = predictNextSeat() ?: session!!.mySeatDefault
+        val boardSeat = uiState.predictNextSeat() ?: session!!.mySeatDefault
         intent.putExtra(BoardEditActivity.MY_SEAT_KEY, boardSeat.toString())
         intent.putExtra(BoardEditActivity.SESSION_ID, session!!.id)
         startActivity(intent)
-    }
-
-    /**
-     * Get the expected next board number to be created.
-     * This will only guess a board in the last round, which is the only one missing.
-     * Otherwise, null is returned.
-     * eg. If the last round is 2 (3 bps) and we have played boards 4 and 6, return 5
-     */
-    abstract fun predictNextBoardNo(): Int?
-
-    /**
-     * Get the expected next seat position to use.
-     * By default, just use the session default seat.
-     */
-    open fun predictNextSeat(): Seat? {
-        return null
     }
 }
