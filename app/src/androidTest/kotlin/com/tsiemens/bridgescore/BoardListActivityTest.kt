@@ -1,16 +1,15 @@
 package com.tsiemens.bridgescore
 
-import android.app.Activity
 import android.content.Intent
-import android.support.test.InstrumentationRegistry
-import android.support.test.espresso.Espresso.onView
-import android.support.test.espresso.NoMatchingViewException
-import android.support.test.espresso.action.ViewActions.click
-import android.support.test.espresso.intent.rule.IntentsTestRule
-import android.support.test.espresso.matcher.ViewMatchers.*
-import android.support.test.filters.LargeTest
-import android.support.test.runner.AndroidJUnit4
 import android.view.View
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.espresso.Espresso.*
+import androidx.test.espresso.NoMatchingViewException
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.ViewMatchers.*
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.LargeTest
 import com.tsiemens.bridgescore.orm.BridgeBoard
 import com.tsiemens.bridgescore.orm.BridgeBoardSet
 import com.tsiemens.bridgescore.orm.BridgeSession
@@ -22,7 +21,10 @@ import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.Description
 import org.junit.runner.RunWith
+import org.junit.runners.model.Statement
 
 @RunWith(AndroidJUnit4::class)
 @LargeTest
@@ -32,27 +34,33 @@ class BoardListActivityTest {
     val myBoardSetId = 2L
     var currentRound = "Round 4"
 
-    inner class MyActivityTestRule<T: Activity>(val activityClass: Class<T>?) :
-            IntentsTestRule<T>(activityClass) {
+    inner class MyRule(
+        private val inner: ActivityScenarioRule<DuplicateBoardListActivity>
+    ) : ExternalResource() {
 
-        override fun getActivityIntent(): Intent? {
-            var intent = super.getActivityIntent()
-            if (intent == null) {
-                val context = InstrumentationRegistry.getTargetContext()
-                intent = Intent(context, activityClass)
-            }
-            intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
-            return intent
+        override fun apply(base: Statement, description: Description): Statement =
+            super.apply(inner.apply(base, description), description)
+
+        override fun before() {
+            // ... beforeActivityLaunched
+            dataSetUp()
         }
 
-        override fun beforeActivityLaunched() {
-            dataSetUp()
-            super.beforeActivityLaunched()
+        override fun after() {
+            // ... afterActivityFinished
         }
     }
 
+    fun getScenarioRuleIntent(): Intent {
+        val intent = Intent(
+            ApplicationProvider.getApplicationContext(),
+            DuplicateBoardListActivity::class.java)
+        intent.putExtra(BoardListActivity.BRIDGE_SESSION_ID, sessionId)
+        return intent
+    }
+
     @get:Rule
-    val activityRule = MyActivityTestRule(DuplicateBoardListActivity::class.java)
+    val myRule = MyRule(ActivityScenarioRule<DuplicateBoardListActivity>(getScenarioRuleIntent()))
 
     fun dataSetUp() {
         Orm.ormWrapper = OrmMocksWrapper()
